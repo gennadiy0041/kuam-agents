@@ -36,8 +36,8 @@ from kuam_core.contract import (Agent, Column, Draft, Finding, InputError, Input
 from kuam_core.docs import read_blocks, read_text
 from kuam_core.export import save_docx, save_xlsx
 from kuam_core.norms import Norms
-from kuam_core.privacy import mask, mask_iin
-from kuam_core.runner import agent_folders, check_params, discover, safe_name, temp_runner
+from kuam_core.privacy import hide, mask, mask_iin
+from kuam_core.runner import agent_folders, check_params, discover, safe_name, temp_runner, upload_name
 from kuam_core.tables import money, number, other_sheets, plural, read_table, to_date, to_decimal, to_text
 from kuam_core.web.app import create_app
 from kuam_core.web.view import cell
@@ -208,6 +208,23 @@ class TablesTest(unittest.TestCase):
             "</sheetData>", '<row r="1048576"><c r="A1048576" t="inlineStr"><is><t></t></is></c></row></sheetData>'))
         self.assertEqual(self.names(path), ["Стол"])
 
+    def test_small_file_with_endless_sheet_is_refused(self):
+        columns = (Column("name", "Название"),)
+        rows = [["Название"], ["Стол"]]
+        wide = '<row r="{0}"><c r="XFD{0}" t="n"><v>1</v></c></row>'
+        for change in (lambda xml: xml.replace("</sheetData>", '<row r="1000000000000000"><c t="n"><v>1</v></c></row></sheetData>'),
+                       lambda xml: xml.replace("</sheetData>", "".join(wide.format(n) for n in range(3, 3000)) + "</sheetData>"),
+                       lambda xml: xml.replace("</sheetData>", '</sheetData><mergeCells>' + '<mergeCell ref="A2:A1048576"/>' * 3000
+                                               + "</mergeCells>")):
+            path = self.workbook(rows)
+            self.change_sheet(path, change)
+            started = time.monotonic()
+            try:
+                self.assertEqual(read_table(path, columns)[0]["name"], "Стол")
+            except InputError as exc:
+                self.assertIn("слишком", str(exc))
+            self.assertLess(time.monotonic() - started, 20)
+
     def test_row_merged_both_ways_keeps_its_text(self):
         columns = (Column("dept", "Кафедра"), Column("name", "Название"), Column("kind", "Вид"), Column("n", "Часы"))
         rows = [["Кафедра", "Название", "Вид", "Часы"], ["Право", "Римское", "лекция", None], [None, "Труд", "семинар", 5]]
@@ -325,6 +342,19 @@ class TablesTest(unittest.TestCase):
                          f"<w:tr><w:tc>{inner}<w:p/></w:tc>{cell('осень')}</w:tr>"
                          f'<w:tr><w:trPr><w:gridBefore w:val="1"/></w:trPr>{cell("зима")}</w:tr></w:tbl>')
         self.assertEqual([r.cells for r in rows], [("Литература", "Срок"), ("Книга 2020", "осень"), ("", "зима")])
+
+    def test_word_table_with_impossible_span_is_quick(self):
+        import docx
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        document = docx.Document()
+        cell = document.add_table(rows=1, cols=1).cell(0, 0)
+        cell.text = "Срок"
+        span = OxmlElement("w:gridSpan")
+        span.set(qn("w:val"), "200000000")
+        cell._tc.get_or_add_tcPr().append(span)
+        document.save(self.dir / "wide.docx")
+        self.assertLess(len(read_blocks(self.dir / "wide.docx")[0].cells), 100)
 
     def test_word_cell_merged_over_many_rows(self):
         def row(state, text):
@@ -447,8 +477,29 @@ class PrivacyTest(unittest.TestCase):
     def test_other_orders_of_names(self):
         for text, secret in (("Нұрланқызы Айгерім", "Айгерім"), ("ИВАНОВ ИВАН ИВАНОВИЧ", "ИВАН"), ("ЕРЛАНҰЛЫ АСХАТ", "АСХАТ"),
                              ("АХМЕТОВА АЙГУЛЬ СЕРІКҚЫЗЫ", "АХМЕТОВА"), ("Мамедов Али Гасан оглы", "Мамедов"),
-                             ("приёмная 8 (7162) 25-55-83", "25-55"), ("+7 7162 25 55 83", "25 55")):
+                             ("приёмная 8 (7000) 00-00-00", "00-00"), ("+7 7000 00 00 00", "00 00")):
             self.assertNotIn(secret, mask(text).text, text)
+
+    def test_strict_mode_hides_unusual_records(self):
+        for text, secret in (("О переводе Образцова Нурлана", "Нурлан"), ("Нурлан Образцов, группа ПО-24-1: как получить?", "Образцов"),
+                             ("Мен Үлгібай Айгеріммін, қалай аламын?", "Айгерім"), ("Kim Olga, where is my card?", "Olga"),
+                             ("ИИН 040512 500 123", "123"), ("ИИН40512500123", "40512"), ("телефон +7 700 000 00 00", "000")):
+            self.assertNotIn(secret, hide(text), text)
+        for text in ("Как получить Болашак?", "Можно ли пересдать экзамен с FX?", "О зачислении студентов на вакантные гранты",
+                     "заявление 2027-031", "О назначении стипендии студентам Факультета Экономики", "Отдел Кадров"):
+            self.assertEqual(hide(text), text)
+
+    def test_long_word_is_fast(self):
+        started = time.monotonic()
+        for text in ("А" * 50_000, "Абв" * 20_000, "a." * 30_000):
+            hide(text)
+        self.assertLess(time.monotonic() - started, 3)
+
+    def test_name_of_uploaded_file_has_no_person(self):
+        self.assertEqual(upload_name("Отчисление_Образцова_Нурлана, ИИН 040512500123.docx"), "Отчисление [ФИО], ИИН [ИИН].docx")
+        self.assertEqual(upload_name("Үлгібаев.xlsx"), "[ФИО].xlsx")
+        for name in ("Реестр приказов.docx", "report_2026.xlsx", "Приказ № 12-с.docx", "Медицина.docx", "Учебный План.xlsx"):
+            self.assertEqual(upload_name(name), name)
 
     def test_long_list_of_names_is_fast(self):
         names = [f"Фамилия{i} Имя{i}" for i in range(3000)]

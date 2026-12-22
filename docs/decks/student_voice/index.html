@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Голос студента · Студент үні — агент для отдела качества</title>
+<meta name="description" content="Агент собирает темы из студенческих анкет на русском и казахском и показывает, по каким из них ещё нет решения. Показ на вымышленных данных.">
+<meta name="theme-color" content="#FFD21F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--y:#FFD21F;--k:#15120E;--t:#FF5A3C;--b:#6CCBF5;--w:#FFFFFF;
+  --u:min(1vw,1.7777svh);--c:var(--u);
+  --f0:max(13px,calc(var(--u)*1.12));--f1:max(14px,calc(var(--u)*1.5));--f2:calc(var(--u)*2.05);--f3:calc(var(--u)*3.75)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--k);-webkit-text-size-adjust:100%;scroll-snap-type:y mandatory}
+body{font-family:Rubik,"Segoe UI",Arial,sans-serif;font-weight:500;font-size:var(--f1);line-height:1.32;color:var(--k)}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--k);outline-offset:3px;box-shadow:0 0 0 3px var(--w)}
+.slide{position:relative;height:100vh;height:100svh;overflow:hidden;scroll-snap-align:start;background:var(--bg)}
+.stage{position:absolute;inset:0;margin:auto;width:calc(var(--u)*100);height:calc(var(--u)*56.25)}
+.is-y{--bg:var(--y)}.is-k{--bg:var(--k);color:var(--w)}.is-b{--bg:var(--b)}.is-t{--bg:var(--t)}
+h1,h2,.big{font-weight:900;letter-spacing:-.025em;line-height:.98;text-wrap:balance}
+h2{font-size:var(--f3);line-height:1.02}
+b{font-weight:800}
+.small{font-size:var(--f0);line-height:1.3}
+ul.plain{list-style:none}
+ul.plain li{position:relative;padding-left:1.25em}
+ul.plain li::before{content:"";position:absolute;left:0;top:.38em;width:.72em;height:.72em;background:var(--t);clip-path:polygon(0 0,100% 0,0 100%)}
+
+/* речевая форма: сплошной цвет, хвост отдельным треугольником */
+.v{position:relative;isolation:isolate;display:grid;align-content:center;color:var(--ink,var(--k))}
+.v::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fill)}
+.v::after{content:"";position:absolute;z-index:-2;background:var(--fill);width:calc(var(--u)*6);height:calc(var(--u)*7)}
+.oval::before{border-radius:50%}
+.blob::before{border-radius:44% 56% 47% 53%/58% 46% 54% 42%}
+.box::before{border-radius:calc(var(--u)*3.4)}
+.leaf::before{border-radius:calc(var(--u)*9) calc(var(--u)*2.6) calc(var(--u)*9) calc(var(--u)*2.6)}
+.cut::before{clip-path:polygon(7% 0,94% 4%,100% 26%,97% 88%,90% 100%,6% 95%,0 70%,2% 14%)}
+.burst::before{clip-path:polygon(97.3% 50.0%,86.4% 57.7%,93.7% 69.5%,80.2% 72.0%,81.3% 84.7%,69.0% 82.9%,65.4% 97.3%,54.1% 88.8%,44.9% 98.9%,38.4% 85.7%,25.8% 91.9%,24.8% 78.0%,11.9% 77.7%,16.0% 65.2%,3.8% 59.8%,10.7% 50.0%,1.7% 39.7%,14.4% 34.1%,10.1% 21.0%,24.9% 22.1%,26.2% 8.8%,38.1% 13.3%,44.9% 1.2%,54.1% 11.1%,65.3% 2.8%,68.6% 17.8%,82.5% 13.9%,81.3% 27.3%,94.1% 30.4%,86.6% 42.2%)}
+.tl::after{left:14%;top:calc(100% - var(--u)*2.6);clip-path:polygon(0 0,100% 0,8% 100%)}
+.tr::after{right:16%;top:calc(100% - var(--u)*2.6);clip-path:polygon(0 0,100% 0,92% 100%)}
+.nt::after,.burst::after{display:none}
+.fy{--fill:var(--y)}.fk{--fill:var(--k);--ink:var(--w)}.ft{--fill:var(--t)}.fb{--fill:var(--b)}.fw{--fill:var(--w)}
+
+/* листание */
+.nav{position:fixed;z-index:20;right:calc(var(--u)*2);bottom:calc(var(--u)*1.5);display:flex;align-items:center;background:var(--w);color:var(--k);border-radius:99px;padding:calc(var(--u)*.25);font-weight:800;font-size:max(14px,calc(var(--u)*1.2))}
+.nav button{width:calc(var(--u)*3.1);height:calc(var(--u)*3.1);min-width:34px;min-height:34px;border-radius:50%;background:var(--k);display:grid;place-items:center}
+.nav button:disabled{opacity:.28;cursor:default}
+.nav svg{width:44%;fill:none;stroke:var(--w);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.nav span{min-width:calc(var(--u)*5.8);text-align:center;font-variant-numeric:tabular-nums}
+.num{display:none}
+html:not(.js) .nav,html:not(.js) .ctl{display:none}
+
+/* тема-реплика: площадь = число студентов */
+.crowd{list-style:none;pointer-events:none}
+.theme{pointer-events:auto}
+.crowd li{position:absolute;left:calc(var(--c)*(var(--x) - var(--d)/2));top:calc(var(--c)*(var(--yy) - var(--d)/2));width:calc(var(--c)*var(--d));height:calc(var(--c)*var(--d))}
+.theme{position:relative;isolation:isolate;width:100%;height:100%;display:grid;align-content:center;justify-items:center;text-align:center;font-weight:800;line-height:1.04;font-size:max(12px,calc(var(--c)*var(--d)*.112));transition:transform .18s}
+.theme::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:var(--fill)}
+.theme::after{content:"";position:absolute;z-index:-2;width:34%;height:36%;background:var(--fill);bottom:-6%}
+.theme.l::after{left:12%;clip-path:polygon(0 30%,100% 30%,0 100%)}
+.theme.r::after{right:12%;clip-path:polygon(0 30%,100% 30%,100% 100%)}
+.theme span{max-width:76%}
+.theme strong{display:block;font-weight:900;font-size:2.5em;line-height:1;letter-spacing:-.03em}
+.theme:hover{transform:scale(1.03)}
+.theme[aria-pressed=true]{transform:scale(1.03)}
+.theme[aria-pressed=true]::before{box-shadow:0 0 0 calc(var(--c)*.6) var(--k)}
+.crowd li:has([aria-pressed=true]){z-index:3}
+.theme:focus-visible{outline-offset:6px;border-radius:50%}
+
+/* ответ на тему */
+.q{font-weight:800;line-height:1.12;text-align:center}
+.dyn{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.45) calc(var(--u)*1);align-items:center}
+.dyn>span{text-align:right}
+.d{display:flex;align-items:center;gap:.5em}
+.d i{display:block;height:1.5em;background:var(--k);border-radius:0 99px 99px 0;width:calc((100% - 4.6em)*var(--p)/25);transition:width .3s}
+.d i.was{background:var(--w)}
+.d b{white-space:nowrap}
+.say{gap:.35em}
+#sayT{white-space:pre-line}
+.say h3{font-weight:900;font-size:calc(var(--u)*2.7);line-height:1;letter-spacing:-.02em;color:var(--b)}
+.say.none h3{color:var(--t)}
+.say .kz{color:var(--y)}
+
+/* изменения */
+.rows{position:relative}
+.row{position:relative;height:calc(var(--u)*5);display:flex;align-items:center}
+.row .name{width:calc(var(--u)*17);font-weight:800;line-height:1.08}
+.row .name span{display:block;font-weight:500;font-size:var(--f0);margin-top:.15em}
+.bar{position:absolute;height:calc(var(--u)*3.3);width:calc(var(--s)*var(--v));background:var(--k);top:calc(50% - var(--u)*1.65)}
+.bar.up{left:var(--ax);border-radius:0 99px 99px 0}
+.bar.down{right:calc(100% - var(--ax));border-radius:99px 0 0 99px}
+.row.hit .bar{background:var(--t)}
+.val{position:absolute;font-weight:900;font-size:calc(var(--u)*1.7);white-space:nowrap;background:var(--y);z-index:2}
+.val.up{left:calc(var(--ax) + var(--s)*var(--v) + var(--u)*.7)}
+.val.down{right:calc(100% - var(--ax) + var(--s)*var(--v) + var(--u)*.7)}
+.axis{position:absolute;left:var(--ax);top:0;bottom:0;width:calc(var(--u)*.3);background:var(--k)}
+.limit{position:absolute;left:calc(var(--ax) + var(--s)*var(--n));top:calc(var(--u)*-1.2);bottom:0;border-left:calc(var(--u)*.3) dashed var(--k);transition:left .2s}
+.limit span{position:absolute;right:0;top:calc(var(--u)*-1.6);background:var(--k);color:var(--y);font-weight:800;font-size:var(--f0);padding:.25em .7em;border-radius:99px 99px 0 99px;white-space:nowrap}
+.chart{--s:calc(var(--u)*2.55);--ax:calc(var(--u)*41)}
+input[type=range]{width:100%;height:44px;cursor:pointer;-webkit-appearance:none;appearance:none;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:var(--k)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50% 50% 50% 0;background:var(--y);border:5px solid var(--k)}
+input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:var(--k)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50% 50% 50% 0;background:var(--y);border:5px solid var(--k)}
+
+/* закрытые ответы и малые группы */
+.mute{display:grid;gap:calc(var(--u)*.7)}
+.mute i{display:block;height:calc(var(--u)*1.5);background:var(--k);border-radius:99px;width:var(--m)}
+.groups{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6);list-style:none}
+.groups li{width:calc(var(--u)*7.4);height:calc(var(--u)*5.6);border-radius:50%;background:var(--w);display:grid;place-items:center;font-weight:900;font-size:calc(var(--u)*1.9);position:relative}
+.groups li::after{content:"";position:absolute;left:18%;top:76%;width:28%;height:38%;background:inherit;clip-path:polygon(0 0,100% 0,0 100%)}
+.groups li.off{background:var(--k)}
+.who{font-size:calc(var(--u)*3);margin-bottom:.22em}
+mark{background:var(--k);color:var(--y);padding:.02em .1em;border-radius:.16em;margin:0 -.04em}
+
+.links{display:flex;gap:calc(var(--u)*1.2);align-items:flex-start}
+.links a{flex:1;text-align:center;text-decoration:none;font-weight:900;font-size:calc(var(--u)*1.9);line-height:1.05;height:calc(var(--u)*6);padding:0 calc(var(--u)*1)}
+.links a::after{width:calc(var(--u)*3.4);height:calc(var(--u)*4.6)}
+.links a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+
+@media (min-width:701px),print{
+  .stage>*{position:absolute;left:calc(var(--u)*var(--l,4));top:calc(var(--u)*var(--tp,3.4));width:calc(var(--u)*var(--wd,92))}
+  .stage>.v{height:calc(var(--u)*var(--h))}
+  #cover h1{font-size:calc(var(--u)*13.4);line-height:.86;color:var(--y);padding:calc(var(--u)*1.8) 0 0 calc(var(--u)*8)}
+  #cover .kk{font-size:calc(var(--u)*7.5);text-align:center}
+  .wall svg{display:block;width:100%;height:auto}
+  #how .v p{font-size:calc(var(--u)*1.62)}
+  #how .v li{font-size:calc(var(--u)*1.75)}
+  #how .v .big{font-size:calc(var(--u)*3.9);margin-bottom:.22em}
+  #voices .crowd{height:calc(var(--u)*55)}
+}
+
+@media screen and (prefers-reduced-motion:no-preference){
+  html.js .slide:not(.on) .v{opacity:0}
+  html.js .slide.on .v{animation:pop .42s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0)*90ms)}
+  @keyframes pop{from{opacity:0;transform:scale(.82)}60%{opacity:1}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+@media screen and (max-width:700px){
+  :root{--u:7px;--c:calc(100vw/47.5);--f0:13px;--f1:16.5px;--f2:19px;--f3:31px}
+  html{scroll-snap-type:none}
+  .nav{display:none}
+  .slide{height:auto;padding:36px 16px 30px}
+  .stage{position:static;width:auto;height:auto;display:flex;flex-direction:column;gap:18px}
+  .stage>.v{padding:28px 26px!important}
+  .num{display:block;font-weight:800;font-size:13px;margin-top:14px}
+  #start .num{margin-top:32px}
+  .oval::before,.blob::before{border-radius:46px}
+  .cut::before{clip-path:polygon(4% 0,97% 2%,100% 14%,98% 95%,94% 100%,3% 98%,0 84%,1% 8%)}
+  .tl::after,.tr::after{top:calc(100% - 6px);width:34px;height:26px}
+  .stage>.bleed-l{margin-left:-34px;padding-left:44px!important}
+  .stage>.bleed-r{margin-right:-34px;padding-right:44px!important}
+  #cover h1{font-size:17.6vw;line-height:.88;color:var(--y);margin-left:-8px}
+  #cover .stage>.v:first-child{margin-top:-60px;padding-top:80px!important;padding-right:10px!important}
+  #cover .kk{font-size:12.4vw;margin:-8px 0 0 22px;padding:22px 12px!important;text-align:center;white-space:nowrap}
+  #cover .burst{padding:54px 60px!important;order:3}
+  .wall svg{display:block;width:100%;height:auto}
+  .big,.who{font-size:32px;margin-bottom:.2em}
+  .crowd{position:relative;height:calc(var(--c)*54);margin:calc(var(--c)*-10) -16px 0}
+  .theme{font-size:max(12px,calc(var(--c)*var(--d)*.105))}
+  .say h3{font-size:25px}
+  .dyn{gap:6px 10px}
+  .chart{--s:3.1vw;--ax:52%;margin-top:40px}
+  .row{height:74px;align-items:flex-start}
+  .row .name{width:100%;display:flex;gap:10px;align-items:baseline;background:var(--y);position:relative;z-index:2}
+  .bar{height:24px;top:30px}.val{font-size:17px;top:30px;height:24px;line-height:24px;padding:0 4px;background:var(--y);z-index:2}
+  .axis{top:26px}.limit{top:-4px}.limit span{top:-24px}
+  .groups li{width:62px;height:46px;font-size:17px}
+  .mute i{height:12px}
+  .links{flex-direction:column;gap:22px;align-items:stretch}
+  .links a{flex:none;font-size:20px;height:66px}
+  .links a::after{width:28px;height:26px}
+}
+@media print{
+  @page{size:297mm 167.1mm;margin:0}
+  :root{--u:2.97mm;--c:2.97mm;--f0:3.4mm;--f1:4.45mm}
+  *,*::before,*::after{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  html{scroll-snap-type:none}
+  .slide{height:167mm;width:297mm;break-after:page;break-inside:avoid}
+  .slide:last-child{break-after:auto}
+  .nav,.ctl{display:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="slide is-y" id="cover"><div class="stage">
+  <div class="v box fk tl bleed-l" style="--l:-5;--tp:-5;--wd:74.5;--h:38"><h1>Голос<br>студента</h1></div>
+  <p class="v oval fb tr kk big" lang="kk" style="--i:1;--l:46;--tp:27.5;--wd:52;--h:17.5">Студент үні</p>
+  <p class="v burst ft q" style="--i:2;--l:67;--tp:-5;--wd:37;--h:32;padding:0 calc(var(--u)*7) 0 calc(var(--u)*7);font-size:max(20px,calc(var(--u)*2.5))">«На этаже общежития одна кухня на всех»</p>
+  <p class="v oval fk nt q" lang="kk" style="--i:4;--l:50;--tp:43.4;--wd:33;--h:9;padding:0 calc(var(--u)*3);font-size:max(20px,calc(var(--u)*2.05));color:var(--y)">«Кесте тым кеш жарияланады»</p>
+  <p class="v box fw nt" style="--i:3;--l:4;--tp:37.4;--wd:44;--h:11.4;padding:0 calc(var(--u)*2.8);font-size:var(--f2);font-weight:700;line-height:1.22">Собирает темы из анкет на двух языках и показывает, по каким из них ещё нет решения</p>
+  <p class="small" style="--l:4;--tp:50.8;--wd:44;font-size:max(13px,calc(var(--u)*1.25))">Инициативный проект, не официальная страница университета. Данные вымышлены.</p>
+</div></section>
+
+<section class="slide is-k" id="answers"><div class="stage">
+  <h2 style="--tp:7;--wd:38">383 ответа на двух языках: общую тему видно не сразу</h2>
+  <p style="--tp:25.5;--wd:33;font-size:max(16px,calc(var(--u)*1.75))">Открытые ответы, где студент пишет своими словами, обычно читают вручную. Общие темы видны поздно. А студенты могут не узнать, что изменилось благодаря их ответам.</p>
+  <p class="small" style="--tp:46;--wd:33">Одна фигура — один ответ: <b style="color:var(--y)">209 на казахском</b> и <b style="color:var(--t)">174 на русском</b>. Вымышленный опрос, 400 анкет.</p>
+  <div class="wall" style="--l:40;--tp:-1;--wd:60"><svg viewBox="0 0 600 575" role="img" aria-label="Большая реплика, сложенная из 383 маленьких: 209 ответов на казахском и 174 на русском"><defs><g id="ma"><g><ellipse cy="-1.3" rx="10.4" ry="8.3"/><path d="M-8.3 1.0L1.0 5.2L-8.9 10.9Z"/></g></g><g id="mb"><g transform="scale(-1 1)"><ellipse cy="-1.3" rx="10.4" ry="8.3"/><path d="M-8.3 1.0L1.0 5.2L-8.9 10.9Z"/></g></g></defs><g fill="#FFD21F"><use href="#ma" x="323" y="42"/><use href="#ma" x="347" y="42"/><use href="#ma" x="372" y="42"/><use href="#ma" x="396" y="42"/><use href="#ma" x="238" y="64"/><use href="#ma" x="262" y="64"/><use href="#ma" x="287" y="64"/><use href="#ma" x="311" y="64"/><use href="#ma" x="335" y="64"/><use href="#ma" x="408" y="64"/><use href="#ma" x="432" y="64"/><use href="#ma" x="153" y="85"/><use href="#ma" x="178" y="85"/><use href="#ma" x="299" y="85"/><use href="#ma" x="323" y="85"/><use href="#ma" x="347" y="85"/><use href="#ma" x="372" y="85"/><use href="#ma" x="396" y="85"/><use href="#ma" x="420" y="85"/><use href="#ma" x="444" y="85"/><use href="#ma" x="117" y="107"/><use href="#ma" x="166" y="107"/><use href="#ma" x="214" y="107"/><use href="#ma" x="238" y="107"/><use href="#ma" x="287" y="107"/><use href="#ma" x="335" y="107"/><use href="#ma" x="360" y="107"/><use href="#ma" x="456" y="107"/><use href="#ma" x="481" y="107"/><use href="#ma" x="105" y="129"/><use href="#ma" x="129" y="129"/><use href="#ma" x="178" y="129"/><use href="#ma" x="202" y="129"/><use href="#ma" x="299" y="129"/><use href="#ma" x="323" y="129"/><use href="#ma" x="347" y="129"/><use href="#ma" x="444" y="129"/><use href="#ma" x="517" y="129"/><use href="#ma" x="93" y="151"/><use href="#ma" x="117" y="151"/><use href="#ma" x="166" y="151"/><use href="#ma" x="214" y="151"/><use href="#ma" x="238" y="151"/><use href="#ma" x="262" y="151"/><use href="#ma" x="287" y="151"/><use href="#ma" x="384" y="151"/><use href="#ma" x="408" y="151"/><use href="#ma" x="505" y="151"/><use href="#ma" x="81" y="173"/><use href="#ma" x="129" y="173"/><use href="#ma" x="153" y="173"/><use href="#ma" x="250" y="173"/><use href="#ma" x="275" y="173"/><use href="#ma" x="299" y="173"/><use href="#ma" x="323" y="173"/><use href="#ma" x="372" y="173"/><use href="#ma" x="396" y="173"/><use href="#ma" x="420" y="173"/><use href="#ma" x="469" y="173"/><use href="#ma" x="68" y="195"/><use href="#ma" x="141" y="195"/><use href="#ma" x="166" y="195"/><use href="#ma" x="214" y="195"/><use href="#ma" x="238" y="195"/><use href="#ma" x="262" y="195"/><use href="#ma" x="311" y="195"/><use href="#ma" x="335" y="195"/><use href="#ma" x="384" y="195"/><use href="#ma" x="456" y="195"/><use href="#ma" x="481" y="195"/><use href="#ma" x="529" y="195"/><use href="#ma" x="56" y="216"/><use href="#ma" x="129" y="216"/><use href="#ma" x="178" y="216"/><use href="#ma" x="226" y="216"/><use href="#ma" x="250" y="216"/><use href="#ma" x="275" y="216"/><use href="#ma" x="323" y="216"/><use href="#ma" x="347" y="216"/><use href="#ma" x="396" y="216"/><use href="#ma" x="420" y="216"/><use href="#ma" x="469" y="216"/><use href="#ma" x="493" y="216"/><use href="#ma" x="517" y="216"/><use href="#ma" x="541" y="216"/><use href="#ma" x="68" y="238"/><use href="#ma" x="93" y="238"/><use href="#ma" x="117" y="238"/><use href="#ma" x="141" y="238"/><use href="#ma" x="190" y="238"/><use href="#ma" x="262" y="238"/><use href="#ma" x="335" y="238"/><use href="#ma" x="384" y="238"/><use href="#ma" x="408" y="238"/><use href="#ma" x="505" y="238"/><use href="#ma" x="529" y="238"/><use href="#ma" x="554" y="238"/><use href="#ma" x="578" y="238"/><use href="#ma" x="153" y="260"/><use href="#ma" x="178" y="260"/><use href="#ma" x="202" y="260"/><use href="#ma" x="226" y="260"/><use href="#ma" x="347" y="260"/><use href="#ma" x="372" y="260"/><use href="#ma" x="396" y="260"/><use href="#ma" x="444" y="260"/><use href="#ma" x="469" y="260"/><use href="#ma" x="517" y="260"/><use href="#ma" x="541" y="260"/><use href="#ma" x="68" y="282"/><use href="#ma" x="117" y="282"/><use href="#ma" x="141" y="282"/><use href="#ma" x="166" y="282"/><use href="#ma" x="190" y="282"/><use href="#ma" x="287" y="282"/><use href="#ma" x="384" y="282"/><use href="#ma" x="408" y="282"/><use href="#ma" x="432" y="282"/><use href="#ma" x="505" y="282"/><use href="#ma" x="529" y="282"/><use href="#ma" x="554" y="282"/><use href="#ma" x="578" y="282"/><use href="#ma" x="153" y="304"/><use href="#ma" x="226" y="304"/><use href="#ma" x="250" y="304"/><use href="#ma" x="275" y="304"/><use href="#ma" x="299" y="304"/><use href="#ma" x="323" y="304"/><use href="#ma" x="444" y="304"/><use href="#ma" x="469" y="304"/><use href="#ma" x="493" y="304"/><use href="#ma" x="517" y="304"/><use href="#ma" x="68" y="326"/><use href="#ma" x="93" y="326"/><use href="#ma" x="117" y="326"/><use href="#ma" x="190" y="326"/><use href="#ma" x="214" y="326"/><use href="#ma" x="238" y="326"/><use href="#ma" x="262" y="326"/><use href="#ma" x="311" y="326"/><use href="#ma" x="335" y="326"/><use href="#ma" x="384" y="326"/><use href="#ma" x="408" y="326"/><use href="#ma" x="456" y="326"/><use href="#ma" x="105" y="347"/><use href="#ma" x="226" y="347"/><use href="#ma" x="299" y="347"/><use href="#ma" x="420" y="347"/><use href="#ma" x="469" y="347"/><use href="#ma" x="517" y="347"/><use href="#ma" x="541" y="347"/><use href="#ma" x="117" y="369"/><use href="#ma" x="166" y="369"/><use href="#ma" x="190" y="369"/><use href="#ma" x="262" y="369"/><use href="#ma" x="311" y="369"/><use href="#ma" x="360" y="369"/><use href="#ma" x="408" y="369"/><use href="#ma" x="481" y="369"/><use href="#ma" x="505" y="369"/><use href="#ma" x="129" y="391"/><use href="#ma" x="153" y="391"/><use href="#ma" x="178" y="391"/><use href="#ma" x="202" y="391"/><use href="#ma" x="275" y="391"/><use href="#ma" x="299" y="391"/><use href="#ma" x="323" y="391"/><use href="#ma" x="372" y="391"/><use href="#ma" x="469" y="391"/><use href="#ma" x="493" y="391"/><use href="#ma" x="517" y="391"/><use href="#ma" x="117" y="413"/><use href="#ma" x="166" y="413"/><use href="#ma" x="190" y="413"/><use href="#ma" x="238" y="413"/><use href="#ma" x="262" y="413"/><use href="#ma" x="287" y="413"/><use href="#ma" x="311" y="413"/><use href="#ma" x="335" y="413"/><use href="#ma" x="408" y="413"/><use href="#ma" x="432" y="413"/><use href="#ma" x="456" y="413"/><use href="#ma" x="481" y="413"/><use href="#ma" x="505" y="413"/><use href="#ma" x="129" y="435"/><use href="#ma" x="202" y="435"/><use href="#ma" x="275" y="435"/><use href="#ma" x="299" y="435"/><use href="#ma" x="323" y="435"/><use href="#ma" x="420" y="435"/><use href="#ma" x="469" y="435"/><use href="#ma" x="117" y="456"/><use href="#ma" x="166" y="456"/><use href="#ma" x="190" y="456"/><use href="#ma" x="384" y="456"/><use href="#ma" x="408" y="456"/><use href="#ma" x="432" y="456"/><use href="#ma" x="456" y="456"/><use href="#ma" x="105" y="478"/><use href="#ma" x="129" y="478"/><use href="#ma" x="153" y="478"/><use href="#ma" x="226" y="478"/><use href="#ma" x="323" y="478"/><use href="#ma" x="372" y="478"/><use href="#ma" x="141" y="500"/><use href="#ma" x="166" y="500"/><use href="#ma" x="105" y="522"/><use href="#ma" x="153" y="522"/><use href="#ma" x="93" y="544"/></g><g fill="#FF5A3C"><use href="#mb" x="250" y="42"/><use href="#mb" x="275" y="42"/><use href="#mb" x="299" y="42"/><use href="#mb" x="190" y="64"/><use href="#mb" x="214" y="64"/><use href="#mb" x="360" y="64"/><use href="#mb" x="384" y="64"/><use href="#mb" x="202" y="85"/><use href="#mb" x="226" y="85"/><use href="#mb" x="250" y="85"/><use href="#mb" x="275" y="85"/><use href="#mb" x="469" y="85"/><use href="#mb" x="141" y="107"/><use href="#mb" x="190" y="107"/><use href="#mb" x="262" y="107"/><use href="#mb" x="311" y="107"/><use href="#mb" x="384" y="107"/><use href="#mb" x="408" y="107"/><use href="#mb" x="432" y="107"/><use href="#mb" x="505" y="107"/><use href="#mb" x="153" y="129"/><use href="#mb" x="226" y="129"/><use href="#mb" x="250" y="129"/><use href="#mb" x="275" y="129"/><use href="#mb" x="372" y="129"/><use href="#mb" x="396" y="129"/><use href="#mb" x="420" y="129"/><use href="#mb" x="469" y="129"/><use href="#mb" x="493" y="129"/><use href="#mb" x="141" y="151"/><use href="#mb" x="190" y="151"/><use href="#mb" x="311" y="151"/><use href="#mb" x="335" y="151"/><use href="#mb" x="360" y="151"/><use href="#mb" x="432" y="151"/><use href="#mb" x="456" y="151"/><use href="#mb" x="481" y="151"/><use href="#mb" x="529" y="151"/><use href="#mb" x="105" y="173"/><use href="#mb" x="178" y="173"/><use href="#mb" x="202" y="173"/><use href="#mb" x="226" y="173"/><use href="#mb" x="347" y="173"/><use href="#mb" x="444" y="173"/><use href="#mb" x="493" y="173"/><use href="#mb" x="517" y="173"/><use href="#mb" x="541" y="173"/><use href="#mb" x="93" y="195"/><use href="#mb" x="117" y="195"/><use href="#mb" x="190" y="195"/><use href="#mb" x="287" y="195"/><use href="#mb" x="360" y="195"/><use href="#mb" x="408" y="195"/><use href="#mb" x="432" y="195"/><use href="#mb" x="505" y="195"/><use href="#mb" x="554" y="195"/><use href="#mb" x="81" y="216"/><use href="#mb" x="105" y="216"/><use href="#mb" x="153" y="216"/><use href="#mb" x="202" y="216"/><use href="#mb" x="299" y="216"/><use href="#mb" x="372" y="216"/><use href="#mb" x="444" y="216"/><use href="#mb" x="566" y="216"/><use href="#mb" x="166" y="238"/><use href="#mb" x="214" y="238"/><use href="#mb" x="238" y="238"/><use href="#mb" x="287" y="238"/><use href="#mb" x="311" y="238"/><use href="#mb" x="360" y="238"/><use href="#mb" x="432" y="238"/><use href="#mb" x="456" y="238"/><use href="#mb" x="481" y="238"/><use href="#mb" x="56" y="260"/><use href="#mb" x="81" y="260"/><use href="#mb" x="105" y="260"/><use href="#mb" x="129" y="260"/><use href="#mb" x="250" y="260"/><use href="#mb" x="275" y="260"/><use href="#mb" x="299" y="260"/><use href="#mb" x="323" y="260"/><use href="#mb" x="420" y="260"/><use href="#mb" x="493" y="260"/><use href="#mb" x="566" y="260"/><use href="#mb" x="93" y="282"/><use href="#mb" x="214" y="282"/><use href="#mb" x="238" y="282"/><use href="#mb" x="262" y="282"/><use href="#mb" x="311" y="282"/><use href="#mb" x="335" y="282"/><use href="#mb" x="360" y="282"/><use href="#mb" x="456" y="282"/><use href="#mb" x="481" y="282"/><use href="#mb" x="56" y="304"/><use href="#mb" x="81" y="304"/><use href="#mb" x="105" y="304"/><use href="#mb" x="129" y="304"/><use href="#mb" x="178" y="304"/><use href="#mb" x="202" y="304"/><use href="#mb" x="347" y="304"/><use href="#mb" x="372" y="304"/><use href="#mb" x="396" y="304"/><use href="#mb" x="420" y="304"/><use href="#mb" x="541" y="304"/><use href="#mb" x="566" y="304"/><use href="#mb" x="141" y="326"/><use href="#mb" x="166" y="326"/><use href="#mb" x="287" y="326"/><use href="#mb" x="360" y="326"/><use href="#mb" x="432" y="326"/><use href="#mb" x="481" y="326"/><use href="#mb" x="505" y="326"/><use href="#mb" x="529" y="326"/><use href="#mb" x="554" y="326"/><use href="#mb" x="81" y="347"/><use href="#mb" x="129" y="347"/><use href="#mb" x="153" y="347"/><use href="#mb" x="178" y="347"/><use href="#mb" x="202" y="347"/><use href="#mb" x="250" y="347"/><use href="#mb" x="275" y="347"/><use href="#mb" x="323" y="347"/><use href="#mb" x="347" y="347"/><use href="#mb" x="372" y="347"/><use href="#mb" x="396" y="347"/><use href="#mb" x="444" y="347"/><use href="#mb" x="493" y="347"/><use href="#mb" x="93" y="369"/><use href="#mb" x="141" y="369"/><use href="#mb" x="214" y="369"/><use href="#mb" x="238" y="369"/><use href="#mb" x="287" y="369"/><use href="#mb" x="335" y="369"/><use href="#mb" x="384" y="369"/><use href="#mb" x="432" y="369"/><use href="#mb" x="456" y="369"/><use href="#mb" x="529" y="369"/><use href="#mb" x="105" y="391"/><use href="#mb" x="226" y="391"/><use href="#mb" x="250" y="391"/><use href="#mb" x="347" y="391"/><use href="#mb" x="396" y="391"/><use href="#mb" x="420" y="391"/><use href="#mb" x="444" y="391"/><use href="#mb" x="141" y="413"/><use href="#mb" x="214" y="413"/><use href="#mb" x="360" y="413"/><use href="#mb" x="384" y="413"/><use href="#mb" x="153" y="435"/><use href="#mb" x="178" y="435"/><use href="#mb" x="226" y="435"/><use href="#mb" x="250" y="435"/><use href="#mb" x="347" y="435"/><use href="#mb" x="372" y="435"/><use href="#mb" x="396" y="435"/><use href="#mb" x="444" y="435"/><use href="#mb" x="141" y="456"/><use href="#mb" x="214" y="456"/><use href="#mb" x="238" y="456"/><use href="#mb" x="262" y="456"/><use href="#mb" x="287" y="456"/><use href="#mb" x="311" y="456"/><use href="#mb" x="335" y="456"/><use href="#mb" x="360" y="456"/><use href="#mb" x="178" y="478"/><use href="#mb" x="202" y="478"/><use href="#mb" x="250" y="478"/><use href="#mb" x="275" y="478"/><use href="#mb" x="299" y="478"/><use href="#mb" x="347" y="478"/><use href="#mb" x="396" y="478"/><use href="#mb" x="117" y="500"/><use href="#mb" x="129" y="522"/><use href="#mb" x="117" y="544"/></g></svg></div>
+</div></section>
+
+<section class="slide is-b" id="how"><div class="stage">
+  <h2 style="--wd:56">Из одной выгрузки анкет выходят отчёт и поручения</h2>
+  <div class="v oval fy tl bleed-l" style="--l:-5;--tp:16;--wd:42;--h:28;padding:0 calc(var(--u)*9.4) 0 calc(var(--u)*9)">
+    <p class="big">Положите</p>
+    <p>Выгрузку опроса как есть, Excel или CSV. Если есть, добавьте прошлый опрос и список принятых мер.</p>
+  </div>
+  <div class="v cut fk tr" style="--i:1;--l:29;--tp:25;--wd:37;--h:26;padding:0 calc(var(--u)*5) 0 calc(var(--u)*4.4)">
+    <p class="big" style="color:var(--b)">Агент проверит</p>
+    <p>Уберёт имена и контакты, разложит ответы по темам на двух языках, сравнит с прошлым опросом и мерами.</p>
+  </div>
+  <div class="v box fw nt bleed-r" style="--i:2;--l:63;--tp:5;--wd:43;--h:41;padding:0 calc(var(--u)*8) 0 calc(var(--u)*4.4)">
+    <p class="big">Получите</p>
+    <ul class="plain" style="display:grid;gap:.55em">
+      <li>Отчёт по темам с цитатами</li>
+      <li>Таблицу тем, динамики и мер</li>
+      <li>Поручения по темам без решения</li>
+      <li>Проект страницы «Вы сказали — мы сделали»</li>
+      <li>Закрытый список для одного сотрудника</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="slide is-y" id="voices"><div class="stage">
+  <h2 style="--wd:94;font-size:max(27px,calc(var(--u)*3.3))">О расписании пишут чаще всего, три темы ждут решения</h2>
+  <p class="small" style="--l:35.4;--tp:42.4;--wd:15"><b>Размер</b> — сколько студентов назвали тему, <b>проценты</b> — доля от всех написавших. <b>Красные</b> ждут решения. <span class="ctl">Нажмите на тему.</span></p>
+  <ul class="crowd" aria-label="Темы. Размер фигуры соответствует числу студентов" style="--l:0;--tp:0;--wd:47">
+    <li style="--x:11.2;--yy:20.6;--d:16.80"><button type="button" class="theme l fb" aria-pressed="true"><strong>65</strong><span>Расписание</span></button></li>
+    <li style="--x:27.4;--yy:18.8;--d:16.01"><button type="button" class="theme r ft" aria-pressed="false"><strong>59</strong><span>Общежитие</span></button></li>
+    <li style="--x:20.6;--yy:34.4;--d:15.87"><button type="button" class="theme r fb" aria-pressed="false"><strong>58</strong><span>Интернет и Wi-Fi</span></button></li>
+    <li style="--x:36.6;--yy:32.4;--d:15.31"><button type="button" class="theme r fb" aria-pressed="false"><strong>54</strong><span>Столовая</span></button></li>
+    <li style="--x:7.8;--yy:42;--d:13.50"><button type="button" class="theme l ft" aria-pressed="false"><strong>42</strong><span>Обратная связь по заданиям</span></button></li>
+    <li style="--x:28.2;--yy:47.2;--d:11.41"><button type="button" class="theme l fb" aria-pressed="false"><strong>30</strong><span>Библиотека</span></button></li>
+    <li style="--x:42;--yy:19.6;--d:9.99"><button type="button" class="theme r ft" aria-pressed="false"><strong>23</strong><span>Спортзал</span></button></li>
+  </ul>
+  <blockquote class="v oval fw nt q" id="q0" style="--l:50.5;--tp:10.6;--wd:25;--h:9.4;padding:0 calc(var(--u)*2.8) 0 calc(var(--u)*1.8);font-size:max(17px,calc(var(--u)*1.72))" lang="kk">«Кесте тым кеш жарияланады»</blockquote>
+  <blockquote class="v cut fk tr q" id="q1" style="--i:1;--l:73;--tp:12;--wd:25;--h:9;padding:0 calc(var(--u)*2);font-size:max(17px,calc(var(--u)*1.72))">«Расписание меняют накануне вечером»</blockquote>
+  <blockquote class="v blob fw nt q" id="q2" style="--i:2;--l:54;--tp:19;--wd:28;--h:9;padding:0 calc(var(--u)*3);font-size:max(17px,calc(var(--u)*1.72))" lang="kk">«Кестеде екі сабақ бір уақытта тұр»</blockquote>
+  <div class="dyn" style="--l:52;--tp:29.2;--wd:45">
+    <span>Прошлый опрос</span><div class="d"><i class="was" id="was" style="--p:24.7"></i><b id="wasT">24,7 %</b></div>
+    <span>Этот опрос</span><div class="d"><i id="now" style="--p:17"></i><b id="nowT">17,0 %</b></div>
+  </div>
+  <div class="v box fk nt say bleed-r" id="say" aria-live="polite" style="--i:3;--l:52;--tp:35.2;--wd:53;--h:15.4;padding:0 calc(var(--u)*9) 0 calc(var(--u)*3)">
+    <h3 id="sayH">Мы сделали</h3>
+    <p id="sayT">Расписание публикуется за две недели до начала семестра.</p>
+    <p id="sayK" class="kz" lang="kk">Біз орындадық: сабақ кестесі семестр басталардан екі апта бұрын жарияланады.</p>
+  </div>
+</div></section>
+
+<section class="slide is-t" id="trace"><div class="stage">
+  <h2 style="--wd:92">Фраза из строки 9 выгрузки стала поручением дирекции общежитий</h2>
+  <blockquote class="v oval fy tl q bleed-l" style="--l:-4;--tp:12.5;--wd:52;--h:18;padding:0 calc(var(--u)*6) 0 calc(var(--u)*8);font-size:max(24px,calc(var(--u)*3.1));font-weight:900;line-height:1.08"><p>«На этаже <mark>общежит</mark>ия одна кухня на всех»</p></blockquote>
+  <div class="v box fk nt" style="--i:1;--l:17;--tp:28.4;--wd:29;--h:8;padding:0 calc(var(--u)*2.4)"><p>Агент узнал тему по слову. Её назвали <b style="color:var(--y)">59 из 383</b> написавших: <b style="color:var(--y)">15,4 %</b></p></div>
+  <div class="v cut fw nt" style="--i:2;--l:4;--tp:35.4;--wd:32;--h:9;padding:0 calc(var(--u)*2.6)"><p>В прошлый раз было 10,0 %. Рост <b>5,4 процентного пункта</b>, порог&nbsp;—&nbsp;5</p></div>
+  <div class="v box fk nt" style="--i:3;--l:19;--tp:43.4;--wd:27;--h:7.4;padding:0 calc(var(--u)*2.4)"><p>В таблице мер решения <b style="color:var(--y)">нет</b></p></div>
+  <div class="v nt fw" style="--i:4;--l:51;--tp:12.5;--wd:45;--h:37.4;padding:0 calc(var(--u)*3.4);font-size:max(16px,calc(var(--u)*1.68))">
+    <p class="small" style="margin-bottom:.9em">Черновик поручения. Кому: Дирекция общежитий</p>
+    <p class="big" style="font-size:max(23px,calc(var(--u)*2.5));margin-bottom:.55em">Предложить решение по теме «Общежитие»</p>
+    <p>В опросе (октябрь 2026 – ноябрь 2026) тему «Общежитие» назвали 59 студентов. Примеры:</p>
+    <p style="margin:.5em 0">— «На этаже общежития одна кухня на всех»<br>— <span lang="kk">«Жатақхана бөлмелеріне жөндеу керек»</span></p>
+    <p>Предложите меру, ответственного и срок. Если изменить ничего нельзя, коротко напишите почему: студенты ждут ответа.</p>
+  </div>
+</div></section>
+
+<section class="slide is-y" id="change"><div class="stage">
+  <h2 style="--wd:92">О расписании пишут реже, об&nbsp;общежитии — заметно чаще</h2>
+  <div class="chart rows" id="chart" role="group" aria-label="Изменение доли темы к прошлому опросу в процентных пунктах" style="--l:4;--tp:15.6;--wd:64;--n:5">
+    <div class="row hit" data-v="5.4" data-t="Общежитие" style="--v:5.4"><p class="name">Общежитие<span>10,0 → 15,4 %</span></p><i class="bar up" aria-hidden="true"></i><span class="val up">+5,4</span></div>
+    <div class="row" data-v="2.5" data-t="Столовая" style="--v:2.5"><p class="name">Столовая<span>11,6 → 14,1 %</span></p><i class="bar up" aria-hidden="true"></i><span class="val up">+2,5</span></div>
+    <div class="row" data-v="0.2" data-t="Спортзал" style="--v:0.2"><p class="name">Спортзал<span>5,8 → 6,0 %</span></p><i class="bar up" aria-hidden="true"></i><span class="val up">+0,2</span></div>
+    <div class="row" data-v="-0.1" data-t="Обратная связь по заданиям" style="--v:0.1"><p class="name">Обратная связь по заданиям<span>11,1 → 11,0 %</span></p><i class="bar down" aria-hidden="true"></i><span class="val down">−0,1</span></div>
+    <div class="row" data-v="-0.9" data-t="Интернет и Wi-Fi" style="--v:0.9"><p class="name">Интернет и Wi-Fi<span>16,1 → 15,1 %</span></p><i class="bar down" aria-hidden="true"></i><span class="val down">−0,9</span></div>
+    <div class="row" data-v="-4.1" data-t="Библиотека" style="--v:4.1"><p class="name">Библиотека<span>11,9 → 7,8 %</span></p><i class="bar down" aria-hidden="true"></i><span class="val down">−4,1</span></div>
+    <div class="row" data-v="-7.7" data-t="Расписание" style="--v:7.7"><p class="name">Расписание<span>24,7 → 17,0 %</span></p><i class="bar down" aria-hidden="true"></i><span class="val down">−7,7</span></div>
+    <div class="axis" aria-hidden="true"></div>
+    <div class="limit" aria-hidden="true"><span id="limT">порог 5</span></div>
+  </div>
+  <div class="v leaf fb nt bleed-r" style="--l:67;--tp:11.6;--wd:37;--h:26;padding:0 calc(var(--u)*7) 0 calc(var(--u)*3.6);font-size:max(16px,calc(var(--u)*1.7))">
+    <label for="lim" style="font-weight:800">Агент отмечает рост от <output id="limN" for="lim" style="font-weight:900;font-size:1.6em;line-height:1">5</output> <span id="limW">процентных пунктов</span></label>
+    <input class="ctl" type="range" id="lim" min="1" max="8" step="1" value="5">
+    <p id="limR" aria-live="polite">Отмечено: <b>Общежитие</b>.</p>
+    <p class="small" style="margin-top:.7em">Число 5 предложено, утверждает его вуз.</p>
+  </div>
+  <p class="v cut fk nt" style="--i:1;--l:66;--tp:36.4;--wd:30;--h:12.8;padding:0 calc(var(--u)*2.8)">Оценки проверяются отдельно: столовой ставили 3,45 из 5, теперь 3,15. Агент отметил и&nbsp;это.</p>
+</div></section>
+
+<section class="slide is-k" id="private"><div class="stage">
+  <h2 style="--wd:58">Жалобы на людей и имена в общий отчёт не попадают</h2>
+  <div class="v oval ft tl bleed-l" style="--l:-5;--tp:14.5;--wd:46;--h:33;padding:0 calc(var(--u)*6) 0 calc(var(--u)*9)">
+    <p style="display:flex;align-items:center;gap:calc(var(--u)*1.6)"><span class="big" style="font-size:max(76px,calc(var(--u)*12));line-height:.8">2</span><span class="mute" aria-hidden="true" style="flex:1"><i style="--m:100%"></i><i style="--m:72%"></i><i style="--m:88%"></i></span></p>
+    <p style="margin-top:1em">ответа в закрытом списке: угроза безопасности и жалоба на сотрудника. Их читает только уполномоченный сотрудник.</p>
+  </div>
+  <div class="v cut fy nt" style="--i:1;--l:37;--tp:29.4;--wd:32;--h:20;padding:0 calc(var(--u)*3.4)">
+    <p class="big" style="font-size:max(52px,calc(var(--u)*7));line-height:.85">3</p>
+    <p style="margin-top:.4em">ответа посчитаны, но не цитируются: в них может быть назван человек. Сначала их прочитает комиссия.</p>
+  </div>
+  <div class="v box fb nt bleed-r" style="--i:2;--l:64;--tp:4.4;--wd:41;--h:33;padding:0 calc(var(--u)*8) 0 calc(var(--u)*4.4)">
+    <ul class="groups" aria-label="Анкет по факультетам: 60, 92, 104, 118, две группы скрыты"><li>60</li><li>92</li><li>104</li><li>118</li><li class="off"></li><li class="off"></li></ul>
+    <p style="margin-top:1.2em">Из шести групп студентов скрыты две. В одной меньше 5 человек, вторую скрыли вместе с ней: иначе первую легко найти вычитанием.</p>
+  </div>
+  <p class="small" style="--tp:51.4;--wd:76">Основание: Закон РК № 94-V о персональных данных, п. 1 ст. 17; приказ № 395/НҚ, пп. 20–21. Порог в 5 человек утверждает вуз.</p>
+</div></section>
+
+<section class="slide is-b" id="people"><div class="stage">
+  <h2 style="--wd:54">Голоса считает агент, решают люди</h2>
+  <div class="v oval fk tl bleed-l" style="--l:-4;--tp:12.6;--wd:42;--h:13.4;padding:0 calc(var(--u)*4) 0 calc(var(--u)*8)"><p class="big who">Комиссия</p><p>проверяет темы и цитаты</p></div>
+  <div class="v cut fy tl" style="--i:1;--l:14;--tp:24.6;--wd:42;--h:13;padding:0 calc(var(--u)*4)"><p class="big who">Руководство</p><p>решает, что сделать по каждой теме</p></div>
+  <div class="v oval fk tr" style="--i:2;--l:6;--tp:36.6;--wd:50;--h:14;padding:0 calc(var(--u)*7)"><p class="big who">Ответственный</p><p>публикует страницу для студентов</p></div>
+  <div class="v box fw nt bleed-r" style="--i:3;--l:59;--tp:5;--wd:47;--h:44;padding:0 calc(var(--u)*9) 0 calc(var(--u)*4.6);font-size:max(16px,calc(var(--u)*1.68))">
+    <p class="big who" style="margin-bottom:.7em">Чего агент не делает</p>
+    <ul class="plain" style="display:grid;gap:.85em">
+      <li>Не отличает похвалу от жалобы: «столовая отличная» и «столовая дорогая» попадут в одну тему.</li>
+      <li>Не обещает найти каждое имя и каждую угрозу: ищет по словам и спискам. Поэтому цитаты читает человек.</li>
+      <li>Не требует ИИ: темы и числа считают правила. В этом показе ИИ был выключен.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="slide is-t" id="analog"><div class="stage">
+  <h2 style="--l:57;--tp:4.4;--wd:40;font-size:max(28px,calc(var(--u)*3.3))">Похожий разбор уже делает Бирмингемский университет</h2>
+  <div class="v oval fy tl bleed-l" style="--l:-9;--tp:-7;--wd:63;--h:48;padding:calc(var(--u)*5) 0 0 calc(var(--u)*13)"><p class="big" style="font-size:max(120px,calc(var(--u)*20));line-height:.8">250</p><p class="big" style="font-size:max(32px,calc(var(--u)*4));margin-top:.35em">комментариев</p></div>
+  <p class="v burst fk big" style="--i:1;--l:33;--tp:26;--wd:34;--h:28;font-size:max(26px,calc(var(--u)*3.3));text-align:center;padding:0 calc(var(--u)*6);color:var(--y)">меньше чем за 2&nbsp;минуты</p>
+  <div class="v box fw nt" style="--i:2;--l:64;--tp:19;--wd:32;--h:30;padding:0 calc(var(--u)*3)">
+    <p>Сводка по всему опросу студентов готова меньше чем за 2&nbsp;дня.</p>
+    <p style="margin-top:.8em"><b>Это оценка самого вуза, 2024&nbsp;год.</b> Независимый замер не опубликован. Вуз подчёркивает: читать ответы человеку всё равно нужно.</p>
+    <p style="margin-top:.8em"><a href="https://itinnovation.bham.ac.uk/using-ai-to-improve-the-reporting-of-national-student-survey-nss-responses/">Рассказ на сайте университета (на английском)</a></p>
+  </div>
+</div></section>
+
+<section class="slide is-y" id="start"><div class="stage">
+  <h2 style="--wd:90">Начните с анкет последнего опроса: пилот на 4–6 недель</h2>
+  <div class="v oval fb tl bleed-l" style="--l:-4;--tp:13;--wd:39;--h:23;padding:0 calc(var(--u)*5) 0 calc(var(--u)*8)"><p class="big who">Файл</p><p>Выгрузка анкет. Для динамики — прошлый опрос, для связи с решениями — список мер.</p></div>
+  <div class="v cut fk nt" style="--i:1;--l:31;--tp:18;--wd:33;--h:21;padding:0 calc(var(--u)*3.6)"><p class="big who" style="color:var(--y)">Кто ведёт</p><p>Отдел качества с комиссиями факультетов. До старта назначьте, кто читает закрытый список.</p></div>
+  <div class="v box fw nt bleed-r" style="--i:2;--l:61;--tp:12.4;--wd:44;--h:26;padding:0 calc(var(--u)*8) 0 calc(var(--u)*4)"><p class="big who">Польза видна, если</p>
+    <ul class="plain" style="display:grid;gap:.5em"><li>темы совпали с ручным чтением 100 ответов на каждом языке;</li><li>не распознано меньше 15 % ответов, в показе 9 %;</li><li>у каждой темы есть решение или объяснение.</li></ul></div>
+  <nav class="links" aria-label="Ссылки" style="--tp:42.4;--wd:92">
+    <a class="v box ft tl" href="../../demo/student_voice.html">Живой показ</a>
+    <a class="v box fk tl" href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/student_voice">Код агента</a>
+    <a class="v box fk tl" href="../../index.html">Все агенты</a>
+    <a class="v box fk tl" href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a>
+  </nav>
+</div></section>
+</main>
+
+<nav class="nav" aria-label="Листание слайдов">
+  <button type="button" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button>
+  <span id="pos" aria-live="polite">1 / 10</span>
+  <button type="button" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button>
+</nav>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), slides = [...document.querySelectorAll('.slide')];
+  let cur = 0;
+  slides.forEach((s, i) => { const p = document.createElement('p'); p.className = 'num'; p.textContent = `${i + 1} из ${slides.length}`; s.append(p); });
+  const show = i => {
+    cur = i; slides[i].classList.add('on');
+    $('#pos').textContent = `${i + 1} / ${slides.length}`;
+    $('#prev').disabled = i === 0; $('#next').disabled = i === slides.length - 1;
+  };
+  const go = i => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[i].scrollIntoView({behavior: 'instant', block: 'start'}); show(i);
+    history.replaceState(null, '', '#' + slides[i].id);
+  };
+  window.deck = {count: slides.length, go};
+  $('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1);
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches('input') || innerWidth <= 700) return;
+    const to = {ArrowRight: cur + 1, ArrowDown: cur + 1, PageDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, PageUp: cur - 1, Home: 0, End: slides.length - 1}[e.key];
+    if (to !== undefined) { e.preventDefault(); go(to); }
+  });
+  const seen = new IntersectionObserver(list => list.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('on');
+    const i = Math.min(slides.length - 1, Math.round(scrollY / innerHeight));   // по месту на странице: событие могло запоздать
+    if (innerWidth > 700 && i !== cur) { show(i); history.replaceState(null, '', '#' + slides[i].id); }
+  }), {threshold: [.05, .6]});
+  slides.forEach(s => seen.observe(s));
+  const fromHash = () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0) go(i); return i >= 0; };
+  addEventListener('hashchange', fromHash);
+  if (!fromHash()) show(0);
+  addEventListener('resize', () => { if (innerWidth > 700) slides[cur].scrollIntoView({behavior: 'instant'}); });
+  addEventListener('beforeprint', () => slides.forEach(s => s.classList.add('on')));
+
+  // темы: цитаты, доли и меры из отчёта показа
+  const T = [{"was": 24.7, "now": 17.0, "open": false, "h": "Мы сделали", "t": "Расписание публикуется за две недели до начала семестра.", "k": "Біз орындадық: сабақ кестесі семестр басталардан екі апта бұрын жарияланады.", "q": [{"t": "Кесте тым кеш жарияланады", "k": true}, {"t": "Расписание меняют накануне вечером", "k": false}, {"t": "Кестеде екі сабақ бір уақытта тұр", "k": true}]}, {"was": 10.0, "now": 15.4, "open": true, "h": "Решения пока нет", "t": "Агент готовит поручение: предложить меру или объяснить, почему изменить нельзя.\nКому: Дирекция общежитий.", "k": "", "q": [{"t": "На этаже общежития одна кухня на всех", "k": false}, {"t": "Жатақхана бөлмелеріне жөндеу керек", "k": true}, {"t": "Душ в общежитии закрывают слишком рано", "k": false}]}, {"was": 16.1, "now": 15.1, "open": false, "h": "Мы решили", "t": "Установить новые точки Wi-Fi в учебных корпусах и общежитиях. Срок: 01.02.2027.", "k": "Біз шешім қабылдадық: оқу корпустары мен жатақханаларда жаңа Wi-Fi нүктелерін орнату. Мерзімі: 01.02.2027.", "q": [{"t": "Нужен нормальный интернет на занятиях", "k": false}, {"t": "Корпуста Wi-Fi жиі үзіледі", "k": true}, {"t": "Интернет в учебном корпусе пропадает каждый день", "k": false}]}, {"was": 11.6, "now": 14.1, "open": false, "h": "Мера в работе", "t": "Новое меню согласуется с поставщиком. На страницу для студентов эта мера пока не попадает.", "k": "", "q": [{"t": "Асханада ыстық тамақ аз", "k": true}, {"t": "Хотим больше выбора в буфете", "k": false}, {"t": "Асханадағы тамақ қымбат", "k": true}]}, {"was": 11.1, "now": 11.0, "open": true, "h": "Решения пока нет", "t": "Агент готовит поручение: предложить меру или объяснить, почему изменить нельзя.\nКому: Учебно-методический отдел.", "k": "", "q": [{"t": "Нет обратной связи по курсовым", "k": false}, {"t": "Кері байланыс тым кеш келеді", "k": true}, {"t": "Обратная связь по заданиям приходит через месяц", "k": false}]}, {"was": 11.9, "now": 7.8, "open": false, "h": "Мы сделали", "t": "Читальный зал открыт до 21:00 в будние дни.", "k": "Біз орындадық: оқу залы жұмыс күндері 21:00-ге дейін ашық.", "q": [{"t": "В читальном зале мало розеток", "k": false}, {"t": "Жаңа оқулықтар жетіспейді", "k": true}, {"t": "Не хватает новых учебников", "k": false}]}, {"was": 5.8, "now": 6.0, "open": true, "h": "Решения пока нет", "t": "Агент готовит поручение: предложить меру или объяснить, почему изменить нельзя.\nКому: Спортивный клуб.", "k": "", "q": [{"t": "В спортзале старые тренажёры", "k": false}, {"t": "Спортзал кешке жабық", "k": true}, {"t": "Хочется больше бесплатных секций", "k": false}]}];
+  const f = x => x.toFixed(1).replace('.', ',');
+  const pick = k => {
+    const t = T[k];
+    document.querySelectorAll('.theme').forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+    t.q.forEach((q, i) => { const el = $('#q' + i); el.textContent = `«${q.t}»`; el.lang = q.k ? 'kk' : 'ru'; });
+    $('#wasT').textContent = f(t.was) + ' %'; $('#was').style.setProperty('--p', t.was);
+    $('#nowT').textContent = f(t.now) + ' %'; $('#now').style.setProperty('--p', t.now);
+    $('#say').classList.toggle('none', t.open);
+    $('#sayH').textContent = t.h; $('#sayT').textContent = t.t; $('#sayK').textContent = t.k; $('#sayK').hidden = !t.k;
+  };
+  document.querySelectorAll('.theme').forEach((b, i) => b.addEventListener('click', () => pick(i)));
+
+  // порог: то же правило, что у агента: изменение не меньше порога
+  const rows = [...document.querySelectorAll('.row')];
+  $('#lim').addEventListener('input', e => {
+    const n = +e.target.value, hit = rows.filter(r => { const h = +r.dataset.v >= n; r.classList.toggle('hit', h); return h; });
+    $('#chart').style.setProperty('--n', n); $('#limN').textContent = n; $('#limW').textContent = n === 1 ? 'процентного пункта' : 'процентных пунктов'; $('#limT').textContent = 'порог ' + n;
+    $('#limR').innerHTML = 'Отмечено: <b>' + (hit.length ? hit.map(r => r.dataset.t).join(', ') : 'ни одной темы') + '</b>.';
+  });
+})();
+</script>
+</body>
+</html>

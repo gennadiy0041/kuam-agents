@@ -60,6 +60,7 @@ def _docx(path: Path) -> list[Block]:
 
 
 # Обёртки, внутри которых лежит обычный текст: поля для заполнения, вставки с исправлениями, ссылки.
+MAX_SPAN = 63      # столько столбцов бывает в таблице Word: в испорченном файле записаны миллионы
 _WRAPPERS = {"sdt", "sdtContent", "customXml", "smartTag", "ins", "moveTo", "hyperlink", "fldSimple", "dir", "bdo"}
 
 
@@ -81,15 +82,15 @@ def _table(table):
     """По строкам: графы на своих местах и видимые ячейки. Объединённая по высоте ячейка есть в каждой своей строке."""
     above: dict[int, str] = {}
     for row in _inside(table, "tr"):
-        cells, short, started = [""] * row.grid_before, [], {}
+        cells, short, started = [""] * min(row.grid_before, MAX_SPAN), [], {}
         for cell in _inside(row, "tc"):
             text = above.get(len(cells)) if cell.vMerge == "continue" else None
             text = _cell(cell) if text is None else text
             started[len(cells)] = text
             short.append(text.replace("\n", " "))
-            cells += [text] + [""] * (cell.grid_span - 1)
+            cells += [text] + [""] * (min(cell.grid_span, MAX_SPAN) - 1)
         above = started
-        yield cells + [""] * row.grid_after, short
+        yield cells + [""] * min(row.grid_after, MAX_SPAN), short
 
 
 def _cell(cell) -> str:

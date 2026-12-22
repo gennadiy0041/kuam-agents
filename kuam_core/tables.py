@@ -9,6 +9,7 @@ import math
 import re
 import zipfile
 import zlib
+from bisect import bisect_right
 from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import dropwhile, islice
@@ -19,6 +20,8 @@ from .contract import Column, InputError
 MAX_ROWS = 200_000
 MAX_CELL = 1_000_000                 # в выгрузках статей список авторов бывает длиннее обычного предела CSV
 MAX_UNPACKED = 300 * 1024 * 1024
+LAST_ROW = 1_048_576                 # больше строк в листе Excel не бывает: такой номер пишут только в испорченном файле
+MAX_CELLS = 10_000_000               # вместе с пустыми: закрашенные до конца листа строки читаются долго
 CYRILLIC = "kz1048"                  # cp1251 с казахскими буквами; русский текст в них одинаков
 ROW = "_row"      # номер строки в исходном файле: нужен для ссылки на источник
 
@@ -114,14 +117,17 @@ def _read_xlsx(path: Path, merged_numbers: bool, fill_header: bool) -> list[tupl
     try:
         sheet, *others = _sheets(book, path)
         sheet.reset_dimensions()                 # размер листа, записанный другой программой, бывает неверным
-        for number, cells in enumerate(sheet.iter_rows(values_only=True), start=1):
+        for number, cells in _walk(sheet, path):
             if cells := _clean(cells):
                 rows.append((number, cells))
                 _check_size(rows, path)
-        if not rows and (filled := _filled(others)):
+        if not rows and (filled := _filled(others, path)):
             raise InputError(f"В файле «{path.name}» первый лист пустой. Данные есть на листах: {', '.join(filled)}. "
                              "Перенесите нужную таблицу на первый лист.")
-        _fill_merged(rows, _merged(path, sheet), merged_numbers, fill_header)
+        areas = _merged(path, sheet)
+        if sum(min(bottom - top, len(rows)) for _, top, _, bottom in areas) > MAX_CELLS:
+            raise InputError(f"В файле «{path.name}» слишком много объединённых ячеек. Скопируйте данные в новую книгу.")
+        _fill_merged(rows, areas, merged_numbers, fill_header)
     except InputError:
         raise
     except (SyntaxError, LookupError, ValueError, OSError, EOFError, zipfile.BadZipFile, zlib.error) as exc:
@@ -151,8 +157,19 @@ def _sheets(book, path: Path) -> list:
     return sorted(book.worksheets, key=lambda sheet: sheet.sheet_state != "visible")
 
 
-def _filled(sheets: list) -> list[str]:
-    return [s.title for s in sheets if any(cell is not None for row in s.iter_rows(values_only=True) for cell in row)]
+def _walk(sheet, path: Path):
+    """Строки листа с номерами. Маленький испорченный файл может заявить миллиарды пустых ячеек: такой не читаем."""
+    seen = 0
+    for number, cells in enumerate(sheet.iter_rows(values_only=True), start=1):
+        seen += len(cells)
+        if number > LAST_ROW or seen > MAX_CELLS:
+            raise InputError(f"В файле «{path.name}» слишком большой лист «{sheet.title}», почти весь пустой. "
+                             "Скопируйте строки с данными в новую книгу и загрузите её.")
+        yield number, cells
+
+
+def _filled(sheets: list, path: Path) -> list[str]:
+    return [s.title for s in sheets if any(cell is not None for _, row in _walk(s, path) for cell in row)]
 
 
 def _clean(cells) -> list:
@@ -181,18 +198,18 @@ def _merged(path: Path, sheet) -> list[tuple[int, int, int, int]]:
 
 def _fill_merged(rows: list[tuple[int, list]], areas: list[tuple[int, int, int, int]], numbers: bool,
                  fill_header: bool) -> None:
-    by_number = dict(rows)
+    by_number, order = dict(rows), [number for number, _ in rows]
     header = None if fill_header else _two_storey_header(rows, areas)
     for left, top, _, bottom in areas:
         first = by_number.get(top, [])
         value = first[left - 1] if left <= len(first) else None
         if bottom == top or top == header or value is None or (not numbers and to_decimal(value) is not None):
             continue
-        for number in range(top + 1, bottom + 1):
-            if cells := by_number.get(number):
-                cells += [None] * (left - len(cells))
-                if cells[left - 1] is None:
-                    cells[left - 1] = value
+        for number in order[bisect_right(order, top):bisect_right(order, bottom)]:
+            cells = by_number[number]
+            cells += [None] * (left - len(cells))
+            if cells[left - 1] is None:
+                cells[left - 1] = value
 
 
 def _two_storey_header(rows: list[tuple[int, list]], areas: list[tuple[int, int, int, int]]) -> int | None:
@@ -213,7 +230,7 @@ def other_sheets(path: Path) -> list[str]:
         return []
     book = _open_book(path)
     try:
-        return _filled(_sheets(book, path)[1:])
+        return _filled(_sheets(book, path)[1:], path)
     finally:
         book.close()
 

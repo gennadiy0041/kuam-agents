@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Предпроверка образовательных программ — презентация агента</title>
+<meta name="description" content="Находит расхождения в программе, учебном плане и силлабусах до подачи в Реестр. Показ на вымышленной программе: 238 кредитов из 240 и ещё девять замечаний.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&family=Sofia+Sans+Extra+Condensed:wght@400..700&display=swap">
+<style>
+@font-face{font-family:"Pen spare";src:local("Arial"),local("Helvetica"),local("Roboto");size-adjust:66%}
+@font-face{font-family:"Doc spare";src:local("Georgia"),local("Noto Serif"),local("Times New Roman");size-adjust:93%}
+:root{--paper:#f4f7fa;--ink:#101418;--red:#c4122f;--doc:"Literata","Doc spare",Georgia,"Times New Roman",serif;--pen:"Sofia Sans Extra Condensed","Pen spare","Arial Narrow","Roboto Condensed",sans-serif;--hair:1px solid var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%;background:var(--paper)}
+body{font-family:var(--doc);color:var(--ink);background:var(--paper);line-height:1.42;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:0}
+a{color:var(--red);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+table{border-collapse:collapse}
+th{font-weight:400;text-align:left}
+.svg-defs{position:absolute;width:0;height:0}
+.slide{position:relative;background:var(--paper);display:flex;flex-direction:column;padding:2.5rem 1.25rem 4rem;overflow:hidden;counter-increment:leaf}
+.deck{counter-reset:leaf}
+.slide::after{content:counter(leaf);position:absolute;bottom:1.2rem;left:0;right:0;text-align:center;font-size:1rem}
+.slide+.slide{border-top:var(--hair)}
+h1,h2{font-weight:500;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
+h2{font-size:1.85rem;margin-bottom:1.5rem}
+.pen{font-family:var(--pen);color:var(--red);font-weight:500;line-height:1.12;font-size:1.5rem;letter-spacing:.005em}
+.cap{font-family:var(--pen);font-weight:500;font-size:1.35rem;line-height:1.2}
+.nb{white-space:nowrap}
+/* карандаш */
+.mk{position:relative;display:inline-block;white-space:nowrap}
+.mk>svg,.sign{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:url(#pencil)}
+.mk>svg{position:absolute;overflow:visible;pointer-events:none}
+.mk>svg path{vector-effect:non-scaling-stroke;stroke-width:max(2.4px,.17rem)}
+.ring>svg{left:-.55em;top:-.22em;width:calc(100% + 1.1em);height:calc(100% + .42em)}
+.strike>svg{left:-.12em;top:0;width:calc(100% + .24em);height:100%}
+.sign{width:2.2rem;height:2.2rem;flex:none;overflow:visible}
+.nav{display:none}
+
+/* 1 обложка */
+#oblozhka h1{font-size:min(10.4vw,3.6rem);line-height:1.04;margin:2.6rem 0 2rem;letter-spacing:-.03em}
+#oblozhka h1 span{display:block}
+#oblozhka h1 span.pred{display:inline-block;color:var(--red);position:relative}
+#oblozhka h1 .pred svg{position:absolute;right:-.2em;top:.02em;width:.4em;height:.36em;overflow:visible;fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:url(#pencil)}
+#oblozhka h1 .pred svg path{vector-effect:non-scaling-stroke}
+.lead{font-size:1.3rem;line-height:1.36}
+.kk{font-style:italic;font-size:1.15rem;margin-top:1.2rem}
+.legal{font-size:.95rem;margin-top:2rem}
+#oblozhka .field{display:flex;gap:.8rem;align-items:flex-start;margin-top:1.8rem}
+
+/* 2 расхождения */
+.pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-bottom:1.8rem;column-gap:.6rem}
+.fig .cap{display:block;border-top:2px solid var(--ink);padding-top:.35rem}
+.fig b{display:block;font-weight:400;font-size:4.6rem;line-height:1;letter-spacing:-.04em;font-variant-numeric:lining-nums}
+.fig small{display:block;font-size:1rem}
+.neq{width:2.2rem;height:2.6rem;align-self:center;fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;filter:url(#pencil);overflow:visible}
+.neq path{vector-effect:non-scaling-stroke;stroke-width:max(2.6px,.2rem)}
+#raznica .why{font-size:1.15rem;margin-bottom:1.2rem}
+
+/* 3 как работает */
+.flow h3{font-weight:500;font-style:italic;font-size:1.3rem;margin-bottom:.6rem}
+.flow>div{margin-bottom:1.8rem}
+.flow li{list-style:none;padding:.5rem 0;border-top:var(--hair);font-size:1.1rem;line-height:1.3}
+.flow .sum{font-size:1rem;display:block}
+.checks li{display:grid;grid-template-columns:2.6rem 1fr;column-gap:.7rem;align-items:center}
+.checks .pen{grid-column:2}
+
+/* 4 план */
+.plan{width:100%;font-variant-numeric:lining-nums tabular-nums}
+.plan th{font-family:var(--pen);font-weight:500;font-size:1.3rem;line-height:1.1;padding-bottom:.4rem;vertical-align:bottom}
+.plan .n{text-align:center}
+.plan .no{font-family:var(--pen);font-size:1.05rem}
+.plan .pre{font-family:var(--pen);font-size:1.15rem;line-height:1.1}
+.note{font-family:var(--pen);color:var(--red);font-weight:500;font-size:1.35rem;line-height:1.05;text-align:left;display:inline-flex;align-items:center;gap:.5rem;padding:.2rem .45rem;margin-left:-.45rem;border-bottom:2px solid transparent}
+.note .sign{width:1.25rem;height:1.25rem;filter:none;stroke-width:4}.plan .note{font-variant-numeric:normal}
+.note:hover{border-bottom-color:var(--red)}
+.note[aria-pressed=true]{background:var(--red);color:#fff}
+.note[aria-pressed=true] .sign{stroke:#fff}
+.foot{border-top:2px solid var(--ink);padding-top:.7rem;margin-bottom:1rem}
+.foot dl{display:grid;gap:.7rem}
+.foot dt{font-family:var(--pen);color:var(--red);font-weight:500;font-size:1.4rem;line-height:1.2}
+.foot dd{font-size:1rem;line-height:1.35}
+.foot .calc dd{font-size:1.25rem;line-height:1.25}
+.foot[hidden],.tip{display:none}
+.swap{display:none}
+
+/* 5 кредиты */
+.sums{display:grid;gap:.9rem;margin-bottom:1.6rem}
+.sums li{list-style:none;border-top:var(--hair);padding-top:.3rem;display:grid;grid-template-columns:auto 1fr;column-gap:.9rem;align-items:end}
+.sums .cap{grid-column:1/-1}
+.sums b{font-weight:400;font-size:3.1rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:lining-nums tabular-nums}
+.sums .of{font-size:1.05rem;padding-bottom:.25rem}
+.sums .st{display:block;font-family:var(--pen);font-size:1.5rem;line-height:1.1}
+.sums .bad b,.sums .bad .st{color:var(--red)}
+.sums .bad .st{font-weight:600}
+.rows{width:100%;font-variant-numeric:lining-nums tabular-nums}
+.rows th{font-family:var(--pen);font-weight:500;font-size:1.3rem;padding-bottom:.3rem}
+.rows td{border-top:var(--hair);padding:.3rem 0;font-size:1.05rem;line-height:1.2}
+.rows .n{text-align:center;white-space:nowrap}
+.step{display:none}
+.js .step{display:inline-grid;place-items:center;border:1.5px solid var(--red);vertical-align:middle;width:2.75rem;height:2.75rem;font-size:1.7rem;line-height:1;font-family:var(--pen);font-weight:600;color:var(--red)}
+.step:hover{background:var(--red);color:#fff}
+.rows output{vertical-align:middle;display:inline-block;min-width:2.2rem;text-align:center;font-size:1.25rem}
+.rows .changed output{color:var(--red);font-weight:600}
+.say{min-height:3.6rem;margin-top:.8rem}
+.reset{font-family:var(--pen);font-size:1.2rem;border-bottom:1px solid;padding:.2rem 0;display:none}
+.js .reset{display:inline-block}
+
+/* 6 результаты */
+.ro{width:100%}
+.ro th{font-family:var(--pen);font-weight:500;font-size:1.3rem;padding-bottom:.4rem}
+.tally{display:flex;gap:.42rem;height:1.7rem;align-items:stretch}
+.tally i{width:4px;background:var(--ink)}
+.ro .q{font-variant-numeric:lining-nums;font-size:1.35rem}
+
+/* 7 путь */
+.src{width:100%;font-size:1.15rem;border-top:2px solid var(--ink);border-bottom:var(--hair)}
+.src td,.src th{padding:.35rem .5rem .35rem 0}
+.src th{font-family:var(--pen);font-weight:500;font-size:1.3rem;padding-bottom:0}
+.eq{font-size:3.4rem;line-height:1;letter-spacing:-.03em;margin:1.6rem 0 .8rem;font-variant-numeric:lining-nums;white-space:nowrap}
+.eq em{font-style:normal;color:var(--red)}
+.draft{border:var(--hair);padding:1.4rem 1.2rem;background:#fff;margin-top:1.6rem;position:relative}
+.draft h3{font-weight:600;font-size:1.25rem;line-height:1.2;margin:.8rem 0}
+.draft p{font-size:1.05rem;margin-top:.5rem;line-height:1.38}
+
+/* 8 человек */
+.verd li{list-style:none;font-size:2.4rem;line-height:1.1;letter-spacing:-.025em;padding:.7rem 0;display:flex;gap:1rem;align-items:center}
+.verd .sign{width:3rem;height:3rem}
+.limits p{margin-bottom:1rem}.limits p:not(.pen){font-size:1.1rem}
+.limits ul{margin:.4rem 0 1.2rem}
+.limits li{list-style:none;padding:.35rem 0;border-top:1px solid var(--red)}
+
+/* 9 Кассель */
+.ninety{font-size:7.5rem;line-height:.95;letter-spacing:-.05em;font-variant-numeric:lining-nums;margin:.1em 0 .2em .2em;display:inline-block}.ninety>svg{left:-.16em;top:.02em;width:calc(100% + .3em);height:96%}
+.kas p:not(.pen){font-size:1.2rem;margin-bottom:1rem}
+
+/* 10 пилот */
+.pilot .mk{margin:0 .5em}
+.kas .pen{margin-bottom:1.2rem}
+.pilot dt{font-style:italic;font-size:1.15rem}
+.pilot dd{font-size:1.15rem;margin-bottom:1.1rem;line-height:1.36}
+.imprint{border-top:2px solid var(--ink);padding-top:.8rem;display:grid;gap:.9rem}
+.imprint a{font-size:1.15rem}
+.imprint span{display:block;font-size:1rem}
+
+@media (min-width:701px){
+ .slide{padding:3.4rem 4rem 4.6rem}
+ h2{font-size:2.9rem}
+ .plan td,.ro td{padding:.3rem .7rem .3rem 0;border-top:var(--hair)}.plan th,.ro th{padding-right:.7rem}
+}
+/* телефон и узкая вертикальная страница: таблицы раскладываются строками */
+@media (max-width:700px){
+ .tip{display:block;margin-bottom:.6rem}
+ .plan,.plan tbody{display:block}.plan thead{display:none}
+ .plan tr{display:grid;grid-template-columns:1.8rem auto auto 1fr;border-top:var(--hair);padding:.55rem 0;column-gap:.4rem}
+ .plan td{padding:0;font-size:1.05rem;line-height:1.3;text-align:left!important}
+ .plan td:nth-child(2),.plan .pre,.plan .m{grid-column:2/-1}.plan .n{padding-right:1rem!important}.plan td:nth-child(3){grid-column:2}.plan td:nth-child(4){grid-column:3}.plan td:nth-child(5){grid-column:4}
+ .plan td[data-l]::before{content:attr(data-l) " ";font-family:var(--pen);font-size:1.2rem}
+ .plan .tot td:nth-child(2){grid-column:2;font-size:1.3rem}
+ .rows{table-layout:fixed}.rows .cy{width:2.2rem}.rows .n{width:8.2rem;text-align:right}.rows td{font-size:1rem}.rows .h{display:none}.ro .zero .t{display:none}
+ .plan td:empty{display:none}
+ .plan .gap{display:none}
+ .plan td.n{padding:.15rem 0}
+ .plan .note{min-height:2.75rem;margin-top:.2rem}
+ .plan .n .mk{margin-left:.55rem}
+ .ro,.ro tbody{display:block}.ro thead{display:none}
+ .ro tr{display:grid;grid-template-columns:3rem 1fr 2rem;row-gap:.4rem;border-top:var(--hair);padding:.6rem 0}
+ .ro .t{grid-column:2}.ro .q{grid-column:3;grid-row:1;text-align:right}
+ .ro .m{grid-column:2/-1}.ro .m:empty{display:none}
+ .src .opt{display:none}
+}
+
+/* оттиск на экран */
+@media screen and (min-width:701px) and (min-height:480px) and (min-aspect-ratio:5/4), print{
+ html{font-size:max(12.6px,min(1.25vw,2.2222vh))}
+ .js,.js body{height:100%;overflow:hidden}
+ .slide{height:100svh;padding:3rem 4rem 4.4rem}
+ .slide+.slide{border-top:0}
+ .slide::after{content:none}
+ html:not(.js) .slide{height:auto;min-height:100svh}
+ .js .deck{position:fixed;inset:0;perspective:2600px;background:var(--paper)}
+ .js .slide{position:absolute;inset:0;visibility:hidden;z-index:0;transform-origin:0 50%;backface-visibility:hidden}
+ .js .slide.on{visibility:visible;z-index:1}
+ .js .slide.leave{visibility:visible;z-index:3;animation:turn .62s cubic-bezier(.45,.05,.35,1) forwards;box-shadow:0 0 3rem rgba(16,20,24,.35)}
+ .js .slide.enter{z-index:3;animation:turn .62s cubic-bezier(.45,.05,.35,1) reverse both;box-shadow:0 0 3rem rgba(16,20,24,.35)}
+ .js .slide.under{visibility:visible;z-index:1}
+ .js .nav{display:flex;position:fixed;left:50%;bottom:.7rem;transform:translateX(-50%);z-index:9;align-items:center;gap:.5rem;font-size:1.15rem}
+ .nav button{width:3rem;height:2.6rem;display:grid;place-items:center}
+ .nav button:hover{color:var(--red)}
+ .nav button:disabled{opacity:.25;cursor:default}
+ .nav svg{width:1.7rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.6}
+ .nav .no{min-width:5.2rem;text-align:center;font-variant-numeric:lining-nums}
+ .nav small{font-size:max(13px,.85rem)}
+ .on .mk>svg,.on .draw{animation:draw .5s ease-out both;animation-delay:calc(.25s + var(--d,0)*.14s)}
+ h2{font-size:3.1rem;margin-bottom:1.6rem}
+
+ #oblozhka{display:grid;grid-template-columns:1fr 12.6rem;grid-template-rows:auto 1fr;column-gap:3rem;padding-top:4.4rem}
+ #oblozhka h1{grid-area:1/1/2/3;font-size:8.35rem;line-height:1.02;margin:0;letter-spacing:-.035em}
+ #oblozhka .field{grid-area:1/2;margin:1.6rem 0 0;flex-direction:column;gap:.4rem;border-left:0}
+ #oblozhka .field .pen{font-size:2.3rem;line-height:1.05}
+ #oblozhka .low{grid-column:1/-1;display:grid;grid-template-columns:33.5rem 1fr;column-gap:3rem;align-self:end}
+ #oblozhka .lead{font-size:1.62rem}
+ .kk{font-size:1.45rem;margin:0}
+ .legal{font-size:1rem;margin-top:1.1rem}
+
+ #raznica .cols{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;column-gap:6rem;row-gap:1.4rem;flex:1;align-content:space-between}
+ #raznica .pair{display:contents}
+ .fig{position:relative}
+ .fig b{font-size:10rem;line-height:.96;margin:.1rem 0 .1rem -.03em}
+ .fig small{font-size:1.15rem}
+ .fig .cap{font-size:1.4rem;padding-top:.5rem}
+ .a1{grid-area:1/1}.a2{grid-area:1/2}.b1{grid-area:2/2}.b2{grid-area:2/3}
+ .neq{width:3.6rem;height:4.6rem;margin-right:-4.8rem;justify-self:end}
+ .n1{grid-area:1/1}.n2{grid-area:2/2}
+ #raznica .why{grid-area:2/1;align-self:end;font-size:1.25rem;margin:0}
+ #raznica .def{grid-area:1/3;align-self:start;font-size:1.9rem}
+
+ .flow{display:grid;grid-template-columns:15.4rem 1fr 16.4rem;column-gap:2.8rem;flex:1}
+ .flow>div{margin:0}
+ .flow h3{font-size:1.6rem;margin-bottom:.9rem}
+ .flow li{font-size:1.3rem;padding:1.05rem 0}
+ .flow .sum{font-size:1.05rem}
+ .checks li{grid-template-columns:3.4rem 1fr auto;padding:1.12rem 0;font-size:1.45rem}
+ .checks .sign{width:2.6rem;height:2.6rem}
+ .checks .pen{grid-column:3;font-size:1.85rem}
+ .flow .out{color:var(--red)}
+ .flow .out li{border-top-color:var(--red);font-family:var(--pen);font-weight:500;font-size:1.9rem;line-height:1.1}
+
+ #plan h2{margin-bottom:1rem}
+ .plan th,.ro th{padding:0 0 .35rem}
+ .plan tbody td{height:2.14rem;border-top:var(--hair);font-size:1.0625rem;line-height:1.1;white-space:nowrap;padding:0}
+ .plan td.m,.plan th.m{border-top:0;padding-left:1.3rem;width:12.6rem}
+ .plan .gap td{height:1.5rem;line-height:.6;font-size:1.2rem;vertical-align:middle}
+ .plan .tot td{height:4rem;border-top:2px solid var(--ink);font-size:1.9rem}
+ .plan .tot .n .mk{font-size:3rem;margin:0 -1.5rem;letter-spacing:-.03em}
+ .plan .tot .no{font-size:1.05rem}
+ .plan .no{width:2.6rem;font-size:1.2rem}.plan .n{width:4.8rem}.plan .pre{width:19.4rem;font-size:1.3rem;padding-left:.8rem!important}
+ .plan .note{font-size:1.65rem;padding:.1rem .45rem}.plan .tot .note{font-size:2rem;padding:.3rem .6rem}
+ .plan .c{position:relative}
+ .swap{display:block;position:absolute;left:50%;top:78%;width:2.6rem;height:5.1rem;transform:translateX(-50%);overflow:visible;fill:none;stroke:var(--red);stroke-width:2.6;stroke-linecap:round;filter:url(#pencil);pointer-events:none}
+ .foot{margin:0;padding-top:.8rem}
+ .foot dl{grid-template-columns:24rem 13rem 1fr 12rem;column-gap:1.8rem}
+ .foot .calc dd{font-size:1.2rem}
+
+ #kredity .two{display:grid;grid-template-columns:23rem 1fr;column-gap:5rem;flex:1}
+ .sums{margin:0;gap:.7rem;align-content:start}
+ .sums b{font-size:4.3rem;min-width:7.6rem}
+ .sums .cap{font-size:1.45rem}
+ .rows th{padding-bottom:.35rem;font-size:1.35rem}
+ .rows td{padding:.12rem 0;font-size:1.15rem}
+ .js .step{width:2.1rem;height:2.1rem}
+ .rows td{height:2.9rem}
+ .rows .cy{width:5rem}.rows .n{width:9.5rem}.rows .h{width:5rem;text-align:right}
+ .say{min-height:4rem;font-size:1.75rem;margin-top:.9rem}
+
+ #ro h2{max-width:60rem}
+ .ro td{border-top:var(--hair);height:3.35rem;font-size:1.12rem;line-height:1.22;padding:0}
+ .ro .r{width:4rem;font-size:1.25rem}.ro .f{width:32.5rem;padding-right:2rem}.ro .t{width:15rem}.ro .q{width:3rem;text-align:right;font-size:1.6rem}
+ .ro .m,.ro thead .m{border-top:0;padding-left:2.2rem}
+ .ro .m .pen{font-size:1.75rem;line-height:1.05}
+ .tally{height:2rem;gap:.55rem}
+ .tally i{width:.3rem}
+ .ro .zero td:not(.m){border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+ .ro .zero .f,.ro .zero .r{font-weight:600}
+
+ #put .two{display:grid;grid-template-columns:1fr 27rem;column-gap:4.5rem;flex:1}
+ .src{font-size:1.35rem}.src th{font-size:1.4rem}
+ .src td{padding:.5rem .8rem .6rem 0}
+ .eq{font-size:7.6rem;margin:2.9rem 0 1.4rem}
+ .base{font-size:1.3rem;max-width:38rem}
+ .draft .pen{font-size:1.8rem;padding-left:.8rem}
+ .draft{margin:0;padding:2.2rem 2.2rem 1.8rem;align-self:start;transform:rotate(-1.1deg);box-shadow:0 .6rem 2rem rgba(16,20,24,.16)}
+ .draft h3{font-size:1.55rem;margin:1.1rem 0 1rem}
+ .draft p{font-size:1.12rem;margin-top:.7rem}
+
+ #chelovek .two{display:grid;grid-template-columns:1fr 23rem;column-gap:4rem;flex:1}
+ .verd{display:grid;align-content:space-around}
+ .verd li{font-size:5.7rem;padding:0;gap:2rem;line-height:1.05}
+ .verd .sign{width:4.8rem;height:4.8rem}
+ .limits p:not(.pen){font-size:1.3rem}
+ .limits .pen{font-size:1.9rem;margin-bottom:0}.limits li{font-size:1.75rem;padding:.5rem 0}
+
+ .kas{display:grid;grid-template-columns:1fr 21rem;column-gap:5rem;flex:1;align-items:center}
+ .big{display:grid;grid-template-columns:auto 1fr;column-gap:3.4rem;align-items:center}
+ .ninety{font-size:19rem;margin:0;padding:0 .06em 0 .02em}
+ .ninety>svg{left:-.13em;top:.03em;width:calc(100% + .24em);height:97%}
+ .kas .big p{font-size:1.55rem;line-height:1.32}
+ .kas .side .pen{font-size:2.3rem;margin-bottom:2rem}
+ .kas .side p:not(.pen){font-size:1.2rem}
+
+ #pilot .two{display:grid;grid-template-columns:1fr 26rem;column-gap:5rem;flex:1}
+  .pilot{display:grid;grid-template-columns:12.5rem 1fr;align-content:stretch}
+ .pilot dt,.pilot dd{border-top:var(--hair);padding:1.3rem 0;margin:0;font-size:1.45rem}
+ .imprint{align-content:start;gap:1.7rem;padding-top:1.3rem}
+ .imprint a{font-size:1.75rem}.imprint span{font-size:1.1rem}
+}
+@keyframes draw{from{clip-path:inset(-30% 110% -30% -10%)}to{clip-path:inset(-30% -10% -30% -10%)}}
+@keyframes turn{to{transform:rotateY(-104deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@page{size:13.333in 7.5in;margin:0}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact;animation:none!important}
+ html{font-size:16px!important}
+ .js,.js body{height:auto;overflow:visible}
+ .js .deck{position:static;perspective:none}
+ .js .slide{position:relative;inset:auto;visibility:visible;height:7.5in;width:13.333in;break-after:page;break-inside:avoid;box-shadow:none}
+ .js .slide:last-child{break-after:auto}
+ .js .nav{display:none}
+ .slide::after{content:counter(leaf);bottom:1.1rem}
+ .js .step,.js .reset{display:none}
+}
+</style></head><body>
+<svg class="svg-defs" aria-hidden="true"><filter id="pencil" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<main class="deck">
+<section class="slide" id="oblozhka"><h1 aria-label="Предпроверка образовательных программ"><span class="pred draw">Пред<svg viewBox="0 0 40 34" preserveAspectRatio="none" aria-hidden="true"><path d="M3 3l17 28L37 2"/></svg></span>проверка <span>образовательных</span> <span>программ</span></h1>
+<div class="field"><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8l14 25L34 6"/></svg><p class="pen">сначала у себя, потом в&nbsp;Реестр</p></div>
+<div class="low"><p class="lead">Находит расхождения в программе, учебном плане и силлабусах до подачи в Реестр образовательных программ.</p>
+<div><p class="kk" lang="kk">Білім беру бағдарламаларын алдын ала тексеру</p><p class="legal">Инициативный проект, не официальная страница университета. Данные вымышлены.</p></div></div></section>
+<section class="slide" id="raznica"><h2>Документы пишут разные люди, и&nbsp;числа в них могут расходиться</h2>
+<div class="cols">
+<div class="pair"><div class="fig a1"><span class="cap">Паспорт программы</span><b>240</b><small>кредитов во всей программе</small></div><svg class="neq n1 draw" style="--d:1" viewBox="0 0 40 50" aria-label="не равно" role="img"><path d="M4 19c10-2 22-2 32-3M5 33c11-1 20-3 31-2M29 4C22 18 15 32 9 47"/></svg><div class="fig a2"><span class="cap">Учебный план</span><b>238</b><small>кредитов во всей программе</small></div></div>
+<div class="pair"><div class="fig b1"><span class="cap">Учебный план</span><b>5</b><small>кредитов за «Базы данных»</small></div><svg class="neq n2 draw" style="--d:3" viewBox="0 0 40 50" aria-label="не равно" role="img"><path d="M4 19c10-2 22-2 32-3M5 33c11-1 20-3 31-2M29 4C22 18 15 32 9 47"/></svg><div class="fig b2"><span class="cap">Силлабус</span><b>4</b><small>кредита за «Базы данных»</small></div></div>
+<p class="why">Стандарты меняются, и документы приводят к новой редакции. Удобнее увидеть разницу заранее и спокойно исправить. Числа взяты из показа на вымышленной программе.</p>
+<p class="pen def">Силлабус — программа одной дисциплины: темы, часы, оценивание</p>
+</div></section>
+<section class="slide" id="kak"><h2>Вы кладёте паспорт и план, агент возвращает замечания с&nbsp;расчётом</h2>
+<div class="flow"><div><h3>Положить</h3><ul><li>Паспорт программы<span class="sum">Word или PDF</span></li><li>Рабочий учебный план<span class="sum">Excel или CSV</span></li><li>Силлабусы<span class="sum">по желанию</span></li></ul></div>
+<div class="checks"><h3>Сверить, с примерами из показа</h3><ul><li><svg class="sign draw" style="--d:0" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 34V5h15l-5 5"/></svg><span>Кредиты и часы</span><span class="pen">135 вместо 150 часов</span></li><li><svg class="sign draw" style="--d:1" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 12h11c9 0 5 17 14 17h9"/></svg><span>Порядок дисциплин</span><span class="pen">пререквизит стоит позже</span></li><li><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8l14 25L34 6"/></svg><span>Результаты обучения</span><span class="pen">РО7 без дисциплин</span></li><li><svg class="sign draw" style="--d:3" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 31C16 28 27 12 27 7c0-6-9-5-8 2 1 9 15 10 13 19-2 7-13 5-11-3"/></svg><span>Ссылки на приказы</span><span class="pen">№ 604 утратил силу</span></li><li><svg class="sign draw" style="--d:4" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 5v29M25 4v30"/></svg><span>Повторы тем</span><span class="pen">близки 5 из 7 тем</span></li></ul></div>
+<div class="out"><h3>Получить</h3><ul><li>Замечания с местом в файле и расчётом</li><li>Матрицу дисциплин и результатов</li><li>Протокол в Word</li><li>Поручения на исправление</li></ul></div></div></section>
+<section class="slide" id="plan"><h2>В плане из показа 238 кредитов вместо 240</h2>
+<p class="tip pen">Нажмите на красную пометку: объяснение откроется под таблицей</p>
+<table class="plan"><thead><tr><th class="no">№</th><th>Рабочий учебный план, дисциплина</th><th class="n">Семестр</th><th class="n">Кредиты</th><th class="n">Часы</th><th class="pre">Пререквизит: что изучают раньше</th><th class="m pen">Нажмите на пометку</th></tr></thead>
+<tbody><tr><td class="no">26</td><td>Базы данных</td><td class="n c" data-l="семестр">3</td><td class="n" data-l="кредиты"><span class="mk ring" style="--d:1">5<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span></td><td class="n" data-l="часы">150</td><td class="pre" data-l=пререквизит:>Алгоритмы и программирование</td><td class="m"><button class="note" type="button" aria-pressed="false" aria-controls="f-n26" data-note="n26"><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 34V5h15l-5 5"/></svg><span>в силлабусе 4</span></button></td></tr>
+<tr><td class="no">27</td><td>Объектно-ориентированное программирование</td><td class="n c" data-l="семестр">3</td><td class="n" data-l="кредиты">5</td><td class="n" data-l="часы">150</td><td class="pre" data-l=пререквизит:>Алгоритмы и программирование</td><td class="m"></td></tr>
+<tr><td class="no">28</td><td>Операционные системы</td><td class="n c" data-l="семестр">4</td><td class="n" data-l="кредиты">5</td><td class="n" data-l="часы">150</td><td class="pre"></td><td class="m"></td></tr>
+<tr><td class="no">29</td><td>Компьютерные сети</td><td class="n c" data-l="семестр">4</td><td class="n" data-l="кредиты">5</td><td class="n" data-l="часы"><span class="mk strike" style="--d:1">135<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 68C28 56 70 50 99 34"/></svg></span></td><td class="pre"></td><td class="m"><button class="note" type="button" aria-pressed="false" aria-controls="f-n29" data-note="n29"><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M12 34V5h15l-5 5"/></svg><span>5 × 30 = 150</span></button></td></tr>
+<tr><td class="no">30</td><td>Веб-разработка</td><td class="n c" data-l="семестр"><span class="mk ring" style="--d:1">4<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span><svg class="swap draw" style="--d:3" viewBox="0 0 40 80" preserveAspectRatio="none" aria-hidden="true"><path d="M20 2C44 14 38 34 20 40S-2 66 18 78" vector-effect="non-scaling-stroke"/></svg></td><td class="n" data-l="кредиты">5</td><td class="n" data-l="часы">150</td><td class="pre" data-l=пререквизит:>Анализ и проектирование информационных систем</td><td class="m"><button class="note" type="button" aria-pressed="false" aria-controls="f-n30" data-note="n30"><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 12h11c9 0 5 17 14 17h9"/></svg><span>пререквизит позже</span></button></td></tr>
+<tr><td class="no">31</td><td>Теория вероятностей и статистика</td><td class="n c" data-l="семестр">4</td><td class="n" data-l="кредиты">5</td><td class="n" data-l="часы">150</td><td class="pre" data-l=пререквизит:>Математика 2</td><td class="m"></td></tr>
+<tr><td class="no">32</td><td>Производственная практика 1</td><td class="n c" data-l="семестр">4</td><td class="n" data-l="кредиты">4</td><td class="n" data-l="часы">120</td><td class="pre" data-l=пререквизит:>Учебная практика</td><td class="m"></td></tr>
+<tr><td class="no">33</td><td>Анализ и проектирование информационных систем</td><td class="n c" data-l="семестр"><span class="mk ring" style="--d:4">5<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span></td><td class="n" data-l="кредиты">6</td><td class="n" data-l="часы">180</td><td class="pre" data-l=пререквизит:>Базы данных</td><td class="m"></td></tr>
+<tr class="gap" aria-hidden="true"><td></td><td>…</td><td></td><td></td><td></td><td></td><td class="m"></td></tr>
+<tr class="tot"><td class="no"></td><td>Итого</td><td class="n"></td><td class="n" data-l="кредиты"><span class="mk ring" style="--d:1">238<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span></td><td class="n"></td><td class="pre"></td><td class="m"><button class="note" type="button" aria-pressed="true" aria-controls="f-total" data-note="total"><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8l14 25L34 6"/></svg><span>не хватает 2</span></button></td></tr></tbody></table>
+<div class="foot" id="f-total" data-foot="total"><dl><div class="calc"><dt>Расчёт</dt><dd>238 из 240, не хватает 2; в паспорте указано 240</dd></div><div><dt>Где в файле</dt><dd>Рабочий учебный план.xlsx, сумма по колонке «Кредиты»</dd></div><div><dt>Основание</dt><dd>п. 31 ГОСО высшего образования (приказ МНВО РК от 20.07.2022 № 2), ред. 12.07.2026.</dd></div><div><dt>Что сделать</dt><dd>Добавьте 2 кредита или уточните объём дисциплин.</dd></div></dl></div>
+<div class="foot" id="f-n26" data-foot="n26"><dl><div class="calc"><dt>Расчёт</dt><dd>кредиты: в плане 5, в силлабусе 4; часы: в плане 150, в силлабусе 120</dd></div><div><dt>Где в файле</dt><dd>Силлабус Базы данных.docx, таблица 1, строка 4; Рабочий учебный план.xlsx, строка 26</dd></div><div><dt>Основание</dt><dd>Сведения о дисциплинах в паспорте, плане и силлабусах должны совпадать.</dd></div><div><dt>Что сделать</dt><dd>Исправьте силлабус по утверждённому плану или уточните план.</dd></div></dl></div>
+<div class="foot" id="f-n29" data-foot="n29"><dl><div class="calc"><dt>Расчёт</dt><dd>5 × 30 = 150 часов, в плане 135</dd></div><div><dt>Где в файле</dt><dd>Рабочий учебный план.xlsx, строка 29</dd></div><div><dt>Основание</dt><dd>п. 23 Правил организации учебного процесса по кредитной технологии (приказ МОН РК от 20.04.2011 № 152), ред. 26.03.2025.</dd></div><div><dt>Что сделать</dt><dd>Исправьте часы или уточните кредиты.</dd></div></dl></div>
+<div class="foot" id="f-n30" data-foot="n30"><dl><div class="calc"><dt>Расчёт</dt><dd>«Веб-разработка» — 4 семестр, её пререквизит «Анализ и проектирование информационных систем» — 5 семестр</dd></div><div><dt>Где в файле</dt><dd>Рабочий учебный план.xlsx, строка 30 и строка 33</dd></div><div><dt>Основание</dt><dd>пп. 25 п. 2 Правил организации учебного процесса по кредитной технологии (приказ МОН РК от 20.04.2011 № 152), ред. 26.03.2025.</dd></div><div><dt>Что сделать</dt><dd>Поменяйте семестры или уточните пререквизит.</dd></div></dl></div></section>
+<section class="slide" id="kredity"><h2>Добавить 2 кредита можно не в любую строку</h2>
+<div class="two"><ul class="sums">
+<li class="bad" data-sum="all"><span class="cap">Вся программа</span><b>238</b><span class="of"><span class="st">не хватает 2</span>нужно не менее 240</span></li>
+<li class="bad" data-sum="pd"><span class="cap">Базовые и профилирующие дисциплины, практики</span><b>174</b><span class="of"><span class="st">не хватает 2</span>нужно не менее 176</span></li>
+<li class="bad" data-sum="y4"><span class="cap">4-й год обучения</span><b>58</b><span class="of"><span class="st">не хватает 2</span>нужно не менее 60</span></li>
+<li data-sum="ia"><span class="cap">Итоговая аттестация</span><b>8</b><span class="of"><span class="st">верно</span>нужно не менее 8</span></li></ul>
+<div><table class="rows"><thead><tr><th>4-й год в учебном плане показа</th><th class="cy">Цикл</th><th class="n">Кредиты</th><th class="h">Часы</th></tr></thead><tbody><tr data-cy="ПД" data-was="6"><td>Корпоративные приложения</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Корпоративные приложения">−</button><output>6</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Корпоративные приложения">+</button></td><td class="h">180</td></tr>
+<tr data-cy="ПД" data-was="6"><td>Основы бизнес-аналитики</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Основы бизнес-аналитики">−</button><output>6</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Основы бизнес-аналитики">+</button></td><td class="h">180</td></tr>
+<tr data-cy="ПД" data-was="6"><td>Проектирование интерфейсов</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Проектирование интерфейсов">−</button><output>6</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Проектирование интерфейсов">+</button></td><td class="h">180</td></tr>
+<tr data-cy="ПД" data-was="6"><td>Технологическое предприни&shy;мательство</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Технологическое предпринимательство">−</button><output>6</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Технологическое предпринимательство">+</button></td><td class="h">180</td></tr>
+<tr data-cy="ПД" data-was="4"><td>Хранилища данных</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Хранилища данных">−</button><output>4</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Хранилища данных">+</button></td><td class="h">120</td></tr>
+<tr data-cy="ПД" data-was="12"><td>Производственная практика 3</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Производственная практика 3">−</button><output>12</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Производственная практика 3">+</button></td><td class="h">360</td></tr>
+<tr data-cy="ПД" data-was="10"><td>Преддипломная практика</td><td class="cy">ПД</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Преддипломная практика">−</button><output>10</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Преддипломная практика">+</button></td><td class="h">300</td></tr>
+<tr data-cy="ИА" data-was="8"><td>Написание и защита дипломной работы</td><td class="cy">ИА</td><td class="n"><button class="step" type="button" data-d="-1" aria-label="Убавить кредит: Написание и защита дипломной работы">−</button><output>8</output><button class="step" type="button" data-d="1" aria-label="Добавить кредит: Написание и защита дипломной работы">+</button></td><td class="h">240</td></tr></tbody></table>
+<p class="pen say" aria-live="polite">ПД — профилирующие дисциплины, ИА — итоговая аттестация. Нажимайте «+» и следите за суммами.</p>
+<button class="reset" type="button">Вернуть числа плана</button></div></div></section>
+<section class="slide" id="ro"><h2>РО7 обещан в паспорте, но&nbsp;ни&nbsp;одна дисциплина его не&nbsp;формирует</h2>
+<table class="ro"><thead><tr><th class="r">РО</th><th class="f">Результат обучения: что сумеет выпускник</th><th class="t">Одна черта — одна дисциплина</th><th class="q"></th><th class="m"></th></tr></thead><tbody><tr><td class="r">РО1</td><td class="f">Применяет математические методы при решении профессиональных задач</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></td><td class="q">5</td><td class="m"></td></tr>
+<tr><td class="r">РО2</td><td class="f">Разрабатывает алгоритмы и программы на современных языках программирования</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></td><td class="q">8</td><td class="m"></td></tr>
+<tr><td class="r">РО3</td><td class="f">Проектирует базы данных и готовит данные к анализу</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></td><td class="q">5</td><td class="m"></td></tr>
+<tr><td class="r">РО4</td><td class="f">Анализирует требования и проектирует информационные системы</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></td><td class="q">15</td><td class="m"></td></tr>
+<tr><td class="r">РО5</td><td class="f">Настраивает сети, серверы и облачные сервисы, защищает информацию</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></td><td class="q">6</td><td class="m"></td></tr>
+<tr><td class="r">РО6</td><td class="f">Общается на профессиональные темы на казахском, русском и иностранном языках</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></td><td class="q">9</td><td class="m"></td></tr>
+<tr class=zero><td class="r">РО7</td><td class="f">Планирует ИТ-проект, оценивает его сроки, стоимость и риски</td><td class="t"><span class="tally" aria-hidden="true"></span></td><td class="q"><span class="mk ring" style="--d:1">0<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span></td><td class="m"><span class="pen" style="display:flex;gap:.6rem;align-items:center"><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8l14 25L34 6"/></svg><span>связать или убрать</span></span></td></tr>
+<tr><td class="r">РО8</td><td class="f">Применяет современные цифровые инструменты и проверяет полученные с их помощью результаты</td><td class="t"><span class="tally" aria-hidden="true"><i></i><i></i></span></td><td class="q">2</td><td class="m"><span class="pen" style="display:flex;gap:.6rem;align-items:center"><svg class="sign draw" style="--d:3" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 13c0-12 19-12 18-1-1 8-9 7-9 15M20 34v.6"/></svg><span>слов об ИИ нет,<br>решает комитет</span></span></td></tr></tbody></table></section>
+<section class="slide" id="put"><h2>Из строки 29 агент составил готовый черновик поручения</h2>
+<div class="two"><div><table class="src"><thead><tr><th>Строка</th><th>Дисциплина</th><th class="opt">Семестр</th><th>Кредиты</th><th>Часы</th></tr></thead><tbody><tr><td>29</td><td>Компьютерные сети</td><td class="opt">4</td><td>5</td><td><span class="mk strike" style="--d:1">135<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 68C28 56 70 50 99 34"/></svg></span></td></tr></tbody></table>
+<p class="eq">5 × 30 = <em>150</em></p>
+<p class="base">Один кредит — 30 академических часов. Основание: п. 23 Правил организации учебного процесса по кредитной технологии (приказ МОН РК от 20.04.2011 № 152), ред. 26.03.2025.</p></div>
+<div class="draft"><p class="pen" style="margin:0"><span class="mk ring" style="--d:3">черновик<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span></p><h3>Проверить и исправить до подачи: учебный план</h3>
+<p>Кому: Методист, который ведёт учебный план</p>
+<p>Пункт 2 из 3. Часы не соответствуют кредитам: «Компьютерные сети»</p><p>Что найдено: 5 × 30 = 150 часов, в плане 135</p><p>Где: Рабочий учебный план.xlsx, строка 29</p><p>Что сделать: Исправьте часы или уточните кредиты.</p></div></div></section>
+<section class="slide" id="chelovek"><h2>Агент ставит пометку, решение принимает человек</h2>
+<div class="two"><ul class="verd"><li><svg class="sign draw" style="--d:1" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 21l10 12L35 5"/></svg>верно</li><li><svg class="sign draw" style="--d:2" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30C14 24 26 14 36 6M7 8c9 8 18 16 27 26"/></svg>неверно</li><li><svg class="sign draw" style="--d:3" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 31C16 28 27 12 27 7c0-6-9-5-8 2 1 9 15 10 13 19-2 7-13 5-11-3"/></svg><span><span class="mk strike" style="--d:4">не относится<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M1 68C28 56 70 50 99 34"/></svg></span></span></li></ul>
+<div class="limits"><p>Так методист отвечает на каждое замечание. Документы исправляет автор, программу утверждает Академический комитет.</p>
+<p>В показе 10 замечаний, из&nbsp;них 3&nbsp;агент сразу оставил человеку.</p>
+<div class="pen"><p class="pen">Чего агент не делает</p><ul><li>не меняет документы</li><li>не даёт юридических заключений</li><li>не оценивает содержание программы</li></ul></div></div></div></section>
+<section class="slide" id="kassel"><h2>Кассельский университет открыл всем код похожего помощника</h2>
+<div class="kas"><div class="big"><span class="ninety mk ring" style="--d:1">90<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span><p>секунд занимает отчёт с предложениями и матрица целей обучения. Раньше на документ уходило несколько часов.</p></div>
+<div class="side"><p class="pen">по данным самого вуза; независимая оценка эффекта не&nbsp;опубликована</p>
+<p>Кассельский университет, Германия: ИИ-помощник для разработки образовательных программ. <a href="https://www.uni-kassel.de/uni/en/aktuelles-aus-der-universitaet/sitemap-detail-news/2026/11/12/universitaet-kassel-stellt-erste-open-source-ki-tools-fuer-hochschulverwaltungen-zur-verfuegung-exportkontrolle-und-studiengangsentwicklung.html">Новость на сайте вуза</a></p>
+<p>В нашем агенте ИИ необязателен: кредиты, часы и разделы проверяют обычные правила.</p></div></div></section>
+<section class="slide" id="pilot"><h2>Начните с программы, которую уже проверили сами</h2>
+<div class="two"><dl class="pilot"><dt>Срок</dt><dd>Пилот на <span class="mk ring" style="--d:1">4–6 недель<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66 5C30-4 3 20 3 52c0 32 30 47 58 44 27-3 38-24 36-49C95 20 68 1 34 11"/></svg></span> на одной завершённой программе.</dd>
+<dt>Файлы</dt><dd>Паспорт в Word и план в Excel, где одна строка — одна дисциплина в одном семестре.</dd>
+<dt>Кто ведёт</dt><dd>Методический отдел вместе с Академическим комитетом.</dd>
+<dt>Что сравнить</dt><dd>Замечания агента и то, что методист нашёл сам: сколько отмечено «верно» и&nbsp;что пропущено.</dd></dl>
+<div class="imprint"><p><a href="../../demo/program_precheck.html">Живой показ</a><span>отчёт целиком, на вымышленной программе</span></p>
+<p><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/program_precheck">Код агента</a><span>правила, нормы и описание</span></p>
+<p><a href="../../index.html">Все агенты</a></p>
+<p><a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a></p></div></div></section>
+</main>
+<nav class="nav" aria-label="Листание"><button type="button" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M27 8H2M8 2L2 8l6 6"/></svg></button><span class="no"><span id="no">1</span> <small>из 10</small></span><button type="button" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h25M20 2l6 6-6 6"/></svg></button></nav>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')], $ = (s, r = document) => r.querySelector(s);
+  const sheet = matchMedia('screen and (min-width:701px) and (min-height:480px) and (min-aspect-ratio:5/4)');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  let cur = 0, timer = 0;
+  const clear = () => { clearTimeout(timer); slides.forEach(s => s.classList.remove('leave', 'enter', 'under')); };
+  const show = (i, turn) => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    clear();
+    const old = slides[cur], now = slides[i], step = i - cur;
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    if (turn && step && sheet.matches && !calm.matches) {
+      if (step > 0) old.classList.add('leave'); else { now.classList.add('enter'); old.classList.add('under'); }
+      timer = setTimeout(clear, 640);
+    }
+    cur = i;
+    $('#no').textContent = i + 1; $('#prev').disabled = !i; $('#next').disabled = i === slides.length - 1;
+    if (!sheet.matches) now.scrollIntoView({behavior: 'instant', block: 'start'});
+  };
+  const move = i => { show(i, true); history.replaceState(null, '', '#' + slides[cur].id); };
+  const fromHash = () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0) show(i); return i >= 0; };
+  window.deck = {count: slides.length, go: i => show(i)};
+  $('#prev').onclick = () => move(cur - 1);
+  $('#next').onclick = () => move(cur + 1);
+  addEventListener('keydown', ev => {
+    if (!sheet.matches || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const to = {ArrowRight: cur + 1, ArrowDown: cur + 1, PageDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, PageUp: cur - 1, Home: 0, End: slides.length - 1}[ev.key];
+    if (to !== undefined) { ev.preventDefault(); move(to); }
+  });
+  let x0 = null;
+  addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, {passive: true});
+  addEventListener('touchend', ev => { const d = ev.changedTouches[0].clientX - x0; if (sheet.matches && Math.abs(d) > 70) move(cur + (d < 0 ? 1 : -1)); });
+  addEventListener('hashchange', fromHash);
+  if (!fromHash() ) { slides[0].classList.add('on'); $('#prev').disabled = true; }
+
+  // слайд 4: пометка открывает свою сноску
+  const notes = [...document.querySelectorAll('[data-note]')], feet = [...document.querySelectorAll('[data-foot]')];
+  const pick = k => { notes.forEach(b => b.setAttribute('aria-pressed', b.dataset.note === k)); feet.forEach(f => f.hidden = f.dataset.foot !== k); };
+  notes.forEach(b => b.onclick = () => { pick(b.dataset.note); if (!sheet.matches) feet.find(f => !f.hidden).scrollIntoView({behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest'}); });
+  pick('total');
+
+  // слайд 5: суммы по четырём правилам показа
+  const HOURS = 30, base = {all: 238, pd: 174, y4: 58, ia: 8}, need = {all: 240, pd: 176, y4: 60, ia: 8};
+  const rows = [...document.querySelectorAll('.rows tbody tr')], say = $('.say'), hint = say.textContent;
+  const count = () => {
+    const sum = {...base}; let hours = 0, touched = false;
+    rows.forEach(tr => {
+      const v = +$('output', tr).textContent, d = v - tr.dataset.was;
+      sum.all += d; sum.y4 += d; sum[tr.dataset.cy === 'ИА' ? 'ia' : 'pd'] += d; hours += d * HOURS; touched = touched || d !== 0;
+      $('.h', tr).textContent = v * HOURS; tr.classList.toggle('changed', d !== 0);
+    });
+    const gap = {};
+    for (const k in sum) {
+      const li = $(`[data-sum=${k}]`); gap[k] = sum[k] - need[k];
+      $('b', li).textContent = sum[k]; li.classList.toggle('bad', gap[k] < 0);
+      $('.st', li).textContent = gap[k] < 0 ? `не хватает ${-gap[k]}` : 'верно';
+    }
+    const h = `Часов в плане станет ${hours < 0 ? 'меньше' : 'больше'} на ${Math.abs(hours)}.`;
+    if (!touched) say.textContent = hint;
+    else if (Object.values(gap).every(g => g >= 0)) say.textContent = `Все четыре суммы достаточны. ${hours ? h : ''}`;
+    else if (gap.all >= 0 && gap.pd < 0) say.textContent = `Программа дотянула до 240, а профилирующим дисциплинам и практикам не хватает ${-gap.pd}: дипломная работа — это итоговая аттестация.`;
+    else if (gap.ia < 0) say.textContent = `Итоговой аттестации теперь не хватает ${-gap.ia}: её кредиты забирать нельзя.`;
+    else say.textContent = `Пока не хватает: программе ${Math.max(0, -gap.all)}, профилирующим дисциплинам и практикам ${Math.max(0, -gap.pd)}.`;
+  };
+  document.querySelectorAll('.step').forEach(b => b.onclick = () => { const o = $('output', b.parentElement); o.textContent = Math.max(0, +o.textContent + +b.dataset.d); count(); });
+  $('.reset').onclick = () => { rows.forEach(tr => $('output', tr).textContent = tr.dataset.was); count(); };
+})();
+</script></body></html>

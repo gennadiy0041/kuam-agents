@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка расписания: накладки видны до публикации</title>
+<meta name="description" content="Агент для офиса регистратора: находит накладки аудиторий, преподавателей и групп в расписании до публикации и предлагает свободный вариант. Инициативный проект, данные вымышлены.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23151718' d='M1 1h14v6.5H1zM1 8.5h14V15H1z'/%3E%3Cpath fill='%23ffb21a' d='M4 4h8v2H4zM4 10h8v2H4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400..800&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400..800&display=swap"></noscript>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+:root{--wall:#c8ccc9;--ink:#131516;--ink2:#383d3f;--case:#0b0c0d;--up1:#2c3033;--up2:#25292b;--lo1:#1f2224;--lo2:#191b1d;--ivory:#f3f0e7;--dim:#a9adaa;--amber:#ffb21a;--green:#66dc94;
+--plate:linear-gradient(var(--up1),var(--up2) calc(50% - .5px),#040505 0 calc(50% + .5px),var(--lo1) 0,var(--lo2));
+--face:"Roboto Condensed","Bahnschrift","Arial Narrow","Liberation Sans Narrow",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:10px;-webkit-text-size-adjust:100%}
+body{background:var(--case);color:var(--ink);font:400 1.8rem/1.4 var(--face);font-stretch:75%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ul,ol{list-style:none}
+h1,h2,h3{font-weight:700;line-height:1.08}
+h2{font-size:3rem;text-wrap:balance;letter-spacing:-.005em}
+h3{font-size:1.8rem;line-height:1.2}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.08em}
+:focus-visible{outline:.3rem solid #0a5ad6;outline-offset:.3rem}
+.black :focus-visible,.board :focus-visible,.pager :focus-visible{outline-color:#fff}
+html:not(.js) .js{display:none!important}
+
+/* слайд: чёрный — само табло, серый — стена зала, на ней висит табло */
+.slide{position:relative;display:flex;flex-direction:column;gap:2rem;padding:3.2rem 1.6rem 4.8rem}
+.wall{background:var(--wall)}
+.black{background:var(--case);color:var(--ivory)}
+.num{position:absolute;right:1.6rem;bottom:1.4rem;font-size:1.4rem;font-weight:600;color:var(--ink2)}
+.black .num{color:var(--dim)}
+
+/* пластины: .fl — по букве на пластину, .w — слово целиком, .duo — две половины */
+.fl{--e:2.6rem;--z:-1;display:inline-block;line-height:1;vertical-align:top;color:var(--ivory)}
+.fl>span{display:flex;gap:calc(var(--e)*.05)}
+.fl i,.fl b{font:700 calc(var(--e)*.97)/1 var(--face);font-stretch:75%}
+.fl i{position:relative;display:grid;place-items:center;flex:none;width:calc(var(--e)*.76);height:calc(var(--e)*1.24);background:var(--plate);border-radius:calc(var(--e)*.045);perspective:calc(var(--e)*4)}
+.fl i.wd,.fl .wd b{font-weight:600;font-size:calc(var(--e)*.9)}
+.fl i::before,.fl i::after{content:"";position:absolute;left:0;right:0;z-index:var(--z)}
+.fl i.ds::after{z-index:-1}
+.fl i::before{top:calc(50% - var(--e)*.05);height:calc(var(--e)*.1);background:linear-gradient(90deg,var(--case) calc(var(--e)*.03),transparent 0 calc(100% - var(--e)*.03),var(--case) 0)}
+.fl i::after{top:50%;height:max(1px,calc(var(--e)*.014));background:#040505}
+.w{position:relative;display:flex;align-items:center;min-width:0;padding:.3rem .8rem;background:var(--plate);border-radius:.15rem;color:var(--ivory);font-weight:500;line-height:1.15}
+.w.r{justify-content:flex-end}
+.fold{position:absolute;inset:0;display:grid;place-items:center;background:var(--plate);border-radius:inherit;z-index:3;backface-visibility:hidden}
+.w .fold{display:flex;align-items:center;padding:inherit;font-weight:inherit}
+.fold.a{clip-path:inset(0 0 50% 0)}.fold.z,.fold.o{clip-path:inset(50% 0 0 0)}.fold.o{z-index:2}
+.bad .fl,.bad .w{color:var(--amber)}
+.ok .fl,.ok .w{color:var(--green)}
+.giant .calm .fl{color:var(--ivory)}
+@keyframes blink{0%,54%{opacity:1}55%,100%{opacity:.42}}
+.on .giant .g,.on .rw.bad,.on .rooms .bad{animation:blink 1.3s 3}
+.board{position:relative;background:var(--case);border:.4rem solid #34393b;border-radius:.4rem;padding:.8rem;color:var(--ivory);box-shadow:0 1.4rem 2.6rem -.8rem rgba(0,0,0,.5)}
+button{font:600 1.6rem/1.1 var(--face);font-stretch:75%;color:var(--ink);background:var(--ivory);border:0;border-radius:.2rem;padding:.9rem 1.2rem;min-height:4.4rem;cursor:pointer}
+button:hover{background:#fff}
+button:active{transform:translateY(1px)}
+
+.split{display:grid;gap:1.2rem}
+/* 1 обложка */
+.cover h1,.cover .kk{display:grid;gap:.4rem}
+.cover .xl{--e:4.2rem;--z:4}.cover .kk .fl{--e:1.92rem;color:var(--dim)}
+.cover .lead{font-size:2.4rem;font-weight:600;line-height:1.2;text-wrap:balance}
+.cover .small{margin-top:1.2rem;font-size:1.5rem;color:var(--dim)}
+/* 2 накладка */
+.giant{display:grid;gap:1rem}
+.giant .g{--e:7.9rem;--z:4}
+.giant dl{display:flex;gap:2rem}
+.giant dt{color:var(--dim);font-size:1.6rem;margin-bottom:.4rem}
+.giant .m{--e:5rem;--z:4}
+.doors{display:grid;gap:.8rem;margin-top:1rem}
+.doors li{display:flex;flex-wrap:wrap;gap:.5rem .9rem}
+.doors .fl{--e:2.2rem;color:var(--amber)}.doors .w{flex:1 1 auto}
+/* 3 как работает */
+.bands{display:grid;gap:.8rem}
+.bands h3{color:var(--dim);font-weight:500;padding-top:.6rem}
+.bands ul{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.duo{display:grid;grid-template-rows:1fr 1fr;background:var(--plate);border-radius:.2rem;color:var(--ivory);position:relative;padding:0 1rem;line-height:1.1;min-height:7rem}
+.duo::after{content:"";position:absolute;left:0;right:0;top:50%;height:.2rem;margin-top:-.1rem;background:#040505}
+.duo b{font-size:1.9rem;align-self:center}
+.duo>span{font-size:1.5rem;align-self:center;color:#d4d4cd}
+.duo.dim b{color:var(--dim)}
+/* 4 неделя */
+.week .head p{color:var(--dim)}
+.scroll-x{overflow-x:auto}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4rem;min-width:106rem}
+.days h3{font-weight:600;font-size:1.7rem;padding-bottom:.5rem}
+.days ul{display:grid;gap:.2rem}
+.days li{display:grid;grid-template-columns:2.2rem 1fr 7.6rem 2.4rem;gap:.2rem;height:2.36rem}
+.days .w{padding:0 .6rem;font-size:1.6rem;line-height:1;color:#d9d8d0}
+.days .w:first-child,.days .n{justify-content:center;padding:0;color:var(--dim)}
+.days .n{font-weight:700;color:var(--ivory)}
+.days .rep .w{color:#8d9290}
+.days .hot .w{color:var(--amber)}
+.days .hot .n{background:var(--amber);color:#111}
+.week.pick .hot:not(.sel) .w{color:#d9d8d0}.week.pick .hot:not(.sel) .n{background:var(--plate);color:var(--ivory)}
+.days .sel .w{color:var(--amber)}.days .sel .n{background:var(--amber);color:#111}
+.keys{display:flex;flex-wrap:wrap;gap:.6rem}
+.keys button{display:flex;align-items:center;gap:.8rem;background:var(--plate);color:var(--ivory);font-weight:500;padding:.4rem 1rem .4rem .5rem;flex:1 1 auto}
+.keys b{display:grid;place-items:center;width:2.4rem;height:2.6rem;background:var(--ivory);color:#111;border-radius:.2rem}
+.keys button:nth-child(-n+3) b{background:var(--amber)}
+.keys button:hover{background:linear-gradient(#3b4044,#34393c 50%,#2c3033 50%,#262a2c)}
+.keys [aria-pressed=true]{box-shadow:inset 0 0 0 .2rem var(--amber)}
+.msg{font-size:1.6rem;line-height:1.35}
+/* 5 путь строки */
+.trace table{border-collapse:separate;border-spacing:.4rem;width:100%;min-width:96rem}
+.trace th{text-align:left;font-weight:500;font-size:1.5rem;color:var(--dim);padding-left:.4rem}
+.trace .w{height:3.8rem;font-size:1.8rem;white-space:nowrap}
+.path{display:grid;gap:2.4rem}
+.path h3{margin-bottom:.8rem}
+.rooms{display:grid;gap:.5rem}
+.rooms li{display:grid;grid-template-columns:auto 1fr 1.2fr;gap:.5rem}
+.rooms .fl{--e:2.7rem}.rooms .w{height:auto}
+.rooms .ok2 .w:last-child{color:var(--green)}
+.slip{background:#fbfaf5;padding:1.6rem 2rem 2rem;font-size:1.7rem;line-height:1.35;box-shadow:0 1rem 2rem -.8rem rgba(0,0,0,.45);border-top:.6rem solid var(--ink)}
+.slip p+p{margin-top:.7rem}
+/* 6 варианты */
+.desk{display:grid;gap:2rem}
+.pair+.pair{margin-top:1rem;padding-top:1rem;border-top:1px solid #34393b}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin-bottom:.6rem}
+.ph h3{flex:1 1 100%;font-weight:600}
+.vn{color:var(--green);font-size:1.6rem;font-weight:600;order:3}
+.ph button{min-width:17rem}
+.rw{--c:1.96rem;display:grid;grid-template-columns:calc(var(--c)*1.57) calc(var(--c)*4) calc(var(--c)*4) 1fr;grid-template-areas:"d t g r" "s s s x";gap:.4rem .9rem;margin-bottom:.8rem}
+.rw .fl{--e:var(--c)}
+.rw .d{grid-area:d}.rw .t{grid-area:t}.rw .gr{grid-area:g}.rw .rm{grid-area:r;justify-self:end}.rw .subj{grid-area:s}.rw .st{grid-area:x;font-weight:700}
+.rw .w{min-height:2.6rem;font-size:1.6rem}
+.solve .msg{margin-top:1rem;padding-top:1rem;border-top:1px solid #34393b}
+.count .c{--e:7rem;--z:4}
+.side{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;order:-1}
+.side h3{font-size:2.2rem}
+.quiet,.quiet:hover{background:transparent;box-shadow:inset 0 0 0 .2rem var(--ink)}
+.ns{font-size:1.6rem}
+/* 7 загрузка */
+.load table{width:100%;border-collapse:separate;border-spacing:.6rem 1.2rem;table-layout:fixed}
+.load thead td{width:5.6rem}
+.load th{font-weight:600;text-align:left}
+.load thead span{display:none}.load abbr{text-decoration:none}
+.load tbody th b{display:block}.load tbody th span{font-size:1.3rem;font-weight:400;color:var(--dim)}
+.load td{vertical-align:top}
+.load td div{display:grid;gap:.4rem}
+.load .p{--e:3rem;--z:4}
+.pips{display:grid;grid-template-columns:repeat(7,1fr);gap:.2rem}
+u{display:block;height:1.1rem;border-radius:.1rem;background:linear-gradient(#3a4043 48%,#040505 48% 52%,#303538 52%);text-decoration:none}
+u.f{background:linear-gradient(var(--ivory) 48%,#8b8981 48% 52%,#e9e6dc 52%)}
+u.h{background:linear-gradient(var(--ivory) 48%,#040505 48% 52%,#303538 52%)}
+.load .top .fl i{background:linear-gradient(#fffdf5,#efece2 50%,#dedbd0 50%,#d3d0c5);color:#111}
+.load .zero .fl{color:var(--green)}
+.legend{display:flex;flex-wrap:wrap;gap:.6rem 2.4rem;font-size:1.5rem;color:#d4d4cd}
+.legend span{display:flex;align-items:center;gap:.7rem}.legend u{width:1.2rem;height:1.9rem}
+/* 8 решает человек */
+.human dl{display:grid;gap:1.2rem}.human dl+dl{margin-top:2.4rem}
+.human dl div{display:grid;gap:.4rem}
+.human .h{--e:2.28rem}
+.human dd{min-height:5rem;font-size:1.8rem;line-height:1.25}
+.human .dim .fl{color:var(--dim)}
+/* 9 Лондон */
+.txt{display:grid;gap:1.4rem;align-content:start}
+.analog .l{--e:6.5rem;--z:4}
+.analog dl{display:grid;gap:.5rem;margin-top:1rem}
+.analog dl div{display:grid;grid-template-columns:7.8rem 1fr;gap:.8rem;align-items:center}
+.analog dt{color:var(--dim)}
+.analog dd{min-height:3.8rem;font-size:1.8rem}
+/* 10 пилот */
+.start ol{display:grid;gap:.6rem}.start .board h3{color:var(--dim);font-weight:500;margin-bottom:.8rem}
+.start li{display:grid;grid-template-columns:auto 1fr;gap:.6rem}
+.start .m2{--e:3.4rem;--z:4}
+.start .duo{grid-template-rows:auto auto;padding:.7rem 1rem;gap:.4rem;min-height:0}
+.start .duo::after{display:none}
+.start .duo>span{font-size:1.6rem}
+.terms{display:grid;gap:1.2rem}.terms dt{font-weight:700}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.links a{display:grid;place-items:center;text-align:center;min-height:5rem;background:var(--plate);color:var(--ivory);font-weight:600;font-size:1.8rem;text-decoration:none;border-radius:.2rem;padding:0 1rem}
+.links a:hover{color:var(--amber)}
+
+.pager{display:none}
+
+@media (min-width:701px) and (min-height:481px),print{
+html{font-size:min(.78125vw,1.38889vh);font-size:min(.78125vw,1.38889svh)}
+body{font-size:2rem}
+.slide{overflow:clip;min-height:100vh;min-height:100svh;padding:3.2rem 4rem 6.4rem;justify-content:center;gap:2.4rem;align-items:center}
+.slide>*{width:100%;max-width:120rem}
+.slide>.num{display:none}
+h2{font-size:4.4rem}
+h3{font-size:2rem}
+.board{padding:1.2rem;border-width:.5rem}
+.split{grid-template-columns:1.25fr 1fr;gap:5rem;align-items:end}
+.rods::before,.rods::after{content:"";position:absolute;bottom:calc(100% + .5rem);width:.9rem;height:60rem;background:linear-gradient(90deg,#4a5053,#7d8386 40%,#2f3436)}
+.rods::before{left:14%}.rods::after{right:14%}
+button{min-height:0;font-size:1.7rem}
+
+.cover{gap:.9rem}
+.cover h1{gap:.9rem}
+.cover .xl{--e:14.86rem}.cover .kk .fl{--e:6.76rem;--z:4}
+.cover .under{display:grid;grid-template-columns:1fr auto;gap:4rem;align-items:start;padding-top:1.6rem}
+.cover .lead{font-size:3rem;max-width:62rem}
+.cover .small{font-size:1.6rem;max-width:32rem;margin:.4rem 0 0}
+
+.hung{justify-content:space-between}
+.hung .split{grid-template-columns:1fr 1fr;align-items:start}
+.hung .split p{padding-top:.4rem}
+.giant{grid-template-columns:1fr auto;gap:2rem}
+.giant .g{--e:23.4rem}
+.giant dl{display:grid;align-content:space-between;gap:1rem;width:18rem}
+.giant dt{font-size:1.8rem}.giant .m{--e:9.2rem}
+.doors{margin-top:1.2rem}
+.doors li{flex-wrap:nowrap;gap:1.4rem}.doors .fl{--e:3.2rem}.doors .w{font-size:2.2rem;padding:0 1.4rem}.doors .w.r{flex:0 0 18rem}
+
+.bands{grid-template-columns:9rem 1fr;gap:1.2rem 1.6rem;align-items:center}
+.bands h3{padding:0;font-size:2rem}
+.bands .b4{grid-template-columns:repeat(4,1fr)}.bands .b6{grid-template-columns:repeat(6,1fr)}
+.bands ul{gap:.8rem}
+.duo{min-height:10.8rem;padding:0 1.4rem}
+.duo b{font-size:2.8rem}.duo>span{font-size:1.9rem}
+.b6 .duo{padding:0 1.1rem}.b6 .duo b{font-size:2.6rem}.b6 .duo>span{font-size:1.8rem}
+.two{font-size:1.9rem}
+
+.week{padding:2.6rem 4rem 6rem;gap:1.2rem}
+.week .head{display:flex;justify-content:space-between;align-items:baseline}
+.week h2{font-size:3.8rem}
+.scroll-x{overflow:visible}
+.days{min-width:0;gap:1.5rem}
+.days li{height:2.42rem}
+.keys{flex-wrap:nowrap}.keys button{min-height:3.6rem;font-size:1.65rem}
+.week .msg{min-height:4.4rem}
+
+.trace{gap:2.2rem}
+.trace table{min-width:0}
+.trace .w{font-size:2rem;height:4rem}.rooms .w{height:auto!important}
+.path{grid-template-columns:25rem 1fr 43rem;gap:3.2rem;align-items:start}
+.path h3{min-height:4.8rem;display:flex;align-items:flex-end;margin-bottom:1rem}
+.rooms{gap:.8rem}.rooms li{gap:.8rem}
+.rooms .fl{--e:3.6rem}.rooms .w{padding:0 1.2rem}
+.slip{font-size:1.9rem;padding:1.8rem 2.4rem 2.2rem}
+
+.solve{gap:1.8rem}
+.solve .split{grid-template-columns:1.1fr 1fr}
+.desk{grid-template-columns:1fr 23rem;gap:3rem}
+.pair+.pair{margin-top:.8rem;padding-top:.8rem}
+.ph{flex-wrap:nowrap}.ph h3{flex:1}.vn{order:0}
+.ph button{padding:.7rem 1.2rem;min-width:18rem}
+.rw{--c:3rem;grid-template-columns:auto auto auto 1fr auto 11.4rem;grid-template-areas:"d t g s r x";gap:1.3rem;margin-bottom:.5rem}.rw .w{font-size:1.8rem;padding:0 1.1rem}
+.solve .msg{min-height:5.8rem;font-size:1.7rem;margin-top:.8rem;padding-top:.8rem}
+.side{align-content:start;grid-template-columns:1fr;gap:1.2rem;order:0}
+.side h3{font-size:2rem}
+.side .count{background:var(--case);border:.5rem solid #34393b;border-radius:.4rem;padding:.8rem}
+.count .c{--e:26.6rem}
+.side button{width:100%;padding:1.1rem 1rem}
+
+.load{gap:1.6rem}
+.load h2{font-size:4rem}
+.load table{border-spacing:1rem .8rem;width:calc(100% + 2rem);max-width:122rem;margin:0 -1rem}
+.load thead td{width:14rem}
+.load thead span{display:inline}.load abbr{display:none}
+.load tbody th b{font-size:2.4rem}.load tbody th span{font-size:1.7rem}
+.load td div{display:flex;gap:.8rem}
+.load tbody th{vertical-align:middle}
+.load .p{--e:7.4rem}
+.pips{flex:1;gap:.8rem .3rem;height:9.18rem;grid-auto-rows:1fr}
+.pips u{height:auto}
+.legend{font-size:1.7rem}
+
+.human{justify-content:space-between}
+.human h2{order:2;font-size:5.2rem}
+.human dl{gap:1rem}
+.human dl div{grid-template-columns:auto 1fr;gap:1.2rem}
+.human .h{--e:4.2rem;--z:4}
+.human dd{font-size:2.2rem;padding:0 1.6rem;min-height:0}
+
+.analog{flex-direction:row;align-items:stretch;gap:5rem}
+.analog .txt{width:36rem;flex:none;align-content:center;gap:2rem}
+.analog .txt h2{margin-bottom:.6rem}
+.analog .board{width:79rem;align-self:center}
+.analog .l{--e:15.7rem}
+.analog dl{gap:.8rem;margin-top:1.6rem}
+.analog dl div{grid-template-columns:10rem 1fr;gap:1rem}
+.analog dd{min-height:4.8rem;font-size:2.2rem;padding:0 1.6rem}
+
+.start{gap:2.2rem}
+.start h2{font-size:4rem}
+.start ol{gap:.8rem}.start li{gap:1.2rem}
+.start .m2{--e:5rem}
+.start .duo{grid-template:none/33rem 1fr;align-items:center;padding:0 1.8rem;gap:2rem}
+.start .duo b{font-size:2.4rem}.start .duo>span{font-size:2rem}
+.terms{grid-template-columns:20rem 1fr 1.25fr;gap:4rem}
+.links{grid-template-columns:repeat(4,1fr);gap:.8rem}
+.links a{min-height:4.8rem}
+}
+@media screen and (min-width:701px) and (min-height:481px){
+.js .slide{position:fixed;inset:0;height:100vh;height:100svh;visibility:hidden}
+.js .slide.on{visibility:visible}
+.js .pager{display:flex;position:fixed;right:max(4rem,calc((100vw - 120rem)/2));bottom:1.4rem;z-index:20;gap:.6rem;align-items:center;background:var(--case);border:.3rem solid #34393b;border-radius:.4rem;padding:.3rem;color:var(--ivory)}
+.pager button{width:3.8rem;height:3.2rem;padding:0;background:var(--plate);display:grid;place-items:center}
+.pager button:hover{background:#40464a}
+.pager button[disabled]{opacity:.35;cursor:default}
+.pager svg{width:1.6rem;height:1.6rem;fill:none;stroke:var(--ivory);stroke-width:2.6}
+#pg{display:flex;align-items:center;gap:.6rem;font-size:1.6rem}
+.pager .fl{--e:2.3rem}
+}
+@media print{
+@page{size:A4 landscape;margin:0}
+html{font-size:2.3203mm}
+.slide{width:297mm;height:210mm;min-height:0;break-after:page;break-inside:avoid;overflow:hidden}
+.slide:nth-last-child(1){break-after:auto}
+.pager{display:none!important}
+*{animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main>
+<section class="slide black cover" id="oblozhka">
+<h1 aria-label="Проверка расписания"><span class="fl xl" data-run aria-hidden="true"><span><i>П</i><i>Р</i><i>О</i><i>В</i><i>Е</i><i>Р</i><i>К</i><i>А</i><i>&nbsp;</i><i>&nbsp;</i></span></span><span class="fl xl" data-run aria-hidden="true"><span><i>Р</i><i>А</i><i>С</i><i>П</i><i>И</i><i>С</i><i>А</i><i>Н</i><i>И</i><i>Я</i></span></span></h1>
+<p class="kk" lang="kk"><span class="fl" role="img" aria-label="Сабақ кестесін тексеру" data-run><span aria-hidden="true"><i>С</i><i>А</i><i>Б</i><i>А</i><i>Қ</i><i>&nbsp;</i><i>К</i><i>Е</i><i>С</i><i>Т</i><i>Е</i><i>С</i><i>І</i><i>Н</i><i>&nbsp;</i><i>Т</i><i>Е</i><i>К</i><i>С</i><i>Е</i><i>Р</i><i>У</i></span></span></p>
+<div class="under"><p class="lead">Находит накладки в расписании до&nbsp;публикации и&nbsp;предлагает свободный вариант</p>
+<p class="small">Инициативный проект, не официальная страница университета. Данные вымышлены.</p></div>
+<p class="num" aria-hidden="true">1 / 10</p></section>
+<section class="slide wall hung" id="nakladka">
+<div class="board rods"><div class="giant bad"><span class="fl g" role="img" aria-label="2-104" data-run><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>4</i></span></span><dl><div class="calm"><dt>Мест</dt><dd><span class="fl m" role="img" aria-label="30"><span aria-hidden="true"><i>3</i><i>0</i></span></span></dd></div><div><dt>Студентов</dt><dd><span class="fl m" role="img" aria-label="52"><span aria-hidden="true"><i>5</i><i>2</i></span></span></dd></div></dl></div>
+<ul class="doors"><li><span class="fl " role="img" aria-label="Вт"><span aria-hidden="true"><i>В</i><i>Т</i></span></span><span class="fl " role="img" aria-label="11:50"><span aria-hidden="true"><i>1</i><i>1</i><i>:</i><i>5</i><i>0</i></span></span><span class="fl " role="img" aria-label="ПП-24"><span aria-hidden="true"><i>П</i><i>П</i><i class=ds>-</i><i>2</i><i>4</i></span></span><span class="w ">Возрастная психология</span><span class="w r">25 студентов</span></li><li><span class="fl " role="img" aria-label="Вт"><span aria-hidden="true"><i>В</i><i>Т</i></span></span><span class="fl " role="img" aria-label="11:50"><span aria-hidden="true"><i>1</i><i>1</i><i>:</i><i>5</i><i>0</i></span></span><span class="fl " role="img" aria-label="ЮР-25"><span aria-hidden="true"><i class=wd>Ю</i><i>Р</i><i class=ds>-</i><i>2</i><i>5</i></span></span><span class="w ">История Казахстана</span><span class="w r">27 студентов</span></li></ul></div>
+<div class="split"><h2>Две группы идут в одну аудиторию, и в таблице это легко пропустить</h2>
+<p>Расписание складывается из сотен строк. Одна поздняя правка может поставить два занятия в одну аудиторию или одного преподавателя в две. Удобнее увидеть это до публикации и сразу с готовой заменой.</p></div>
+<p class="num" aria-hidden="true">2 / 10</p></section>
+<section class="slide wall" id="kak-rabotaet">
+<h2>Положите три файла и получите лист правок с готовыми вариантами</h2>
+<div class="board bands">
+<h3>Положите</h3><ul class="b4"><li class="duo "><b>Расписание</b><span>одна строка — одно занятие</span></li><li class="duo "><b>Аудитории</b><span>места, тип, корпус</span></li><li class="duo "><b>Группы</b><span>число студентов</span></li><li class="duo dim"><b>Учебный план</b><span>по желанию</span></li></ul>
+<h3>Проверит</h3><ul class="b6"><li class="duo "><b>Накладки</b><span>в одно время</span></li><li class="duo "><b>Места</b><span>на весь поток</span></li><li class="duo "><b>Тип</b><span>для лабораторных</span></li><li class="duo "><b>Окна</b><span>в дне группы</span></li><li class="duo "><b>Переходы</b><span>между корпусами</span></li><li class="duo "><b>План</b><span>занятий в неделю</span></li></ul>
+<h3>Получите</h3><ul class="b4"><li class="duo "><b>Лист правок</b><span>до трёх вариантов замены</span></li><li class="duo "><b>Расписание групп</b><span>с отметками</span></li><li class="duo "><b>Загрузка</b><span>аудиторий по дням и парам</span></li><li class="duo "><b>Черновики</b><span>диспетчеру и кафедрам</span></li></ul>
+</div>
+<p class="two">Поток — несколько групп вместе на одном занятии. Искусственный интеллект не используется: накладки и свободные места находит точный расчёт.</p>
+<p class="num" aria-hidden="true">3 / 10</p></section>
+<section class="slide black week" id="nedelya">
+<div class="head"><h2>В неделе из 61 занятия нашлись три накладки</h2><p>47 занятий без замечаний</p></div>
+<div class="scroll-x" tabindex="0" role="region" aria-label="Расписание недели: пара, группа, аудитория, номер пункта в листе правок"><div class="days"><div><h3>Понедельник</h3><ul><li class="" data-n=""><span class="w ">1</span><span class="w ">ИС-25</span><span class="w ">1-203</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">1</span><span class="w ">ПП-25</span><span class="w ">2-103</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ИС-25</span><span class="w ">1-105</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ИС-24</span><span class="w ">1-208</span><span class="w n"></span></li><li class="" data-n="4"><span class="w ">2</span><span class="w ">ПП-25</span><span class="w ">2-205</span><span class="w n">4</span></li><li class="" data-n="4"><span class="w ">2</span><span class="w ">ЮР-25</span><span class="w ">2-205</span><span class="w n">4</span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ИС-24</span><span class="w ">1-208</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ПП-25</span><span class="w ">Спортзал</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ЮР-25</span><span class="w ">Спортзал</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ИС-24/2</span><span class="w ">1-207</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ИС-24/1</span><span class="w ">1-208</span><span class="w n"></span></li></ul></div><div><h3>Вторник</h3><ul><li class="" data-n=""><span class="w ">1</span><span class="w ">ИС-24</span><span class="w ">1-105</span><span class="w n"></span></li><li class="hot" data-n="1"><span class="w ">1</span><span class="w ">ЮР-24</span><span class="w ">2-104</span><span class="w n">1</span></li><li class="hot" data-n="1"><span class="w ">1</span><span class="w ">ЮР-25</span><span class="w ">2-205</span><span class="w n">1</span></li><li class="" data-n=""><span class="w ">1</span><span class="w ">БТ-25</span><span class="w ">3-102</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ИС-24</span><span class="w ">1-208</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ЮР-25</span><span class="w ">2-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ПП-24</span><span class="w ">2-205</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ЭК-24</span><span class="w ">3-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ИС-25</span><span class="w ">1-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ИС-24</span><span class="w ">1-105</span><span class="w n"></span></li><li class="hot" data-n="2"><span class="w ">3</span><span class="w ">ПП-24</span><span class="w ">2-104</span><span class="w n">2</span></li><li class="hot" data-n="2"><span class="w ">3</span><span class="w ">ЮР-25</span><span class="w ">2-104</span><span class="w n">2</span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ЮР-24</span><span class="w ">2-205</span><span class="w n"></span></li><li class="" data-n="6"><span class="w ">3</span><span class="w ">ЭК-24</span><span class="w ">3-102</span><span class="w n">6</span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ИС-25</span><span class="w ">1-105</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ПП-24</span><span class="w ">2-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ЭК-24</span><span class="w ">3-102</span><span class="w n"></span></li></ul></div><div><h3>Среда</h3><ul><li class="" data-n=""><span class="w ">1</span><span class="w ">ЮР-24 ч</span><span class="w ">2-103</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">1</span><span class="w ">ЭК-25</span><span class="w ">3-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ПО-25</span><span class="w ">1-105</span><span class="w n"></span></li><li class="hot" data-n="3"><span class="w ">2</span><span class="w ">ЮР-24</span><span class="w ">2-103</span><span class="w n">3</span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">БТ-25</span><span class="w ">2-104</span><span class="w n"></span></li><li class="hot" data-n="3"><span class="w ">2</span><span class="w ">ЮР-24 з</span><span class="w ">2-205</span><span class="w n">3</span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ЭК-25</span><span class="w ">3-102</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ПО-25</span><span class="w ">1-203</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ЮР-24</span><span class="w ">2-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">БТ-25</span><span class="w ">3-102</span><span class="w n"></span></li></ul></div><div><h3>Четверг</h3><ul><li class="" data-n="5"><span class="w ">1</span><span class="w ">ПО-25</span><span class="w ">1-105</span><span class="w n">5</span></li><li class="" data-n=""><span class="w ">1</span><span class="w ">ИС-25</span><span class="w ">1-208</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">1</span><span class="w ">ПП-25</span><span class="w ">2-103</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">1</span><span class="w ">ЮР-25</span><span class="w ">2-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ИС-25</span><span class="w ">1-101</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ПО-25</span><span class="w ">1-101</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ЮР-25</span><span class="w ">2-103</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ПП-25</span><span class="w ">2-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ЭК-25</span><span class="w ">3-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">БТ-25 з</span><span class="w ">3-102</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ЭК-25 ч</span><span class="w ">3-102</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ИС-25</span><span class="w ">Спортзал</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ПО-25</span><span class="w ">Спортзал</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ЭК-25</span><span class="w ">3-102</span><span class="w n"></span></li></ul></div><div><h3>Пятница</h3><ul><li class="" data-n=""><span class="w ">1</span><span class="w ">ПП-24</span><span class="w ">2-103</span><span class="w n"></span></li><li class="" data-n="7"><span class="w ">1</span><span class="w ">ПП-25</span><span class="w ">2-104</span><span class="w n">7</span></li><li class="" data-n="6"><span class="w ">1</span><span class="w ">ЭК-24</span><span class="w ">3-102</span><span class="w n">6</span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ПП-24</span><span class="w ">2-205</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">БТ-25</span><span class="w ">2-210</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">2</span><span class="w ">ЭК-24</span><span class="w ">3-102</span><span class="w n"></span></li><li class="" data-n="8"><span class="w ">3</span><span class="w ">ПО-25</span><span class="w ">1-203</span><span class="w n">8</span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ПП-24</span><span class="w ">2-103</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ЭК-24</span><span class="w ">3-102</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">ЭК-25</span><span class="w ">Спортзал</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">3</span><span class="w ">БТ-25</span><span class="w ">Спортзал</span><span class="w n"></span></li><li class="" data-n="7"><span class="w ">4</span><span class="w ">ПП-25</span><span class="w ">2-104</span><span class="w n">7</span></li><li class="" data-n="8"><span class="w ">4</span><span class="w ">ПО-25</span><span class="w ">2-205</span><span class="w n">8</span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">ЭК-25</span><span class="w ">3-104</span><span class="w n"></span></li><li class="" data-n=""><span class="w ">4</span><span class="w ">БТ-25</span><span class="w ">3-104</span><span class="w n"></span></li><li class="rep" data-n=""><span class="w ">4</span><span class="w ">ЭК-25</span><span class="w ">3-104</span><span class="w n"></span></li></ul></div></div></div>
+<div class="keys" role="group" aria-label="Пункты листа правок"><button type="button" data-n="1" aria-pressed="false"><b>1</b>преподаватель</button><button type="button" data-n="2" aria-pressed="false"><b>2</b>аудитория</button><button type="button" data-n="3" aria-pressed="false"><b>3</b>группа</button><button type="button" data-n="4" aria-pressed="false"><b>4</b>места</button><button type="button" data-n="5" aria-pressed="false"><b>5</b>лабораторная</button><button type="button" data-n="6" aria-pressed="false"><b>6</b>план</button><button type="button" data-n="7" aria-pressed="false"><b>7</b>окно</button><button type="button" data-n="8" aria-pressed="false"><b>8</b>переход</button></div>
+<p class="msg" role="status" id="weekmsg">В строке: пара, группа, аудитория, пункт листа правок. Янтарные — накладки, пункты 1–3. Нажмите на пункт, чтобы увидеть его строки. Буквы ч и з — числитель и знаменатель: занятия идут через неделю и друг другу не мешают. Бледная строка — повтор.</p>
+<p class="num" aria-hidden="true">4 / 10</p></section>
+<section class="slide wall trace" id="put-stroki">
+<h2>Путь одной накладки: от строк 25 и 26 до черновика диспетчеру</h2>
+<div class="board"><div class="scroll-x" tabindex="0" role="region" aria-label="Строки 25 и 26 из файла расписания"><table><thead><tr><th>Строка</th><th>День</th><th>Пара</th><th>Неделя</th><th>Группа</th><th>Дисциплина</th><th>Преподаватель</th><th>Аудитория</th></tr></thead><tbody><tr><td><span class="w ">25</span></td><td class="bad"><span class="w ">Вт</span></td><td class="bad"><span class="w ">3 пара, 11:50–13:10</span></td><td class="bad"><span class="w ">все</span></td><td><span class="w ">ПП-24</span></td><td><span class="w ">Возрастная психология</span></td><td><span class="w ">Нереалова Э. Ю.</span></td><td class="bad"><span class="w ">2-104</span></td></tr><tr><td><span class="w ">26</span></td><td class="bad"><span class="w ">Вт</span></td><td class="bad"><span class="w ">3 пара, 11:50–13:10</span></td><td class="bad"><span class="w ">все</span></td><td><span class="w ">ЮР-25</span></td><td><span class="w ">История Казахстана</span></td><td><span class="w ">Макетов Л. М.</span></td><td class="bad"><span class="w ">2-104</span></td></tr></tbody></table></div></div>
+<div class="path">
+<div class="why"><h3>Основание</h3><p>Совпали день, пара, неделя и аудитория. Дисциплины и преподаватели разные, значит, это не общий поток, а накладка.</p></div>
+<div class="calc"><h3>Расчёт: 25 студентам ПП-24 в корпусе 2 подходят две аудитории, 2-103 ближе по размеру</h3><ul class="board rooms"><li class="ok"><span class="fl " role="img" aria-label="2-103"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>3</i></span></span><span class="w r">30 мест</span><span class="w ">свободна</span></li><li class="ok2"><span class="fl " role="img" aria-label="2-101"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>1</i></span></span><span class="w r">80 мест</span><span class="w ">свободна</span></li><li class=""><span class="fl " role="img" aria-label="2-205"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>2</i><i>0</i><i>5</i></span></span><span class="w r">45 мест</span><span class="w ">занята</span></li><li class="bad"><span class="fl " role="img" aria-label="2-104"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>4</i></span></span><span class="w r">30 мест</span><span class="w ">накладка</span></li></ul></div>
+<div class="act"><h3>Действие: черновик, его проверит человек</h3><div class="slip"><p><b>Внести правки в расписание до публикации</b></p><p>Кому: диспетчер расписания</p><p>2. Вт, 3 пара, 11:50–13:10: аудитория 2-104 — два занятия одновременно.</p><p>Предлагается: «Возрастная психология» (семинар), ПП-24 → аудитория 2-103, мест 30, время прежнее.</p></div></div>
+</div>
+<p class="num" aria-hidden="true">5 / 10</p></section>
+<section class="slide wall solve" id="variant">
+<div class="split"><h2>Примите первые варианты, и накладок не останется</h2><p class="js">Нажмите «Предложить вариант»: строка перекинется на свободное место, а счётчик заново проверит всю неделю.</p></div>
+<div class="desk"><div class="board"><div class="pair" data-n="1"><div class="ph"><h3>1. Преподаватель Пробников П. Р. — два занятия сразу</h3><span class="vn"></span><button type="button" class="js">Предложить вариант</button></div><div class="rw bad" data-row="16"><span class="fl d" role="img" aria-label="Вт"><span aria-hidden="true"><i>В</i><i>Т</i></span></span><span class="fl t" role="img" aria-label="08:30"><span aria-hidden="true"><i>0</i><i>8</i><i>:</i><i>3</i><i>0</i></span></span><span class="fl gr" role="img" aria-label="ЮР-24"><span aria-hidden="true"><i class=wd>Ю</i><i>Р</i><i class=ds>-</i><i>2</i><i>4</i></span></span><span class="w subj">Уголовное право, семинар</span><span class="fl rm" role="img" aria-label="2-104"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>4</i></span></span><span class="w st">Накладка</span></div><div class="rw bad" data-row="17"><span class="fl d" role="img" aria-label="Вт"><span aria-hidden="true"><i>В</i><i>Т</i></span></span><span class="fl t" role="img" aria-label="08:30"><span aria-hidden="true"><i>0</i><i>8</i><i>:</i><i>3</i><i>0</i></span></span><span class="fl gr" role="img" aria-label="ЮР-25"><span aria-hidden="true"><i class=wd>Ю</i><i>Р</i><i class=ds>-</i><i>2</i><i>5</i></span></span><span class="w subj">Теория государства и права, семинар</span><span class="fl rm" role="img" aria-label="2-205"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>2</i><i>0</i><i>5</i></span></span><span class="w st">Накладка</span></div><noscript><p class="ns">Вариант 1: «Уголовное право» (семинар), ЮР-24 → Вт, 2 пара, 10:00–11:20, аудитория 2-103, мест 30</p></noscript></div><div class="pair" data-n="2"><div class="ph"><h3>2. Аудитория 2-104 — два занятия сразу</h3><span class="vn"></span><button type="button" class="js">Предложить вариант</button></div><div class="rw bad" data-row="25"><span class="fl d" role="img" aria-label="Вт"><span aria-hidden="true"><i>В</i><i>Т</i></span></span><span class="fl t" role="img" aria-label="11:50"><span aria-hidden="true"><i>1</i><i>1</i><i>:</i><i>5</i><i>0</i></span></span><span class="fl gr" role="img" aria-label="ПП-24"><span aria-hidden="true"><i>П</i><i>П</i><i class=ds>-</i><i>2</i><i>4</i></span></span><span class="w subj">Возрастная психология, семинар</span><span class="fl rm" role="img" aria-label="2-104"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>4</i></span></span><span class="w st">Накладка</span></div><div class="rw bad" data-row="26"><span class="fl d" role="img" aria-label="Вт"><span aria-hidden="true"><i>В</i><i>Т</i></span></span><span class="fl t" role="img" aria-label="11:50"><span aria-hidden="true"><i>1</i><i>1</i><i>:</i><i>5</i><i>0</i></span></span><span class="fl gr" role="img" aria-label="ЮР-25"><span aria-hidden="true"><i class=wd>Ю</i><i>Р</i><i class=ds>-</i><i>2</i><i>5</i></span></span><span class="w subj">История Казахстана, семинар</span><span class="fl rm" role="img" aria-label="2-104"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>4</i></span></span><span class="w st">Накладка</span></div><noscript><p class="ns">Вариант 1: «Возрастная психология» (семинар), ПП-24 → аудитория 2-103, мест 30, время прежнее</p></noscript></div><div class="pair" data-n="3"><div class="ph"><h3>3. Группа ЮР-24 — два занятия сразу</h3><span class="vn"></span><button type="button" class="js">Предложить вариант</button></div><div class="rw bad" data-row="35"><span class="fl d" role="img" aria-label="Ср"><span aria-hidden="true"><i>С</i><i>Р</i></span></span><span class="fl t" role="img" aria-label="10:00"><span aria-hidden="true"><i>1</i><i>0</i><i>:</i><i>0</i><i>0</i></span></span><span class="fl gr" role="img" aria-label="ЮР-24"><span aria-hidden="true"><i class=wd>Ю</i><i>Р</i><i class=ds>-</i><i>2</i><i>4</i></span></span><span class="w subj">Уголовное право, лекция</span><span class="fl rm" role="img" aria-label="2-103"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>1</i><i>0</i><i>3</i></span></span><span class="w st">Накладка</span></div><div class="rw bad" data-row="37"><span class="fl d" role="img" aria-label="Ср"><span aria-hidden="true"><i>С</i><i>Р</i></span></span><span class="fl t" role="img" aria-label="10:00"><span aria-hidden="true"><i>1</i><i>0</i><i>:</i><i>0</i><i>0</i></span></span><span class="fl gr" role="img" aria-label="ЮР-24"><span aria-hidden="true"><i class=wd>Ю</i><i>Р</i><i class=ds>-</i><i>2</i><i>4</i></span></span><span class="w subj">Трудовое право, семинар, знаменатель</span><span class="fl rm" role="img" aria-label="2-205"><span aria-hidden="true"><i>2</i><i class=ds>-</i><i>2</i><i>0</i><i>5</i></span></span><span class="w st">Накладка</span></div><noscript><p class="ns">Вариант 1: «Трудовое право» (семинар), ЮР-24 → Ср, 1 пара, 08:30–09:50, аудитория 2-205, прежняя</p></noscript></div>
+<p class="msg" role="status" id="solvemsg">К каждой накладке есть три варианта. Аудитория подходит по местам, преподаватель и группа в это время свободны.</p></div>
+<div class="side"><h3>Накладок на неделе</h3><div class="count bad"><span class="fl c" role="img" aria-label="3"><span aria-hidden="true"><i>3</i></span></span></div>
+<button type="button" id="all" class="js">Принять первые варианты</button><button type="button" id="reset" class="js quiet">Вернуть как было</button></div></div>
+<p class="num" aria-hidden="true">6 / 10</p></section>
+<section class="slide black load" id="zagruzka">
+<h2>Переносить есть куда: даже на самой плотной паре занято 36 % аудиторий</h2>
+<table><thead><tr><td></td><th scope='col'><span>Понедельник</span><abbr title='Понедельник'>Пн</abbr></th><th scope='col'><span>Вторник</span><abbr title='Вторник'>Вт</abbr></th><th scope='col'><span>Среда</span><abbr title='Среда'>Ср</abbr></th><th scope='col'><span>Четверг</span><abbr title='Четверг'>Чт</abbr></th><th scope='col'><span>Пятница</span><abbr title='Пятница'>Пт</abbr></th></tr></thead><tbody><tr><th scope="row"><b>1 пара</b><span>08:30–09:50</span></th><td class=""><div><span class="fl p" role="img" aria-label="14 процентов"><span aria-hidden="true"><i>1</i><i>4</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="29 процентов"><span aria-hidden="true"><i>2</i><i>9</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="11 процентов"><span aria-hidden="true"><i>1</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="h"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="29 процентов"><span aria-hidden="true"><i>2</i><i>9</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="21 процентов"><span aria-hidden="true"><i>2</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td></tr><tr><th scope="row"><b>2 пара</b><span>10:00–11:20</span></th><td class=""><div><span class="fl p" role="img" aria-label="21 процентов"><span aria-hidden="true"><i>2</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="29 процентов"><span aria-hidden="true"><i>2</i><i>9</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="32 процентов"><span aria-hidden="true"><i>3</i><i>2</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u class="h"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="29 процентов"><span aria-hidden="true"><i>2</i><i>9</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="21 процентов"><span aria-hidden="true"><i>2</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td></tr><tr><th scope="row"><b>3 пара</b><span>11:50–13:10</span></th><td class=""><div><span class="fl p" role="img" aria-label="14 процентов"><span aria-hidden="true"><i>1</i><i>4</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class="top"><div><span class="fl p" role="img" aria-label="36 процентов"><span aria-hidden="true"><i>3</i><i>6</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="21 процентов"><span aria-hidden="true"><i>2</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="14 процентов"><span aria-hidden="true"><i>1</i><i>4</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="29 процентов"><span aria-hidden="true"><i>2</i><i>9</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td></tr><tr><th scope="row"><b>4 пара</b><span>13:20–14:40</span></th><td class=""><div><span class="fl p" role="img" aria-label="14 процентов"><span aria-hidden="true"><i>1</i><i>4</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="21 процентов"><span aria-hidden="true"><i>2</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class="zero"><div><span class="fl p" role="img" aria-label="0 процентов"><span aria-hidden="true"><i>&nbsp;</i><i>0</i></span></span><span class="pips" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="7 процентов"><span aria-hidden="true"><i>&nbsp;</i><i>7</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td><td class=""><div><span class="fl p" role="img" aria-label="21 процентов"><span aria-hidden="true"><i>2</i><i>1</i></span></span><span class="pips" aria-hidden="true"><u class="f"></u><u class="f"></u><u class="f"></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></span></div></td></tr></tbody></table>
+<p class="legend"><span>Число — процент занятых</span><span>Пластинка — одна из 14 аудиторий:</span><span><u class="f"></u> занята</span><span><u class="h"></u> занята через неделю</span><span><u></u> свободна</span></p>
+<p class="num" aria-hidden="true">7 / 10</p></section>
+<section class="slide wall human" id="reshaet-chelovek">
+<h2>Вариант выбирает офис регистратора, перенос времени подтверждает кафедра</h2>
+<div class="board rods"><dl><div class=""><dt><span class="fl h" role="img" aria-label="Офис регистратора"><span aria-hidden="true"><i>О</i><i class=wd>Ф</i><i>И</i><i>С</i><i>&nbsp;</i><i>Р</i><i>Е</i><i>Г</i><i>И</i><i>С</i><i>Т</i><i>Р</i><i>А</i><i>Т</i><i>О</i><i>Р</i><i>А</i></span></span></dt><dd class="w">Выбирает вариант и вносит правку в расписание</dd></div><div class=""><dt><span class="fl h" role="img" aria-label="Кафедра"><span aria-hidden="true"><i>К</i><i>А</i><i class=wd>Ф</i><i>Е</i><i class=wd>Д</i><i>Р</i><i>А</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span></span></dt><dd class="w">Подтверждает новое время или предлагает другое</dd></div><div class=""><dt><span class="fl h" role="img" aria-label="Университет"><span aria-hidden="true"><i>У</i><i>Н</i><i>И</i><i>В</i><i>Е</i><i>Р</i><i>С</i><i>И</i><i>Т</i><i>Е</i><i>Т</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span></span></dt><dd class="w">Утверждает правила. Предложены: окно до 1 пары, на переход между корпусами 20 минут</dd></div></dl>
+<dl><div class="dim"><dt><span class="fl h" role="img" aria-label="Агент не делает"><span aria-hidden="true"><i>А</i><i>Г</i><i>Е</i><i>Н</i><i>Т</i><i>&nbsp;</i><i>Н</i><i>Е</i><i>&nbsp;</i><i class=wd>Д</i><i>Е</i><i>Л</i><i>А</i><i>Е</i><i>Т</i><i>&nbsp;</i><i>&nbsp;</i></span></span></dt><dd class="w">Не меняет расписание и ничего не рассылает</dd></div><div class="dim"><dt><span class="fl h" role="img" aria-label="Агент не знает"><span aria-hidden="true"><i>А</i><i>Г</i><i>Е</i><i>Н</i><i>Т</i><i>&nbsp;</i><i>Н</i><i>Е</i><i>&nbsp;</i><i>З</i><i>Н</i><i>А</i><i>Е</i><i>Т</i><i>&nbsp;</i><i>&nbsp;</i><i>&nbsp;</i></span></span></dt><dd class="w">Пожелания преподавателей, оснащение лабораторий, занятость вне файла</dd></div></dl></div>
+<p class="num" aria-hidden="true">8 / 10</p></section>
+<section class="slide wall analog" id="gde-rabotaet">
+<div class="txt"><h2>Похожую проверку испытывают в Имперском колледже Лондона</h2>
+<p>Это опытная версия. По словам разработчиков, она верно находит накладки аудиторий.</p>
+<p>Варианты замены времени и аудитории предлагает UniTime — система расписаний, созданная вузами Северной Америки и Европы.</p>
+<p><a href="https://medlearn.imperial.ac.uk/innovation/?p=209">Описание на сайте колледжа, на английском</a></p></div>
+<div class="board rods"><span class="fl l" role="img" aria-label="Лондон" data-run><span aria-hidden="true"><i>Л</i><i>О</i><i>Н</i><i class=wd>Д</i><i>О</i><i>Н</i></span></span><dl>
+<div><dt>Где</dt><dd class="w">Медицинский факультет</dd></div><div><dt>Название</dt><dd class="w" lang="en">Timetabling Compliance Checker</dd></div>
+<div><dt>Проверяет</dt><dd class="w">Расписание из программы CELCAT, более чем по 12 правилам</dd></div><div><dt>Выдаёт</dt><dd class="w">Список занятий, где правила не соблюдены</dd></div>
+<div><dt>Эффект</dt><dd class="w">В цифрах не опубликован</dd></div></dl></div>
+<p class="num" aria-hidden="true">9 / 10</p></section>
+<section class="slide wall start" id="nachat">
+<h2>Начните с прошлого семестра: его накладки уже известны, есть с чем сравнить</h2>
+<div class="board"><h3>Пилот на 4–6 недель: номер недели и что делать</h3><ol><li><span class="fl m2" role="img" aria-label="1"><span aria-hidden="true"><i>1</i><i>&nbsp;</i><i>&nbsp;</i></span></span><span class="duo"><b>Утвердить правила</b><span>и узнать, что уже проверяет информационная система вуза</span></span></li><li><span class="fl m2" role="img" aria-label="2–3"><span aria-hidden="true"><i>2</i><i class=ds>–</i><i>3</i></span></span><span class="duo"><b>Проверить прошлый семестр</b><span>и сверить с накладками, которые тогда нашли вручную</span></span></li><li><span class="fl m2" role="img" aria-label="4–6"><span aria-hidden="true"><i>4</i><i class=ds>–</i><i>6</i></span></span><span class="duo"><b>Проверить новое расписание</b><span>перед публикацией и после каждой крупной правки</span></span></li></ol></div>
+<dl class="terms"><div><dt>Кто ведёт</dt><dd>Офис регистратора</dd></div><div><dt>Какие файлы нужны</dt><dd>Расписание «одна строка — одно занятие», аудитории, численность групп</dd></div><div><dt>Пилот полезен, если</dt><dd>агент нашёл все накладки, найденные тогда вручную, и кафедры принимают его варианты</dd></div></dl>
+<nav class="links" aria-label="Ссылки"><a href="../../demo/schedule_check.html">Живой показ</a><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/schedule_check">Код агента</a><a href="../../index.html">Все агенты</a><a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a></nav>
+<p class="num" aria-hidden="true">10 / 10</p></section>
+</main>
+<nav class="pager js" aria-label="Листание слайдов">
+<button type="button" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button>
+<span id="pg" role="img" aria-label="Слайд 1 из 10"><span class="fl" aria-hidden="true"><span><i>0</i><i>1</i></span></span><span aria-hidden="true">из 10</span></span>
+<button type="button" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button>
+</nav>
+<script type="application/json" id="data">{"rows":[[4,"Пн",1,"все","ИС-25","Иностранный язык","практика","Примерова В. Г.","1-203"],[5,"Пн",1,"все","ПП-25","История Казахстана","семинар","Макетов Л. М.","2-103"],[6,"Пн",2,"все","ИС-25","Высшая математика","практика","Образцов А. Б.","1-105"],[7,"Пн",2,"все","ИС-24","Базы данных","лабораторная","Эскизов Д. Е.","1-208"],[8,"Пн",2,"все","ПП-25","История Казахстана","лекция","Макетов Л. М.","2-205"],[9,"Пн",2,"все","ЮР-25","История Казахстана","лекция","Макетов Л. М.","2-205"],[10,"Пн",3,"все","ИС-24","Компьютерные сети","лабораторная","Тестбаев Ж. З.","1-208"],[11,"Пн",3,"все","ПП-25","Физическая культура","практика","Физкультурников М. Н.","Спортзал"],[12,"Пн",3,"все","ЮР-25","Физическая культура","практика","Физкультурников М. Н.","Спортзал"],[13,"Пн",4,"все","ИС-24 (2 подгр.)","Веб-разработка","лабораторная","Эскизов Д. Е.","1-207"],[14,"Пн",4,"все","ИС-24 (1 подгр.)","Веб-разработка","лабораторная","Шаблонова И. К.","1-208"],[15,"Вт",1,"все","ИС-24","Базы данных","лекция","Эскизов Д. Е.","1-105"],[16,"Вт",1,"все","ЮР-24","Уголовное право","семинар","Пробников П. Р.","2-104"],[17,"Вт",1,"все","ЮР-25","Теория государства и права","семинар","Пробников П. Р.","2-205"],[18,"Вт",1,"все","БТ-25","Иностранный язык","практика","Выдумкин Х. Ц.","3-102"],[19,"Вт",2,"все","ИС-24","Веб-разработка","лабораторная","Шаблонова И. К.","1-208"],[20,"Вт",2,"все","ЮР-25","Иностранный язык","практика","Вымыслова У. Ф.","2-104"],[21,"Вт",2,"все","ПП-24","Методика воспитательной работы","лекция","Заглушкина Ч. Ш.","2-205"],[22,"Вт",2,"все","ЭК-24","Бухгалтерский учёт","практика","Учебнов Я. А.","3-104"],[23,"Вт",3,"все","ИС-25","Программирование","лекция","Шаблонова И. К.","1-104"],[24,"Вт",3,"все","ИС-24","Компьютерные сети","лекция","Тестбаев Ж. З.","1-105"],[25,"Вт",3,"все","ПП-24","Возрастная психология","семинар","Нереалова Э. Ю.","2-104"],[26,"Вт",3,"все","ЮР-25","История Казахстана","семинар","Макетов Л. М.","2-104"],[27,"Вт",3,"все","ЮР-24","Гражданское право","лекция","Условнов С. Т.","2-205"],[28,"Вт",3,"все","ЭК-24","Статистика","лекция","Учебнов Я. А.","3-102"],[29,"Вт",4,"все","ИС-25","Иностранный язык","практика","Примерова В. Г.","1-105"],[30,"Вт",4,"все","ПП-24","Инклюзивное образование","лекция","Нереалова Э. Ю.","2-104"],[31,"Вт",4,"все","ЭК-24","Маркетинг","семинар","Выдумкин Х. Ц.","3-102"],[32,"Ср",1,"числитель","ЮР-24","Трудовое право","лекция","Условнов С. Т.","2-103"],[33,"Ср",1,"все","ЭК-25","Иностранный язык","практика","Выдумкин Х. Ц.","3-104"],[34,"Ср",2,"все","ПО-25","Высшая математика","практика","Образцов А. Б.","1-105"],[35,"Ср",2,"все","ЮР-24","Уголовное право","лекция","Пробников П. Р.","2-103"],[36,"Ср",2,"все","БТ-25","Общая химия","лекция","Черновикова Н. О.","2-104"],[37,"Ср",2,"знаменатель","ЮР-24","Трудовое право","семинар","Условнов С. Т.","2-205"],[38,"Ср",2,"все","ЭК-25","Микроэкономика","практика","Учебнов Я. А.","3-102"],[39,"Ср",3,"все","ПО-25","Иностранный язык","практика","Вымыслова У. Ф.","1-203"],[40,"Ср",3,"все","ЮР-24","Гражданское право","семинар","Условнов С. Т.","2-104"],[41,"Ср",3,"все","БТ-25","Иностранный язык","практика","Выдумкин Х. Ц.","3-102"],[42,"Чт",1,"все","ПО-25","Программирование","лабораторная","Эскизов Д. Е.","1-105"],[43,"Чт",1,"все","ИС-25","Программирование","лабораторная","Шаблонова И. К.","1-208"],[44,"Чт",1,"все","ПП-25","Иностранный язык","практика","Примерова В. Г.","2-103"],[45,"Чт",1,"все","ЮР-25","Иностранный язык","практика","Вымыслова У. Ф.","2-104"],[46,"Чт",2,"все","ИС-25","Высшая математика","лекция","Образцов А. Б.","1-101"],[47,"Чт",2,"все","ПО-25","Высшая математика","лекция","Образцов А. Б.","1-101"],[48,"Чт",2,"все","ЮР-25","Теория государства и права","лекция","Пробников П. Р.","2-103"],[49,"Чт",2,"все","ПП-25","Общая педагогика","лекция","Заглушкина Ч. Ш.","2-104"],[50,"Чт",2,"все","ЭК-25","Иностранный язык","практика","Выдумкин Х. Ц.","3-104"],[51,"Чт",3,"знаменатель","БТ-25","Философия","семинар","Черновикова Н. О.","3-102"],[52,"Чт",3,"числитель","ЭК-25","Философия","семинар","Черновикова Н. О.","3-102"],[53,"Чт",3,"все","ИС-25","Физическая культура","практика","Физкультурников М. Н.","Спортзал"],[54,"Чт",3,"все","ПО-25","Физическая культура","практика","Физкультурников М. Н.","Спортзал"],[55,"Чт",4,"все","ЭК-25","Микроэкономика","лекция","Учебнов Я. А.","3-102"],[56,"Пт",1,"все","ПП-24","Возрастная психология","лекция","Нереалова Э. Ю.","2-103"],[57,"Пт",1,"все","ПП-25","Иностранный язык","практика","Примерова В. Г.","2-104"],[58,"Пт",1,"все","ЭК-24","Статистика","практика","Учебнов Я. А.","3-102"],[59,"Пт",2,"все","ПП-24","Методика воспитательной работы","практика","Заглушкина Ч. Ш.","2-205"],[60,"Пт",2,"все","БТ-25","Общая химия","лабораторная","Черновикова Н. О.","2-210"],[61,"Пт",2,"все","ЭК-24","Бухгалтерский учёт","лекция","Учебнов Я. А.","3-102"],[62,"Пт",3,"все","ПО-25","Иностранный язык","практика","Вымыслова У. Ф.","1-203"],[63,"Пт",3,"все","ПП-24","Инклюзивное образование","семинар","Нереалова Э. Ю.","2-103"],[64,"Пт",3,"все","ЭК-24","Маркетинг","лекция","Выдумкин Х. Ц.","3-102"],[65,"Пт",3,"все","ЭК-25","Физическая культура","практика","Физкультурников М. Н.","Спортзал"],[66,"Пт",3,"все","БТ-25","Физическая культура","практика","Физкультурников М. Н.","Спортзал"],[67,"Пт",4,"все","ПП-25","Общая педагогика","семинар","Заглушкина Ч. Ш.","2-104"],[68,"Пт",4,"все","ПО-25","Программирование","лекция","Эскизов Д. Е.","2-205"],[69,"Пт",4,"все","ЭК-25","Философия","лекция","Черновикова Н. О.","3-104"],[70,"Пт",4,"все","БТ-25","Философия","лекция","Черновикова Н. О.","3-104"],[71,"Пт",4,"все","ЭК-25","Философия","лекция","Черновикова Н. О.","3-104"]],"seats":{"1-101":60,"1-104":45,"1-105":30,"1-203":30,"1-207":28,"1-208":26,"2-101":80,"2-103":30,"2-104":30,"2-205":45,"2-210":26,"3-102":30,"3-104":45,"Спортзал":60},"sizes":{"ИС-24":26,"ИС-25":24,"ПО-25":22,"ПП-24":25,"ПП-25":28,"ЮР-24":24,"ЮР-25":27,"ЭК-24":23,"ЭК-25":25,"БТ-25":20},"info":{"1":"Вт, 1 пара, 08:30–09:50: преподаватель Пробников П. Р. — два занятия одновременно. Основание: строка 16: 1 пара, 08:30–09:50, каждую неделю; строка 17: 1 пара, 08:30–09:50, каждую неделю.","2":"Вт, 3 пара, 11:50–13:10: аудитория 2-104 — два занятия одновременно. Основание: строка 25: 3 пара, 11:50–13:10, каждую неделю; строка 26: 3 пара, 11:50–13:10, каждую неделю.","3":"Ср, 2 пара, 10:00–11:20: группа ЮР-24 — два занятия одновременно. Основание: строка 35: 2 пара, 10:00–11:20, каждую неделю; строка 37: 2 пара, 10:00–11:20, знаменатель.","4":"Пн, 2 пара, 10:00–11:20: в аудитории 2-205 мест 45, студентов 55. Основание: ПП-25: 28 + ЮР-25: 27 = 55; мест 45, не хватает 10.","5":"Чт, 1 пара, 08:30–09:50: лабораторная назначена в аудиторию 1-105. Основание: вид занятия «лабораторная», тип аудитории «учебная».","6":"ЭК-24, «Статистика»: в расписании 2 в неделю, по плану 3. Основание: расписание: строки 28, 58; план «Учебный план на семестр.xlsx»: строка 28.","7":"ПП-25: 2 свободные пары подряд, Пт, 1 пара, 08:30–09:50 → 4 пара, 13:20–14:40. Основание: 2 свободные пары подряд при допустимом числе 1; каждую неделю.","8":"ПО-25: соседние занятия в разных корпусах, Пт, 3 пара, 11:50–13:10 → 4 пара, 13:20–14:40. Основание: перерыв 10 мин, на переход нужно 20; каждую неделю."},"fix":{"1":[[16,"Вт",2,"2-103"],[17,"Пн",1,"2-205"],[17,"Чт",3,"2-205"]],"2":[[25,"Вт",3,"2-103"],[26,"Вт",3,"2-103"],[25,"Вт",3,"2-101"]],"3":[[37,"Ср",1,"2-205"],[37,"Вт",1,"2-103"],[35,"Ср",4,"2-103"]]}}</script>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const D = JSON.parse($('#data').textContent), slides = $$('.slide');
+const still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 701px) and (min-height: 481px)');
+let at = 0;
+
+/* перекидная пластина: верхняя половина падает, под ней новая буква */
+const ABC = 'АБВГЕИКЛНОПРСТУХЯ0123456789', BIG = /[ЩШЖЮМЫФД]/, NB = '\u00a0';
+const half = (cls, text) => { const b = document.createElement('b'); b.className = 'fold ' + cls; b.textContent = text; return b; };
+function fold(el, text, ms, before) {
+  $$('.fold', el).forEach(b => b.remove());
+  const old = el.textContent; if (before) before();
+  el.textContent = text;
+  if (still.matches || !el.animate) return;
+  const a = half('a', old), o = half('o', old), z = half('z', text); el.append(o, z, a);
+  a.animate([{transform: 'rotateX(0)'}, {transform: 'rotateX(-90deg)'}], {duration: ms / 2, easing: 'ease-in', fill: 'forwards'});
+  z.animate([{transform: 'rotateX(90deg)'}, {transform: 'rotateX(90deg)', offset: .5}, {transform: 'rotateX(0)'}], {duration: ms, fill: 'forwards'})
+    .onfinish = () => { a.remove(); o.remove(); z.remove(); };
+}
+const now = c => c._to ?? c.textContent.replace(NB, ' ');
+function cell(c, ch, delay = 0, steps = 0) {
+  clearTimeout(c._t); c._to = ch;
+  const show = (x, ms) => fold(c, x === ' ' ? NB : x, ms, () => { c.classList.toggle('wd', BIG.test(x)); c.classList.toggle('ds', /[-–]/.test(x)); });
+  if (still.matches) return show(ch, 0);
+  const next = () => {
+    if (steps-- > 0) { show(ABC[Math.random() * ABC.length | 0], 70); c._t = setTimeout(next, 75); } else show(ch, 170);
+  };
+  c._t = setTimeout(next, delay);
+}
+function word(fl, text, steps = 3) {
+  fl.setAttribute('aria-label', text);
+  const cs = $$('i', fl), t = text.toUpperCase().padEnd(cs.length);
+  cs.forEach((c, k) => { if (now(c) !== t[k]) cell(c, t[k], k * 45, steps); });
+}
+const run = fl => { if (!still.matches) $$('i', fl).forEach((c, k) => cell(c, now(c), k * 28, 4)); };
+
+/* листание */
+function go(i, quiet) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  const moved = i !== at || !slides[i].classList.contains('on'); at = i;
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  const n = String(i + 1).padStart(2, '0'); $$('#pg i').forEach((c, k) => now(c) !== n[k] && cell(c, n[k]));
+  $('#pg').setAttribute('aria-label', `Слайд ${i + 1} из ${slides.length}`);
+  $('#prev').disabled = i === 0; $('#next').disabled = i === slides.length - 1;
+  if (!quiet) {
+    try { history.replaceState(null, '', '#' + slides[i].id); } catch (e) { /* адрес не меняем */ }
+    if (!wide.matches) slides[i].scrollIntoView();
+  }
+  if (moved && wide.matches) $$('[data-run]', slides[i]).forEach(run);
+}
+window.deck = {count: slides.length, go: i => go(i)};
+$('#prev').onclick = () => go(at - 1); $('#next').onclick = () => go(at + 1);
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !wide.matches) return;
+  const k = {ArrowRight: at + 1, ArrowDown: at + 1, PageDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: slides.length - 1}[e.key];
+  if (k !== undefined) { e.preventDefault(); go(k); }
+});
+const byHash = () => slides.findIndex(s => '#' + s.id === location.hash);
+addEventListener('hashchange', () => { const i = byHash(); if (i >= 0 && i !== at) go(i, true); });
+go(Math.max(0, byHash()), true);
+
+/* неделя: выбрать пункт листа правок */
+const week = $('.week'), wm = $('#weekmsg'), intro = wm.textContent;
+$$('.keys button').forEach(b => b.onclick = () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  $$('.keys button').forEach(x => x.setAttribute('aria-pressed', x === b && on));
+  week.classList.toggle('pick', on);
+  $$('.days li').forEach(l => l.classList.toggle('sel', on && l.dataset.n === b.dataset.n));
+  wm.textContent = on ? D.info[b.dataset.n] : intro;
+  const box = $('.scroll-x', week), l = $('.days .sel');            // на телефоне показать день с выбранной строкой
+  if (on && l && !wide.matches) box.scrollLeft += l.getBoundingClientRect().left - box.getBoundingClientRect().left;
+});
+
+/* накладки: пересчёт всей недели по строкам файла показа */
+const TIME = {1: '08:30', 2: '10:00', 3: '11:50', 4: '13:20'}, pick = {1: 0, 2: 0, 3: 0};
+const base = g => g.split(' (')[0], sub = g => (g.match(/\((\d)/) || [])[1] || '';
+function table() {
+  const rows = D.rows.map(r => r.slice());
+  for (const n in pick) if (pick[n]) {
+    const [row, d, p, room] = D.fix[n][pick[n] - 1], r = rows.find(x => x[0] === row);
+    r[1] = d; r[2] = p; r[8] = room;
+  }
+  return rows;
+}
+function clashes(rows) {
+  const map = new Map();                                  // поток из нескольких групп — одно занятие
+  for (const [row, d, p, wk, g, s, k, t, room] of rows) {
+    const key = [d, p, wk, s, k, t, room].join('|'), o = map.get(key) || {d, p, wk, t, room, g: [], rows: []};
+    o.g.push(g); o.rows.push(row); map.set(key, o);
+  }
+  const all = [...map.values()], out = [];
+  all.forEach((x, i) => all.slice(i + 1).forEach(y => {
+    if (x.d !== y.d || x.p !== y.p || (x.wk !== y.wk && x.wk !== 'все' && y.wk !== 'все')) return;
+    const why = new Set();
+    if (x.t === y.t) why.add('преподаватель ' + x.t);
+    if (x.room === y.room && x.room !== 'Спортзал') why.add('аудитория ' + x.room);
+    for (const g of x.g) for (const h of y.g) if (base(g) === base(h) && (!sub(g) || !sub(h) || sub(g) === sub(h))) why.add('группа ' + base(g));
+    if (why.size) out.push({rows: [...x.rows, ...y.rows], why: [...why]});
+  }));
+  return out;
+}
+const sm = $('#solvemsg'), hello = sm.textContent, count = $('.count');
+function draw(n) {
+  const rows = table(), bad = clashes(rows), hot = new Set(bad.flatMap(c => c.rows));
+  $$('.rw').forEach(el => {
+    const id = +el.dataset.row, r = rows.find(x => x[0] === id), src = D.rows.find(x => x[0] === id);
+    const moved = r[1] !== src[1] || r[2] !== src[2] || r[8] !== src[8], t = hot.has(id) ? 'Накладка' : moved ? 'Свободно' : 'Остаётся';
+    el.classList.toggle('bad', hot.has(id)); el.classList.toggle('ok', moved && !hot.has(id));
+    word($('.d', el), r[1]); word($('.t', el), TIME[r[2]]); word($('.rm', el), r[8]);
+    const st = $('.st', el); if ((st.dataset.t || 'Накладка') !== t) fold(st, t, 260); st.dataset.t = t;
+  });
+  $$('.pair').forEach(p => {
+    const v = pick[p.dataset.n]; $('.vn', p).textContent = v ? `Вариант ${v} из 3` : '';
+    $('button', p).textContent = ['Предложить вариант', 'Другой вариант', 'Другой вариант', 'Вернуть строку'][v];
+  });
+  count.classList.toggle('bad', bad.length > 0); count.classList.toggle('ok', !bad.length); word($('.fl', count), String(bad.length), 0);
+  let text = '';
+  if (n && pick[n]) {
+    const [row, d, p, room] = D.fix[n][pick[n] - 1], r = D.rows.find(x => x[0] === row), c = bad.find(x => x.rows.includes(row));
+    text = `«${r[5]}», ${r[4]}: ${d === r[1] && p === r[2] ? 'время прежнее' : `${d}, ${p} пара`}, аудитория ${room}. Мест ${D.seats[room]}, студентов ${D.sizes[r[4]]}. ` +
+      (c ? `Здесь пока новая накладка: ${c.why.join(', ')}. Этот вариант рассчитан для случая, когда в первой накладке принят вариант 1.` : 'Преподаватель, группа и аудитория в это время свободны.');
+  }
+  if (!bad.length) text += ' Накладок не осталось.' + (pick[1] === 1 && pick[2] === 1 && pick[3] === 1 ? ' Первые варианты проверены вместе, их можно принять все сразу.' : '');
+  sm.textContent = text.trim() || hello;
+}
+$$('.pair button').forEach(b => b.onclick = () => { const n = b.closest('.pair').dataset.n; pick[n] = (pick[n] + 1) % 4; draw(n); });
+$('#all').onclick = () => { for (const n in pick) pick[n] = 1; draw(); };
+$('#reset').onclick = () => { for (const n in pick) pick[n] = 0; draw(); };
+})();
+
+</script>
+</body>
+</html>

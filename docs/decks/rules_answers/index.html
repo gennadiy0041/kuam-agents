@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ответы по правилам вуза: цитата из положения и черновик письма</title>
+<meta name="description" content="Агент находит ответ на вопрос студента в положениях вуза, показывает цитату с номером пункта и готовит черновик. Презентация на вымышленных данных.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%234b1fd1'/%3E%3Cpath d='M7 4h18v28H7z' fill='%23fff'/%3E%3Cpath d='M4 13h24l-2 7H5z' fill='%23ff5cbb'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..900&amp;family=PT+Serif:wght@400;700&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..900&amp;family=PT+Serif:wght@400;700&amp;display=swap"></noscript>
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* запасные системные шрифты, подогнанные по ширине */
+@font-face{font-family:'Onest запас';src:local('Segoe UI'),local('Roboto'),local('Arial');size-adjust:104%;font-weight:400 600}
+@font-face{font-family:'Onest запас';src:local('Segoe UI Black'),local('Segoe UI Bold'),local('Roboto Black'),local('Arial Bold');size-adjust:97%;font-weight:700 900}
+@font-face{font-family:'Serif запас';src:local('Times New Roman'),local('Liberation Serif'),local('Noto Serif');size-adjust:110%;font-weight:400}
+@font-face{font-family:'Serif запас';src:local('Times New Roman Bold'),local('TimesNewRomanPS-BoldMT'),local('Liberation Serif Bold');size-adjust:106%;font-weight:700}
+:root{--violet:#4b1fd1;--lilac:#c9b8ff;--pale:#e6deff;--pink:#ff5cbb;--ink:#1a0845;--soft:#5d5280;--desk:#22095e;--paper:#fff;
+--g:Onest,'Onest запас','Segoe UI',Arial,sans-serif;--s:'PT Serif','Serif запас','Times New Roman',Georgia,serif;
+--stroke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath d='M6 2C20 .2 44 1.6 58 .5 56 8 59 14 56.5 21 54.5 28 56 34 52 39.5 36 38.4 18 40 2 39 4.5 31 1 26 3.5 19 5.5 12 4 7 6 2Z' fill='%23ff5cbb'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact;background:var(--violet)}
+body{font:500 17px/1.42 var(--g);color:#fff;background:var(--violet)}
+ul,ol{list-style:none}
+h1,h2,h3{font-weight:850;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px #fff}
+.slide{background:var(--violet);color:#fff;position:relative}
+.slide.li{background:var(--lilac);color:var(--ink)}
+
+/* лист положения */
+.sheet{background:var(--paper);color:var(--ink);font-family:var(--s);font-weight:400;line-height:1.4}
+.sheet .dn{font-weight:700;line-height:1.2}
+.sheet .ap{color:var(--soft)}
+.sheet .sec,.letter .lt{font-weight:700}
+.sheet.letter{font-family:var(--g);font-weight:450}
+/* маркер: широкая полоса со скошенными краями, на каждой строке своя */
+mark{color:var(--ink);background:none;border:solid transparent;border-width:0 .34em;margin:0 -.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-image:var(--stroke) 0 14 fill/0 .34em/.06em 0;padding:.02em 0}
+mark.one{border:0;margin:0;padding:0;display:inline-block;position:relative;z-index:0;white-space:nowrap}
+mark.one::before{content:'';position:absolute;z-index:-1;inset:-.05em -.3em -.07em;border:solid transparent;border-width:0 .36em;border-image:var(--stroke) 0 14 fill/0 .36em;transform-origin:0 50%}
+.hl{position:relative;z-index:0}.hl::before,.pick [aria-pressed=true]::before{content:'';position:absolute;z-index:-1;inset:0;border:solid transparent;border-width:0 .9em;border-image:var(--stroke) 0 14 fill/0 .9em}
+mark.half{border-image:none;border:0;margin:0;padding:0;background:linear-gradient(transparent 62%,var(--pink) 62%,var(--pink) 98%,transparent 98%)}
+u{text-decoration:underline;text-decoration-thickness:.12em;text-underline-offset:.16em;text-decoration-color:var(--pink)}
+.sheet u{text-decoration-color:var(--ink);text-decoration-thickness:.09em}
+.ov{display:none;pointer-events:none;fill:none;stroke:var(--pink);stroke-width:.95;stroke-linecap:round;stroke-linejoin:round}
+.bars{display:block;width:100%;fill:#d5cdeb}.bars .hit{fill:var(--pink)}
+.mini{display:inline-block;width:18px;height:24px}
+.t{fill:var(--pink)}.b{fill:var(--ink)}.c{fill:#fff}.k{fill:#7a5cf0}
+.down{display:block;width:34px;height:44px;margin:14px 0 14px 8px;fill:none;stroke:var(--pink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.big{font-weight:850;line-height:1.04;letter-spacing:-.015em}
+.who{color:var(--lilac)}.li .who{color:var(--violet)}
+.desk{display:none}
+.pick button{width:100%;font-weight:700;line-height:1.2}
+.pick .q,.pick .o{display:block}.pick .o{font-weight:500;color:#43307f}
+html.js .panel:not(.on){display:none}
+.links a{font-weight:800}
+
+/* телефон: обычная страница */
+@media screen and (max-width:700px),screen and (max-height:480px){
+.f{padding:44px 20px 48px;overflow:hidden}
+h1{font-size:52px;line-height:.98}h2{font-size:33px;margin-bottom:24px}h3{font-size:24px;margin-bottom:10px}
+.sheet{padding:22px 20px;margin:0 -20px 0 0;font-size:18px}
+.sheet .dn{font-size:16px}.sheet .ap{font-size:14px;margin:6px 0 14px}.sheet .cl{margin-top:12px}
+.dsk{display:none!important}
+.kk{font-size:20px;color:var(--lilac);margin:16px 0 22px}.tag{font-size:21px;line-height:1.35;margin-bottom:26px}.disc{font-size:15px;color:var(--pale);margin-top:26px}
+.big{font-size:30px}.note{margin-top:14px}.who{margin-bottom:6px}
+.s2 .docs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}.s2 .sheet{margin:0;padding:14px 12px}.s2 .sheet .dn{font-size:14px;min-height:68px}.s2 .cnt{font:800 17px/1.2 var(--g);margin:8px 0 10px}
+.s2 .note{margin-top:22px}
+.s3 .sheet{margin:0 0 12px}.s3 .sheet b{display:block}.s3 .zone{margin-bottom:34px}.s3 .forms{font-size:22px;font-weight:800;line-height:1.35;margin:12px 0}.s3 .forms span{display:block}.s3 .to{display:inline-block;font-size:24px;font-weight:800;margin:0 0 14px 6px;line-height:1.15}.s3 .txt{margin-top:10px}.s3 .get li+li{margin-top:14px}
+.s4 .letter{font-size:16px}.letter p+p{margin-top:10px}
+.s5 .row{margin-bottom:34px}.s5 .row h3{margin-bottom:4px}.s5 .row .who{margin-bottom:12px}
+.s5 .paper{background:#fff;color:var(--ink);font-family:var(--s);padding:18px;margin:0 -20px 12px 0;font-size:16px;line-height:1.4}.s5 .paper+.paper{margin:0 0 0 -20px;padding-left:20px}
+.num{font:800 25px/1.2 var(--g);margin:8px 0 8px 6px}.s5 .paper .dn{font-weight:700}.s5 .paper .ap{color:var(--soft);font-size:14px}
+.s6 .asks li{margin-bottom:18px}.s6 .asks .q{display:block;font-weight:800;font-size:22px;line-height:1.15}.s6 .void{background:#fff;color:var(--ink);margin:26px -20px 0 0;padding:24px 20px;min-height:430px;display:flex;flex-direction:column}.s6 .void .big{font-size:27px}.s6 .void .next{margin-top:auto}.s6 .void .pen{width:180px;display:block;margin:70px 0 60px 60px;transform:rotate(-13deg)}.s6 .void .why{margin-top:8px}
+.pick{margin-bottom:26px}.pick button{padding:10px 8px;min-height:44px;border-top:2px solid rgba(26,8,69,.25)}.pick .o{font-size:14px;margin-top:2px}.pick [aria-pressed=true]{background:var(--pink)}.pick [aria-pressed=true] .o{color:var(--ink)}
+.panel{scroll-margin-top:16px}.out{font-size:28px;font-weight:850;line-height:1.1}.rsn{margin:6px 0 16px}.panel .sheet{margin:0 0 14px}.panel .bars{margin:10px 0}.panel .blank{min-height:190px}.panel .lt{font-weight:800}
+.s8 .res li{margin-bottom:26px}.s8 .n{font-size:58px;font-weight:850;line-height:1}.s8 .o{font-size:21px;font-weight:800;line-height:1.2}.s8 .units{margin-top:10px;line-height:0}.s8 .units .mini{margin:0 6px 7px 0;width:22px;height:29px}.s8 .no{border-top:3px solid var(--lilac);padding-top:22px}.s8 .no li{margin-bottom:12px}
+.s9 .units{line-height:0;margin-bottom:22px}.s9 .mini{width:31px;height:40px;margin:0 9px 9px 0}.s9 p{margin-bottom:14px}.s9 .fig{font-size:40px;font-weight:850;line-height:1.05;margin:22px 0 6px}.s9 .own{border-top:3px solid var(--ink);padding-top:16px;margin-top:20px}
+.s10 dt{font-size:22px;font-weight:800;margin-bottom:8px}.s10 dd{background:#fff;color:var(--ink);font:400 18px/1.45 var(--s);padding:14px 18px;margin:0 -20px 22px 0}
+.links a{display:block;font-size:21px;padding:14px 12px;border-bottom:2px solid var(--lilac)}.links .main{background:var(--pink);color:var(--ink);border:0}
+}
+
+/* компьютер: один слайд — один экран, мера u = сотая доля ширины кадра 16:9 */
+@media screen and (min-width:701px) and (min-height:481px){
+:root{--u:min(1vw,1.7778vh);--vh:100svh;--dh:max(50px,calc(var(--u)*4.65))}
+html.js body{overflow:hidden}html.js .slide{position:absolute;inset:0;visibility:hidden}html.js .slide.on{visibility:visible}
+html.js .desk{position:fixed;z-index:9;left:0;right:0;bottom:0;height:var(--dh);background:var(--desk);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc(50vw - calc(var(--u)*45)));border-top:max(4px,calc(var(--u)*.42)) solid #8f6bff;font-size:max(14px,calc(var(--u)*1.15));font-weight:600}
+.desk nav{display:flex;align-items:center;gap:calc(var(--u)*.6)}
+.desk nav>button{width:44px;height:100%;min-height:44px;display:grid;place-items:center}.desk nav>button:hover:not(:disabled){background:#4b1fd1}.desk nav>button:disabled{opacity:.4;cursor:default}
+.desk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.desk ol{display:flex}.desk li button{display:block;width:max(26px,calc(var(--u)*2.4));height:40px;position:relative}.desk li button::after{content:'';position:absolute;left:3px;right:3px;top:17px;height:6px;background:#7a5cf0}
+.desk li button:hover::after{background:#fff}.desk li button[aria-current]::after{background:var(--pink);top:13px;height:14px}
+.desk .pg{min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+.desk :focus-visible{outline-color:#fff;box-shadow:none;outline-offset:-3px}
+}
+@media print{
+@page{size:1280px 720px;margin:0}
+:root{--u:12.8px;--vh:720px;--dh:59.5px}
+.slide{contain:size layout paint;width:1280px;break-after:page;break-inside:avoid;visibility:visible!important;position:relative!important}
+.slide:last-of-type{break-after:auto}*{animation:none!important}
+}
+@media screen and (min-width:701px) and (min-height:481px),print{
+.phn{display:none!important}
+.slide{height:var(--vh);overflow:hidden;font-size:max(13px,calc(var(--u)*1.35))}
+.f{position:absolute;left:50%;top:calc((var(--vh) - var(--dh) - calc(var(--u)*51.6))/2);width:calc(var(--u)*100);height:calc(var(--u)*51.6);margin-left:calc(var(--u)*-50)}
+.f>*{position:absolute}
+.ov{display:block;inset:0;width:100%;height:100%;overflow:visible;z-index:3}
+h2{font-size:calc(var(--u)*3.7);left:calc(var(--u)*5);top:calc(var(--u)*4)}
+h3{font-size:calc(var(--u)*2.1)}
+.sheet{box-shadow:0 calc(var(--u)*.9) calc(var(--u)*2.2) rgba(15,2,60,.34)}
+.li .sheet{box-shadow:0 calc(var(--u)*.7) calc(var(--u)*1.8) rgba(40,10,120,.26)}
+.sheet .dn{font-size:max(12px,calc(var(--u)*1.3))}.sheet .ap{font-size:max(12px,calc(var(--u)*1.05))}
+.note{font-size:max(13px,calc(var(--u)*1.35));line-height:1.4}
+
+/* 1 обложка */
+.s1 h1{left:calc(var(--u)*5.4);top:calc(var(--u)*6.6);font-size:calc(var(--u)*7.25);line-height:.99;letter-spacing:-.03em;z-index:2;text-wrap:initial}
+.s1 .kk{left:calc(var(--u)*5.2);top:calc(var(--u)*30.4);font-size:calc(var(--u)*2.05);font-weight:600;color:var(--lilac)}
+.s1 .tag{left:calc(var(--u)*5.2);top:calc(var(--u)*35.6);width:calc(var(--u)*44);font-size:calc(var(--u)*2.15);line-height:1.32;font-weight:600;text-wrap:balance}
+.s1 .disc{left:calc(var(--u)*5.2);bottom:calc(var(--u)*2.4);font-size:max(12px,calc(var(--u)*1.12));color:var(--pale)}
+.s1 .sheet{left:calc(var(--u)*58.5);top:calc(var(--u)*-6);width:calc(var(--u)*60);height:calc(var(--u)*80);padding:calc(var(--u)*12) calc(var(--u)*21) 0 calc(var(--u)*4.6);transform:rotate(3.2deg);font-size:calc(var(--u)*2.05);line-height:1.45}
+.s1 .sheet .dn{font-size:calc(var(--u)*2.2)}.s1 .sheet .ap{font-size:max(12px,calc(var(--u)*1.15));margin:calc(var(--u)*.7) 0 calc(var(--u)*2.2)}.s1 .sheet .cl{margin-top:calc(var(--u)*1.1)}.s1 .sheet .sec{font-weight:700;margin-top:0}
+.s1 .pen{left:calc(var(--u)*92.4);top:calc(var(--u)*28.2);width:calc(var(--u)*25);transform:rotate(57deg);transform-origin:0 50%;z-index:4}
+
+/* 2 */
+.s2 h2{width:calc(var(--u)*80);font-size:calc(var(--u)*4.1)}
+.s2 .ask{left:calc(var(--u)*5);top:calc(var(--u)*20.5);width:calc(var(--u)*27)}.s2 .ask .big{font-size:calc(var(--u)*3.75);margin-top:calc(var(--u)*.5)}
+.s2 .why{left:calc(var(--u)*5);bottom:calc(var(--u)*3);width:calc(var(--u)*25)}
+.s2 .docs{left:calc(var(--u)*36);top:calc(var(--u)*17.5);width:calc(var(--u)*64);height:calc(var(--u)*60);display:block}
+.s2 .sheet{position:absolute;width:calc(var(--u)*14.9);padding:calc(var(--u)*1.5) calc(var(--u)*1.4) calc(var(--u)*6);height:calc(var(--u)*60)}
+.s2 .d1{left:0;top:0;transform:rotate(-1.2deg);z-index:2}.s2 .d2{left:calc(var(--u)*15.6);top:calc(var(--u)*1.6);transform:rotate(.8deg)}.s2 .d3{left:calc(var(--u)*31.2);top:calc(var(--u)*.4);transform:rotate(-.7deg)}.s2 .d4{left:calc(var(--u)*46.8);top:calc(var(--u)*2.2);transform:rotate(1.4deg)}
+.s2 .sheet .dn{min-height:calc(var(--u)*5.6);font-size:max(12px,calc(var(--u)*1.15))}.s2 .cnt{font:800 calc(var(--u)*1.5)/1.2 var(--g);margin:calc(var(--u)*.5) 0 calc(var(--u)*.9)}
+
+/* 3 */
+.s3 h2{width:calc(var(--u)*78);font-size:calc(var(--u)*4.1)}
+.s3 h3{font-size:calc(var(--u)*2.5);margin-bottom:calc(var(--u)*1.6)}
+.s3 .zone{top:calc(var(--u)*16.6)}
+.s3 .put{left:calc(var(--u)*5);width:calc(var(--u)*19.6)}.s3 .get{left:calc(var(--u)*76);width:calc(var(--u)*20.6)}.s3 .mid{left:calc(var(--u)*29);width:calc(var(--u)*44)}
+.s3 .sheet{padding:calc(var(--u)*2.2) calc(var(--u)*1.4) calc(var(--u)*2.6);font-size:max(13px,calc(var(--u)*1.35))}.s3 .sheet b{display:block;font-size:calc(var(--u)*1.65);line-height:1.2;margin-bottom:calc(var(--u)*.6)}
+.s3 .put .sheet{transform:rotate(-1.6deg)}.s3 .put .sheet+.sheet{transform:rotate(1.2deg);margin-top:calc(var(--u)*1.2)}
+.s3 .get .sheet{transform:rotate(1.3deg);padding:calc(var(--u)*2.6) calc(var(--u)*1.8) calc(var(--u)*7);height:calc(var(--u)*42)}.s3 .get li+li{margin-top:calc(var(--u)*2.5)}
+.s3 .forms{margin-top:calc(var(--u)*.6)}.s3 .forms span{display:block;font-size:calc(var(--u)*2.1);font-weight:800;line-height:1.2}.s3 .forms span+span{margin-top:calc(var(--u)*2)}
+.s3 .to{position:absolute;left:calc(var(--u)*28.4);top:calc(var(--u)*8.1);font-size:calc(var(--u)*2.1);font-weight:800;line-height:1.1}
+.s3 .txt{margin-top:calc(var(--u)*3.4);width:calc(var(--u)*39);font-size:max(13px,calc(var(--u)*1.5))}.s3 .txt+.txt{margin-top:calc(var(--u)*1.1)}
+
+/* 4 */
+.s4 h2{width:calc(var(--u)*84)}
+.s4 .ask{left:calc(var(--u)*5);top:calc(var(--u)*14.6);width:calc(var(--u)*28.8)}.s4 .ask .big{font-size:calc(var(--u)*3.6);margin-top:calc(var(--u)*.6)}
+.s4 .calc{left:calc(var(--u)*5);bottom:calc(var(--u)*2.4);width:calc(var(--u)*26)}.s4 .calc b{display:block;font-size:calc(var(--u)*1.9);line-height:1.2}
+.s4 .doc{left:calc(var(--u)*35.5);top:calc(var(--u)*14);width:calc(var(--u)*30.5);height:calc(var(--u)*60);padding:calc(var(--u)*2.6) calc(var(--u)*2.6) 0;transform:rotate(-1deg);font-size:calc(var(--u)*1.55)}
+.s4 .doc .ap{margin:calc(var(--u)*.4) 0 calc(var(--u)*1.4)}.s4 .doc .sec{font-weight:700}.s4 .doc .cl{margin-top:calc(var(--u)*.75)}
+.s4 .letter{left:calc(var(--u)*70);top:calc(var(--u)*17.5);width:calc(var(--u)*27);padding:calc(var(--u)*2) calc(var(--u)*1.8) calc(var(--u)*2.2);transform:rotate(1.2deg);font-size:max(13px,calc(var(--u)*1.25));line-height:1.42}.s4 .letter p+p{margin-top:calc(var(--u)*.75)}.s4 .letter .lt{font-weight:800}
+
+/* 5 */
+.s5 h2{width:calc(var(--u)*70);font-size:calc(var(--u)*3.5);text-wrap:initial}
+.s5 .act{left:calc(var(--u)*75);top:calc(var(--u)*4.1);width:calc(var(--u)*21.5);color:var(--pale)}
+.s5 .memo{left:calc(var(--u)*24);top:calc(var(--u)*13.6);width:calc(var(--u)*35);height:calc(var(--u)*60);padding:calc(var(--u)*1.5) calc(var(--u)*2.2)}
+.s5 .rows{left:0;top:0;width:calc(var(--u)*100);height:calc(var(--u)*51.6)}
+.s5 .row{position:absolute;left:0;width:calc(var(--u)*100);height:calc(var(--u)*10.6)}.s5 .r1{top:calc(var(--u)*17)}.s5 .r2{top:calc(var(--u)*30.1)}.s5 .r3{top:calc(var(--u)*41.3)}
+.s5 .row>*{position:absolute}
+.s5 .row h3{left:calc(var(--u)*5);top:calc(var(--u)*.5);width:calc(var(--u)*17);font-size:calc(var(--u)*1.95);line-height:1.1}.s5 .row .who{left:calc(var(--u)*5);top:calc(var(--u)*5.4)}.s5 .r2 .who,.s5 .r3 .who{top:calc(var(--u)*3.2)}
+.s5 .paper{color:var(--ink);font-family:var(--s);font-weight:400;line-height:1.38;font-size:max(13px,calc(var(--u)*1.25))}.s5 .paper.a{left:calc(var(--u)*26.2);top:0;width:calc(var(--u)*31)}.s5 .paper.a .dn,.s5 .paper.a .ap{display:none}
+.s5 .paper.b{left:calc(var(--u)*61.5);width:calc(var(--u)*35.5);background:#fff;padding:calc(var(--u)*1) calc(var(--u)*1.8) calc(var(--u)*1.1);box-shadow:0 calc(var(--u)*.9) calc(var(--u)*2.2) rgba(15,2,60,.34)}.s5 .r1 .b{top:calc(var(--u)*-3.9);transform:rotate(.6deg)}.s5 .r2 .b{top:calc(var(--u)*-2.5);transform:rotate(-.6deg)}.s5 .r3 .b{top:calc(var(--u)*-3.9);transform:rotate(.5deg)}
+.s5 .paper .dn{font-weight:700;font-size:max(12px,calc(var(--u)*1.1));line-height:1.25}
+.s5 .num{font:800 calc(var(--u)*2.5)/1.25 var(--g);margin:calc(var(--u)*.15) 0 calc(var(--u)*.35);padding-left:.3em}
+
+/* 6 */
+.s6 h2{width:calc(var(--u)*38);font-size:calc(var(--u)*3.9)}
+.s6 .asks{left:calc(var(--u)*5);top:calc(var(--u)*19.6);width:calc(var(--u)*33)}.s6 .asks li{margin-bottom:calc(var(--u)*1.15)}.s6 .asks .q{display:block;font-weight:800;line-height:1.14}.s6 .q1{font-size:calc(var(--u)*2.35)}.s6 .q2{font-size:calc(var(--u)*2)}.s6 .q3{font-size:calc(var(--u)*1.6)}.s6 .asks .who{font-size:max(12px,calc(var(--u)*1.15))}
+.s6 .void{left:calc(var(--u)*44);top:calc(var(--u)*-8);width:calc(var(--u)*90);height:calc(var(--u)*90);background:#fff;transform:rotate(-2.2deg);box-shadow:0 calc(var(--u)*.9) calc(var(--u)*2.2) rgba(15,2,60,.34)}
+.s6 .lbl{left:calc(var(--u)*51);top:calc(var(--u)*5.4);width:calc(var(--u)*42);color:var(--ink);z-index:2}.s6 .lbl .big{font-size:calc(var(--u)*3)}.s6 .lbl .why{margin-top:calc(var(--u)*.7)}
+.s6 .next{left:calc(var(--u)*51);bottom:calc(var(--u)*3);width:calc(var(--u)*41);color:var(--ink);z-index:2}
+.s6 .pen{left:calc(var(--u)*72);top:calc(var(--u)*24.5);width:calc(var(--u)*23);transform:rotate(-13deg);z-index:2}
+
+/* 7 */
+.s7 h2{font-size:calc(var(--u)*3.4)}
+.pick{left:calc(var(--u)*3.6);top:calc(var(--u)*9.8);width:calc(var(--u)*33.4)}.pick li{margin-bottom:calc(var(--u)*.2)}
+.pick button{position:relative;z-index:0;padding:calc(var(--u)*.42) calc(var(--u)*1.4) calc(var(--u)*.5);font-size:max(13px,calc(var(--u)*1.25))}.pick button:hover{background:rgba(255,255,255,.4)}
+.pick .o{font-size:max(12px,calc(var(--u)*1.02));margin-top:calc(var(--u)*.1)}
+.pick button[aria-pressed=true]{background:none}.pick [aria-pressed=true] .o{color:var(--ink)}
+.panels{left:calc(var(--u)*39);top:calc(var(--u)*10.4);width:calc(var(--u)*57.5);height:calc(var(--u)*41.2)}
+.panel{position:absolute;inset:0}.panel>*{position:absolute}
+.out{left:0;top:calc(var(--u)*.3);font-size:calc(var(--u)*2.5);font-weight:850;line-height:1.1}.rsn{left:0;top:calc(var(--u)*3.5);width:calc(var(--u)*57);line-height:1.35}
+.panel .sheet{top:calc(var(--u)*7.2);width:calc(var(--u)*26.6);padding:calc(var(--u)*1.7) calc(var(--u)*1.8) 0;height:calc(var(--u)*60)}.panel .A{left:0}.panel .B{left:calc(var(--u)*28.6);width:calc(var(--u)*29.4)}.panel.two .sheet{width:calc(var(--u)*28)}.panel.two .B{left:calc(var(--u)*29.8)}
+.panel .sheet .ap{margin:calc(var(--u)*.3) 0 calc(var(--u)*1.1)}.panel .qt{font-size:calc(var(--u)*1.62);line-height:1.42;margin:calc(var(--u)*1.1) 0}
+.panel .sheet.letter{height:auto;min-height:calc(var(--u)*20);padding:calc(var(--u)*1.4) calc(var(--u)*1.7) calc(var(--u)*1.5);font-size:max(13px,calc(var(--u)*1.25));line-height:1.38}.panel .letter p+p{margin-top:calc(var(--u)*.55)}.panel .lt{font-weight:800}
+.panel.two .sheet{height:calc(var(--u)*24.6);overflow:hidden}.panel.two .qt{font-size:calc(var(--u)*1.42);line-height:1.4;margin:0 0 calc(var(--u)*1.3)}.panel .after{left:0;top:calc(var(--u)*33.6);width:calc(var(--u)*57);line-height:1.38}
+
+/* 8 */
+.s8 h2{width:calc(var(--u)*76)}
+.s8 .res{left:calc(var(--u)*5);top:calc(var(--u)*14.8);width:calc(var(--u)*70)}
+.s8 .res li{position:relative;height:calc(var(--u)*8.5)}.s8 .res li:first-child{height:calc(var(--u)*10.8)}.s8 .res li>*{position:absolute}
+.s8 .n{left:0;top:calc(var(--u)*-.5);font-size:calc(var(--u)*5.2);font-weight:850;line-height:1;letter-spacing:-.03em}.s8 .o{left:calc(var(--u)*8.2);top:0;font-size:calc(var(--u)*1.75);font-weight:800;line-height:1.15}.s8 .act{left:calc(var(--u)*8.2);top:calc(var(--u)*2.5);width:calc(var(--u)*20);font-size:max(13px,calc(var(--u)*1.25));line-height:1.34;color:var(--pale)}
+.s8 .units{left:calc(var(--u)*31.4);top:calc(var(--u)*-.1);width:calc(var(--u)*30);line-height:0}.s8 .mini{width:calc(var(--u)*2.9);height:calc(var(--u)*3.77);margin:0 calc(var(--u)*.35) calc(var(--u)*.5) 0}
+.s8 .no{left:calc(var(--u)*71);top:calc(var(--u)*14.8);width:calc(var(--u)*25)}.s8 .no li{margin-top:calc(var(--u)*1.5);font-size:max(13px,calc(var(--u)*1.4));line-height:1.38}
+
+/* 9 */
+.s9 h2{width:calc(var(--u)*86);font-size:calc(var(--u)*3.9)}
+.s9 .units{left:calc(var(--u)*5);top:calc(var(--u)*15.6);width:calc(var(--u)*47);line-height:0}.s9 .mini{width:calc(var(--u)*4.6);height:calc(var(--u)*5.98);margin:0 calc(var(--u)*1.2) calc(var(--u)*1.55) 0}
+.s9 .cap{left:calc(var(--u)*5);top:calc(var(--u)*46);width:calc(var(--u)*47)}
+.s9 .side{left:calc(var(--u)*57);top:calc(var(--u)*15.2);width:calc(var(--u)*39);font-size:max(13px,calc(var(--u)*1.5))}.s9 .side p{margin-bottom:calc(var(--u)*1.15)}.s9 .side .fig{font-size:calc(var(--u)*4.5);font-weight:850;line-height:1.05;margin-bottom:calc(var(--u)*.5);letter-spacing:-.02em}
+.s9 .side .own{border-top:calc(var(--u)*.3) solid var(--ink);padding-top:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.8)}
+
+/* 10 */
+.s10 h2{width:calc(var(--u)*80)}
+.s10 .back{left:calc(var(--u)*35.5);top:calc(var(--u)*14.2);width:calc(var(--u)*90);height:calc(var(--u)*27.4);background:#fff;box-shadow:0 calc(var(--u)*.9) calc(var(--u)*2.2) rgba(15,2,60,.34)}
+.s10 .qa{left:calc(var(--u)*5);top:calc(var(--u)*15.4);width:calc(var(--u)*91)}.s10 .qa>div{display:grid;grid-template-columns:calc(var(--u)*30.5) 1fr;height:calc(var(--u)*6.5);align-items:start}
+.s10 dt{font-size:calc(var(--u)*1.95);font-weight:800;line-height:1.15;padding:calc(var(--u)*.35) calc(var(--u)*2) 0 0}.s10 dd{color:var(--ink);font:400 calc(var(--u)*1.7)/1.4 var(--s);padding:calc(var(--u)*.3) 0 0 calc(var(--u)*2.4)}
+.links{left:calc(var(--u)*5);top:calc(var(--u)*43.6);width:calc(var(--u)*91);display:flex;align-items:center;gap:calc(var(--u)*3);font-size:calc(var(--u)*1.75)}.links a{padding:calc(var(--u)*.9) 0}.links .main{color:var(--ink);padding:calc(var(--u)*1.1) calc(var(--u)*2.4);text-decoration:none}
+.links .main:hover{text-decoration:underline}
+}
+@media screen and (min-width:701px) and (min-height:481px) and (prefers-reduced-motion:no-preference){
+.js .slide.on .f{animation:in .45s both}
+.js .slide.on .ov path{stroke-dasharray:1;animation:draw .7s .55s cubic-bezier(.4,.1,.3,1) both}.js .slide.on .ov path.h{animation-delay:1.15s;animation-duration:.25s}
+.js .slide.on mark.one::before{animation:sweep .6s .2s cubic-bezier(.4,.1,.3,1) both}
+@keyframes in{from{opacity:0}}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes sweep{from{transform:scaleX(0)}}
+}
+@media screen and (min-width:701px) and (min-height:481px){html:not(.js) .slide{height:auto;min-height:100vh}html:not(.js) .panels{left:0;top:0;width:calc(var(--u)*98);height:auto;padding-top:calc(var(--u)*10.4)}html:not(.js) .panel{position:relative;width:calc(var(--u)*57.5);height:calc(var(--u)*44);margin-left:calc(var(--u)*39)}html:not(.js) .s7 .f{top:0}html:not(.js) .s7{height:calc(var(--u)*368)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="full" viewBox="0 0 20 26"><path fill="#fff" d="M0 0h20v26H0z"/><path fill="#c9bfe6" d="M3 4h14v1.8H3zM3 17h14v1.8H3zM3 20.5h9v1.8H3z"/><path fill="#ff5cbb" d="M2.2 8.3C8 7.8 13 8.4 18.6 7.9 17.9 10 18.3 12 17.6 14.2 12 13.9 7 14.6 1.5 14.2 2.3 12 1.7 10 2.2 8.3Z"/></symbol>
+<symbol id="half" viewBox="0 0 20 26"><path fill="#fff" d="M0 0h20v26H0z"/><path fill="#c9bfe6" d="M3 4h14v1.8H3zM3 17h14v1.8H3zM3 20.5h9v1.8H3zM3 9h14v1.8H3z"/><path fill="#ff5cbb" d="M2 11.6h9.6L11 14H1.6z"/></symbol>
+<symbol id="two" viewBox="0 0 20 26"><path fill="#c9b8ff" d="M7 0h13v19H7z"/><path fill="#ff5cbb" d="M9 3.4h10l-.6 2 .6 2.4H9z"/><path fill="#fff" d="M0 7h13v19H0z"/><path fill="#ff5cbb" d="M1.4 15.4h10.4l-.6 2.2.6 2.6H1.2l.7-2.4z"/></symbol>
+<symbol id="none" viewBox="0 0 20 26"><path fill="#fff" d="M0 0h20v26H0z"/></symbol>
+<symbol id="pen" viewBox="0 0 230 44"><path class="t" d="M0 31 26 10v26z"/><path class="b" d="M24 8 52 3v38l-28-3z"/><path class="t" d="M52 0h112v44H52z"/><path class="c" d="M66 14h74v16H66z"/><path class="b" d="M164 0h58c5 0 8 3 8 8v28c0 5-3 8-8 8h-58z"/><path class="k" d="M176 6h44v6h-44z"/></symbol>
+<symbol id="dn" viewBox="0 0 34 44"><path d="M17 5v32M5 26l12 12 12-12"/></symbol>
+</defs></svg>
+<main>
+
+<section class="slide s1" id="nachalo" data-t="Ответы по правилам вуза"><div class="f">
+<h1><mark class="one">Ответы</mark><br>по правилам<br>вуза</h1>
+<p class="kk" lang="kk">ЖОО қағидалары бойынша жауаптар</p>
+<p class="tag">Находит ответ в&nbsp;положениях вуза, показывает цитату и&nbsp;готовит черновик письма</p>
+<div class="sheet">
+<p class="dn">Правила промежуточной аттестации</p>
+<p class="ap">УТВЕРЖДЕНО решением Учёного совета<br>от&nbsp;28.08.2026, протокол №&nbsp;1</p>
+<p class="cl sec">3. Пересдача</p>
+<p class="cl">3.1. При оценке FX итоговый экзамен можно<br class="dsk"> <mark>пересдать один раз</mark> в&nbsp;период, указанный в&nbsp;академическом календаре.</p>
+<p class="cl dsk" aria-hidden="true">3.2. При оценке F обучающийся повторно записывается на дисциплину и изучает её заново на платной основе.</p>
+<p class="cl dsk" aria-hidden="true">3.3. Пересдача положительной оценки с целью её повышения не допускается.</p>
+<p class="cl dsk" aria-hidden="true">3.4. Если обучающийся не явился на экзамен по болезни, он представляет медицинскую справку в течение 3 рабочих дней после выздоровления, и сессия продлевается.</p>
+</div>
+<svg class="pen dsk" viewBox="0 0 230 44" aria-hidden="true"><use href="#pen"/></svg>
+<p class="disc">Инициативный проект, не официальная страница университета. Данные вымышлены.</p>
+<svg class="ov" viewBox="0 0 100 51.6" aria-hidden="true"><path pathLength="1" d="M62.8 28C53.5 28 57.5 11 41 9.8"/><path class="h" pathLength="1" d="M43.6 12.2 41 9.8 43.9 7.8"/></svg>
+</div></section>
+
+<section class="slide s2" id="poisk"><div class="f">
+<h2>Ответ часто уже есть в&nbsp;правилах, но&nbsp;искать его приходится среди 48&nbsp;пунктов</h2>
+<div class="ask"><p class="who">Студент спрашивает</p><p class="big">Сколько раз можно пересдать экзамен с&nbsp;FX?</p></div>
+<svg class="down phn" aria-hidden="true"><use href="#dn"/></svg>
+<div class="docs" role="group" aria-label="Четыре документа показа, в них 16, 16, 8 и 8 пунктов. Ответ стоит в одном: Правила промежуточной аттестации, пункт 3.1."><div class="sheet d1"><p class="dn">Правила промежуточной аттестации</p><p class="cnt">16 пунктов</p><svg class="bars" viewBox="0 -1 100 272" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="4.9" width="100" height="2.6"/><rect x="0" y="9.8" width="14" height="2.6"/><rect x="0" y="19.1" width="100" height="2.6"/><rect x="0" y="24.0" width="100" height="2.6"/><rect x="0" y="28.9" width="69" height="2.6"/><rect x="0" y="38.2" width="100" height="2.6"/><rect x="0" y="43.1" width="100" height="2.6"/><rect x="0" y="48.0" width="31" height="2.6"/><rect x="0" y="57.3" width="100" height="2.6"/><rect x="0" y="62.2" width="100" height="2.6"/><rect x="0" y="67.1" width="29" height="2.6"/><rect x="0" y="76.4" width="100" height="2.6"/><rect x="0" y="81.3" width="75" height="2.6"/><rect x="0" y="90.6" width="100" height="2.6"/><rect x="0" y="95.5" width="100" height="2.6"/><rect x="0" y="100.4" width="19" height="2.6"/><rect x="0" y="109.7" width="100" height="2.6"/><rect x="0" y="114.6" width="25" height="2.6"/><rect x="0" y="123.9" width="100" height="2.6"/><rect x="0" y="128.8" width="17" height="2.6"/><rect x="0" y="138.1" width="100" height="2.6"/><rect x="0" y="143.0" width="19" height="2.6"/><rect class=hit x="0" y="151.4" width="100" height="4.5"/><rect class=hit x="0" y="156.3" width="100" height="4.5"/><rect class=hit x="0" y="161.2" width="23" height="4.5"/><rect x="0" y="171.4" width="100" height="2.6"/><rect x="0" y="176.3" width="100" height="2.6"/><rect x="0" y="181.2" width="17" height="2.6"/><rect x="0" y="190.5" width="100" height="2.6"/><rect x="0" y="195.4" width="50" height="2.6"/><rect x="0" y="204.7" width="100" height="2.6"/><rect x="0" y="209.6" width="100" height="2.6"/><rect x="0" y="214.5" width="100" height="2.6"/><rect x="0" y="219.4" width="31" height="2.6"/><rect x="0" y="228.7" width="100" height="2.6"/><rect x="0" y="233.6" width="100" height="2.6"/><rect x="0" y="238.5" width="14" height="2.6"/><rect x="0" y="247.8" width="100" height="2.6"/><rect x="0" y="252.7" width="60" height="2.6"/><rect x="0" y="262.0" width="100" height="2.6"/><rect x="0" y="266.9" width="94" height="2.6"/></svg></div><div class="sheet d2"><p class="dn">Положение об академическом отпуске, переводе и отчислении</p><p class="cnt">16 пунктов</p><svg class="bars" viewBox="0 -1 100 316" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="4.9" width="100" height="2.6"/><rect x="0" y="9.8" width="62" height="2.6"/><rect x="0" y="19.1" width="100" height="2.6"/><rect x="0" y="24.0" width="100" height="2.6"/><rect x="0" y="33.3" width="100" height="2.6"/><rect x="0" y="38.2" width="100" height="2.6"/><rect x="0" y="43.1" width="100" height="2.6"/><rect x="0" y="48.0" width="100" height="2.6"/><rect x="0" y="52.9" width="100" height="2.6"/><rect x="0" y="57.8" width="27" height="2.6"/><rect x="0" y="67.1" width="100" height="2.6"/><rect x="0" y="72.0" width="100" height="2.6"/><rect x="0" y="76.9" width="100" height="2.6"/><rect x="0" y="81.8" width="98" height="2.6"/><rect x="0" y="91.1" width="100" height="2.6"/><rect x="0" y="96.0" width="100" height="2.6"/><rect x="0" y="100.9" width="52" height="2.6"/><rect x="0" y="110.2" width="100" height="2.6"/><rect x="0" y="115.1" width="100" height="2.6"/><rect x="0" y="120.0" width="56" height="2.6"/><rect x="0" y="129.3" width="100" height="2.6"/><rect x="0" y="134.2" width="100" height="2.6"/><rect x="0" y="139.1" width="100" height="2.6"/><rect x="0" y="144.0" width="14" height="2.6"/><rect x="0" y="153.3" width="100" height="2.6"/><rect x="0" y="158.2" width="100" height="2.6"/><rect x="0" y="163.1" width="31" height="2.6"/><rect x="0" y="172.4" width="100" height="2.6"/><rect x="0" y="177.3" width="83" height="2.6"/><rect x="0" y="186.6" width="100" height="2.6"/><rect x="0" y="191.5" width="100" height="2.6"/><rect x="0" y="196.4" width="54" height="2.6"/><rect x="0" y="205.7" width="100" height="2.6"/><rect x="0" y="210.6" width="42" height="2.6"/><rect x="0" y="219.9" width="100" height="2.6"/><rect x="0" y="224.8" width="100" height="2.6"/><rect x="0" y="229.7" width="14" height="2.6"/><rect x="0" y="239.0" width="100" height="2.6"/><rect x="0" y="243.9" width="100" height="2.6"/><rect x="0" y="248.8" width="60" height="2.6"/><rect x="0" y="258.1" width="100" height="2.6"/><rect x="0" y="263.0" width="100" height="2.6"/><rect x="0" y="267.9" width="50" height="2.6"/><rect x="0" y="277.2" width="100" height="2.6"/><rect x="0" y="282.1" width="100" height="2.6"/><rect x="0" y="287.0" width="100" height="2.6"/><rect x="0" y="291.9" width="19" height="2.6"/><rect x="0" y="301.2" width="100" height="2.6"/><rect x="0" y="306.1" width="100" height="2.6"/><rect x="0" y="311.0" width="62" height="2.6"/></svg></div><div class="sheet d3"><p class="dn" lang=kk>Студенттер үйінің ережесі</p><p class="cnt">8 пунктов</p><svg class="bars" viewBox="0 -1 100 119" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="4.9" width="69" height="2.6"/><rect x="0" y="14.2" width="100" height="2.6"/><rect x="0" y="19.1" width="100" height="2.6"/><rect x="0" y="24.0" width="62" height="2.6"/><rect x="0" y="33.3" width="100" height="2.6"/><rect x="0" y="38.2" width="56" height="2.6"/><rect x="0" y="47.5" width="100" height="2.6"/><rect x="0" y="52.4" width="100" height="2.6"/><rect x="0" y="57.3" width="14" height="2.6"/><rect x="0" y="66.6" width="100" height="2.6"/><rect x="0" y="71.5" width="46" height="2.6"/><rect x="0" y="80.8" width="100" height="2.6"/><rect x="0" y="85.7" width="48" height="2.6"/><rect x="0" y="95.0" width="100" height="2.6"/><rect x="0" y="99.9" width="50" height="2.6"/><rect x="0" y="109.2" width="100" height="2.6"/><rect x="0" y="114.1" width="73" height="2.6"/></svg></div><div class="sheet d4"><p class="dn">Памятка студенту 2024</p><p class="cnt">8 пунктов</p><svg class="bars" viewBox="0 -1 100 114" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="4.9" width="100" height="2.6"/><rect x="0" y="9.8" width="14" height="2.6"/><rect x="0" y="19.1" width="100" height="2.6"/><rect x="0" y="24.0" width="75" height="2.6"/><rect x="0" y="33.3" width="100" height="2.6"/><rect x="0" y="38.2" width="100" height="2.6"/><rect x="0" y="43.1" width="33" height="2.6"/><rect x="0" y="52.4" width="100" height="2.6"/><rect x="0" y="57.3" width="21" height="2.6"/><rect x="0" y="66.6" width="100" height="2.6"/><rect x="0" y="71.5" width="50" height="2.6"/><rect x="0" y="80.8" width="96" height="2.6"/><rect x="0" y="90.1" width="100" height="2.6"/><rect x="0" y="95.0" width="92" height="2.6"/><rect x="0" y="104.3" width="100" height="2.6"/><rect x="0" y="109.2" width="14" height="2.6"/></svg></div></div>
+<p class="why note">В&nbsp;примере 4&nbsp;документа, каждый абзац на&nbsp;листах — один пункт. Когда рядом с&nbsp;ответом стоит точная цитата, сотрудники отвечают одинаково.</p>
+<svg class="ov" viewBox="0 0 100 51.6" aria-hidden="true"><path pathLength="1" d="M32.4 38.2C35.6 39.4 30.6 45.4 36.8 46.9"/><path class="h" pathLength="1" d="M34.7 44.1 36.8 46.9 33.6 48.4"/></svg>
+</div></section>
+
+<section class="slide li s3" id="kak-rabotaet"><div class="f">
+<h2>Положите документы и&nbsp;вопросы, и&nbsp;агент вернёт цитаты с&nbsp;черновиками</h2>
+<div class="zone put"><h3>Положить</h3>
+<div class="sheet"><b>Действующие положения</b>Word или PDF с&nbsp;текстом, не&nbsp;скан</div>
+<div class="sheet"><b>Вопросы студентов</b>Таблица Excel с&nbsp;колонкой «Вопрос»</div></div>
+<div class="zone mid"><h3>Проверить</h3>
+<p class="forms"><span>академка</span><span>академ отпуск</span><span lang="kk">академиялық демалыс</span></p>
+<p class="to"><mark class="one">академический<br>отпуск</mark></p>
+<p class="txt">Приводит слова к&nbsp;одному виду, ищет пункт со&nbsp;всеми важными словами вопроса и&nbsp;сравнивает документы между собой.</p>
+<p class="txt"><b>Без ИИ:</b> поиск идёт по&nbsp;словам и&nbsp;словарю замен.</p></div>
+<div class="zone get"><h3>Получить</h3>
+<ul class="sheet"><li><b>Журнал ответов</b>с&nbsp;цитатой и&nbsp;номером пункта</li><li><b>Черновики писем</b>на русском и&nbsp;казахском</li><li><b>Вопросы к&nbsp;правилам</b>чего не&nbsp;нашлось и&nbsp;что расходится</li></ul></div>
+<svg class="ov" viewBox="0 0 100 51.6" aria-hidden="true" style="stroke-width:.7"><path pathLength="1" d="M40 22.4C47.5 22.4 49 27.2 55.6 27.2"/><path pathLength="1" d="M45.6 26.9C48 26.9 52 27.2 56.4 27.2"/><path class="h" pathLength="1" d="M54.6 25.8 56.4 27.2 54.6 28.6"/><path pathLength="1" d="M54.4 31.1C58 31.3 66.4 32.4 66.8 29"/></svg>
+</div></section>
+
+<section class="slide s4" id="ot-voprosa-k-pismu"><div class="f">
+<h2>На&nbsp;вопрос студента нашёлся пункт&nbsp;3.1, и&nbsp;черновик письма готов</h2>
+<div class="ask"><p class="who">Спросили четыре раза за&nbsp;неделю</p><p class="big">Сколько раз можно <u>пересдать</u> <u>экзамен</u> с&nbsp;<u>FX</u>?</p></div>
+<p class="calc note"><b>Совпадение 100&nbsp;%</b> Все три важных слова вопроса есть в&nbsp;пункте. Это&nbsp;не&nbsp;вероятность верного ответа.</p>
+<svg class="down phn" aria-hidden="true"><use href="#dn"/></svg>
+<div class="sheet doc"><p class="dn">Правила промежуточной аттестации</p><p class="ap">Документ от 28.08.2026</p>
+<p class="cl sec">3. Пересдача</p>
+<p class="cl"><mark>3.1. При оценке <u>FX</u> итоговый <u>экзамен</u> можно <u>пересдать</u> один раз в&nbsp;период, указанный в&nbsp;академическом календаре.</mark></p>
+<p class="cl">3.2. При оценке F обучающийся повторно записывается на&nbsp;дисциплину и&nbsp;изучает её заново на&nbsp;платной основе.</p>
+<p class="cl dsk" aria-hidden="true">3.3. Пересдача положительной оценки с&nbsp;целью её повышения не&nbsp;допускается.</p>
+<p class="cl dsk" aria-hidden="true">3.4. Если обучающийся не явился на экзамен по болезни, он представляет медицинскую справку в течение 3 рабочих дней после выздоровления, и сессия продлевается.</p></div>
+<svg class="down phn" aria-hidden="true"><use href="#dn"/></svg>
+<div class="sheet letter"><p class="lt">Черновик письма</p><p>Здравствуйте!</p><p>Ваш вопрос: «Сколько раз можно пересдать экзамен с FX?»</p><p>Ответ есть в документе «Правила промежуточной аттестации», п. 3.1:<br>«3.1. При оценке FX итоговый экзамен можно пересдать один раз в период, указанный в академическом календаре.»</p><p>Если ваш случай отличается, напишите нам, поможем разобраться.</p><p>Офис регистратора</p></div>
+<svg class="ov" viewBox="0 0 100 51.6" aria-hidden="true"><path pathLength="1" d="M21 34.8C26.5 38.6 32 36.4 35.2 30.6"/><path class="h" pathLength="1" d="M32.0 31.9 35.2 30.6 35.8 34.0"/><path pathLength="1" d="M64.6 29.6C67 30.8 68.2 30 70 28.4"/><path class="h" pathLength="1" d="M66.5 28.6 70 28.4 69.4 31.9"/></svg>
+</div></section>
+
+<section class="slide s5" id="dokumenty-rashodyatsya"><div class="f">
+<h2>Памятка 2024 года расходится<br class="dsk"> с&nbsp;тремя более новыми документами</h2>
+<div class="sheet memo dsk"><p><span class="dn">Памятка студенту 2024</span> <span class="ap">от&nbsp;02.09.2024</span></p></div>
+<div class="rows">
+<div class="row r1"><h3>Академический отпуск</h3><p class="who">3 вопроса</p>
+<div class="paper a"><p class="dn">Памятка студенту 2024</p><p class="ap">от 02.09.2024, строка 5</p><p class="num"><mark class="one">15 октября, 1 марта</mark></p><p>Заявление на&nbsp;академический отпуск подают до&nbsp;15&nbsp;октября в&nbsp;осеннем семестре и&nbsp;до&nbsp;1&nbsp;марта в&nbsp;весеннем.</p></div>
+<div class="paper b"><p class="dn">Положение об академическом отпуске, переводе и&nbsp;отчислении от&nbsp;28.08.2026, п.&nbsp;2.2</p><p class="num"><mark class="one">15 сентября, 1 февраля</mark></p><p>Заявление на&nbsp;академический отпуск подаётся не&nbsp;позднее 15&nbsp;сентября в&nbsp;осеннем семестре и&nbsp;не&nbsp;позднее 1&nbsp;февраля в&nbsp;весеннем семестре.</p></div></div>
+<div class="row r2"><h3>Общежитие</h3><p class="who">2 вопроса</p>
+<div class="paper a"><p class="dn">Памятка студенту 2024</p><p class="ap">от 02.09.2024, строка 24</p><p class="num"><mark class="one">12&nbsp;000 тенге</mark></p><p>Проживание в&nbsp;общежитии стоит 12&nbsp;000&nbsp;тенге в&nbsp;месяц.</p></div>
+<div class="paper b" lang="kk"><p class="dn">Студенттер үйінің ережесі, 29.08.2026, <span lang="ru">п.&nbsp;2.1</span></p><p class="num"><mark class="one">15&nbsp;000 теңге</mark></p><p>Студенттер үйінде тұру ақысы айына 15&nbsp;000&nbsp;теңге.</p></div></div>
+<div class="row r3"><h3>Апелляция</h3><p class="who">2 вопроса</p>
+<div class="paper a"><p class="dn">Памятка студенту 2024</p><p class="ap">от 02.09.2024, строка 21</p><p class="num"><mark class="one">3 рабочих дня</mark></p><p>Заявление на&nbsp;апелляцию подают в&nbsp;течение 3&nbsp;рабочих дней после объявления результата экзамена.</p></div>
+<div class="paper b"><p class="dn">Правила промежуточной аттестации от&nbsp;28.08.2026, п.&nbsp;4.1</p><p class="num"><mark class="one">1 рабочий день</mark></p><p>Заявление на&nbsp;апелляцию подаётся в&nbsp;течение 1&nbsp;рабочего дня после объявления результата экзамена.</p></div></div>
+</div>
+<p class="act note">Какой пункт действует, решает подразделение. До&nbsp;этого агент не&nbsp;готовит ответ студенту.</p>
+</div></section>
+
+<section class="slide s6" id="otveta-net"><div class="f">
+<h2>На&nbsp;7&nbsp;вопросов ответа нет, и&nbsp;лист остаётся пустым</h2>
+<ul class="asks">
+<li><span class="q q1">Можно ли оформить свободное посещение, если я&nbsp;работаю?</span><span class="who">спросили 3 раза</span></li>
+<li><span class="q q2">Можно ли сдать экзамен онлайн из&nbsp;другого города?</span><span class="who">спросили 2 раза</span></li>
+<li><span class="q q3">Есть ли скидка, если в&nbsp;вузе учатся брат и&nbsp;сестра?</span><span class="who">спросили 1 раз</span></li>
+<li><span class="q q3">Как получить дубликат диплома?</span><span class="who">спросили 1 раз</span></li></ul>
+<div class="void dsk" aria-hidden="true"></div>
+<div class="lbl dsk"><p class="big">Ответ не найден</p><p class="why">Похожих пунктов нет. В&nbsp;документах не&nbsp;встречаются слова «свободное посещение» и&nbsp;«работаю».</p></div>
+<svg class="pen dsk" viewBox="0 0 230 44" aria-hidden="true"><use href="#pen"/></svg>
+<p class="next dsk">Похожее агент за&nbsp;ответ не&nbsp;выдаёт. Нужно&nbsp;ли дописать такое правило, решает подразделение, которое ведёт документ.</p>
+<div class="void phn"><p class="big">Ответ не найден</p><p class="why">Похожих пунктов нет. В&nbsp;документах не&nbsp;встречаются слова «свободное посещение» и&nbsp;«работаю».</p><svg class="pen" viewBox="0 0 230 44" aria-hidden="true"><use href="#pen"/></svg><p class="next">Похожее агент за&nbsp;ответ не&nbsp;выдаёт. Нужно&nbsp;ли дописать такое правило, решает подразделение, которое ведёт документ.</p></div>
+<svg class="ov" viewBox="0 0 100 51.6" aria-hidden="true"><path pathLength="1" d="M37.5 27.5C44 24.5 52 21.5 60.5 25.2"/><path class="h" pathLength="1" d="M58.9 22.1 60.5 25.2 57.1 26.1"/></svg>
+</div></section>
+
+<section class="slide li s7" id="vyberite-vopros"><div class="f">
+<h2>Выберите вопрос и&nbsp;проверьте, откуда взят ответ</h2>
+<ul class="pick" aria-label="Вопросы из показа"><li><button type="button" aria-pressed="true"><span class="q">Сколько раз можно пересдать экзамен с FX?</span><span class="o">ответ найден</span></button></li><li><button type="button" aria-pressed="false"><span class="q" lang=kk>FX алдым, емтиханды қайта тапсыруға бола ма?</span><span class="o">ответ найден</span></button></li><li><button type="button" aria-pressed="false"><span class="q" lang=kk>Жатақханаға орын алуға өтініш қашан қабылданады?</span><span class="o">ответ найден</span></button></li><li><button type="button" aria-pressed="false"><span class="q">До какого числа можно подать заявление на академический отпуск?</span><span class="o">документы расходятся</span></button></li><li><button type="button" aria-pressed="false"><span class="q" lang=kk>Жатақхана ақысы қанша?</span><span class="o">документы расходятся</span></button></li><li><button type="button" aria-pressed="false"><span class="q">Какой GPA нужен для перевода на другую программу?</span><span class="o">похоже, проверьте</span></button></li><li><button type="button" aria-pressed="false"><span class="q">Можно ли оформить свободное посещение, если я работаю?</span><span class="o">ответ не найден</span></button></li><li><button type="button" aria-pressed="false"><span class="q">Можно ли сдать экзамен онлайн из другого города?</span><span class="o">ответ не найден</span></button></li></ul>
+<div class="panels" aria-live="polite"><article class="panel on"><p class="out">Ответ найден</p><p class="rsn">Совпадение 100 %. Осталось прочитать цитату и отправить письмо.</p><div class="sheet A"><p class="dn">Правила промежуточной аттестации</p><p class="ap">п. 3.1, документ от 28.08.2026</p><svg class="bars" viewBox="0 -1 100 14" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="62" height="2.6"/></svg><p class="qt"><mark>3.1. При оценке FX итоговый экзамен можно пересдать один раз в период, указанный в академическом календаре.</mark></p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><div class="sheet letter B"><p class="lt" lang="ru">Черновик письма</p><p>Здравствуйте!</p><p>Ваш вопрос: «Сколько раз можно пересдать экзамен с FX?»</p><p>Ответ есть в документе «Правила промежуточной аттестации», п. 3.1:<br>«3.1. При оценке FX итоговый экзамен можно пересдать один раз в период, указанный в академическом календаре.»</p><p>Если ваш случай отличается, напишите нам, поможем разобраться.</p><p>Офис регистратора</p></div><svg class="ov" viewBox="0 0 57.5 41.2" aria-hidden="true" style="stroke-width:.85"><path pathLength="1" d="M24.6 20.4C25.6 22 27.4 21.6 29.4 18.6"/><path class="h" pathLength="1" d="M26.1 19.6 29.4 18.6 29.7 22.1"/></svg></article><article class="panel"><p class="out">Ответ найден</p><p class="rsn">Спросили на казахском, а документ на русском. Письмо об этом предупреждает.</p><div class="sheet A"><p class="dn">Правила промежуточной аттестации</p><p class="ap">п. 3.1, документ от 28.08.2026</p><svg class="bars" viewBox="0 -1 100 14" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="62" height="2.6"/></svg><p class="qt"><mark>3.1. При оценке FX итоговый экзамен можно пересдать один раз в период, указанный в академическом календаре.</mark></p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><div class="sheet letter B" lang=kk><p class="lt" lang="ru">Черновик письма</p><p>Сәлеметсіз бе!</p><p>Сұрағыңыз: «FX алдым, емтиханды қайта тапсыруға бола ма?»</p><p>Жауап «Правила промежуточной аттестации» құжатында, 3.1-тармақ:<br>«3.1. При оценке FX итоговый экзамен можно пересдать один раз в период, указанный в академическом календаре.»</p><p>Құжат орыс тілінде, сондықтан үзінді түпнұсқада берілді.</p><p>Жағдайыңыз басқаша болса, бізге жазыңыз, көмектесеміз.</p><p>Регистратор офисі</p></div><svg class="ov" viewBox="0 0 57.5 41.2" aria-hidden="true" style="stroke-width:.85"><path pathLength="1" d="M24.6 20.4C25.6 22 27.4 21.6 29.4 18.6"/><path class="h" pathLength="1" d="M26.1 19.6 29.4 18.6 29.7 22.1"/></svg></article><article class="panel"><p class="out">Ответ найден</p><p class="rsn">Вопрос, документ и письмо на казахском. Совпадение 100 %.</p><div class="sheet A"><p class="dn" lang=kk>Студенттер үйінің ережесі</p><p class="ap">п. 1.1, документ от 29.08.2026</p><svg class="bars" viewBox="0 -1 100 14" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="62" height="2.6"/></svg><p class="qt" lang=kk>1.1. Студенттер үйінен орын алуға өтініш <mark>1 тамыздан 20 тамызға дейін</mark> қабылданады.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><div class="sheet letter B" lang=kk><p class="lt" lang="ru">Черновик письма</p><p>Сәлеметсіз бе!</p><p>Сұрағыңыз: «Жатақханаға орын алуға өтініш қашан қабылданады?»</p><p>Жауап «Студенттер үйінің ережесі» құжатында, 1.1-тармақ:<br>«1.1. Студенттер үйінен орын алуға өтініш 1 тамыздан 20 тамызға дейін қабылданады.»</p><p>Жағдайыңыз басқаша болса, бізге жазыңыз, көмектесеміз.</p><p>Регистратор офисі</p></div><svg class="ov" viewBox="0 0 57.5 41.2" aria-hidden="true" style="stroke-width:.85"><path pathLength="1" d="M24.6 20.4C25.6 22 27.4 21.6 29.4 18.6"/><path class="h" pathLength="1" d="M26.1 19.6 29.4 18.6 29.7 22.1"/></svg></article><article class="panel two"><p class="out">Документы расходятся</p><p class="rsn">Сроки в двух документах разные, поэтому письма студенту нет.</p><div class="sheet A"><p class="dn">Положение об академическом отпуске, переводе и отчислении</p><p class="ap">п. 2.2, документ от 28.08.2026</p><p class="qt">2.2. Заявление на академический отпуск подаётся не позднее <mark>15 сентября</mark> в осеннем семестре и не позднее <mark>1 февраля</mark> в весеннем семестре. При болезни и призыве заявление принимается в любой день.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><div class="sheet B"><p class="dn">Памятка студенту 2024</p><p class="ap">строка 5, документ от 02.09.2024</p><p class="qt">Заявление на академический отпуск подают до <mark>15 октября</mark> в осеннем семестре и до <mark>1 марта</mark> в весеннем.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><p class="after"><b>Черновик поручения.</b> В документах вуза разные сроки или суммы по одному вопросу. Просим подтвердить верный пункт и поправить второй документ.</p></article><article class="panel two"><p class="out">Документы расходятся</p><p class="rsn">Суммы в двух документах разные, поэтому письма студенту нет.</p><div class="sheet A"><p class="dn">Памятка студенту 2024</p><p class="ap">строка 24, документ от 02.09.2024</p><p class="qt">Проживание в общежитии стоит <mark>12 000 тенге</mark> в месяц.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><div class="sheet B"><p class="dn" lang=kk>Студенттер үйінің ережесі</p><p class="ap">п. 2.1, документ от 29.08.2026</p><p class="qt" lang=kk>2.1. Студенттер үйінде тұру ақысы айына <mark>15 000 теңге</mark>. Төлем әр айдың 10-күніне дейін жүргізіледі.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><p class="after"><b>Черновик поручения.</b> В документах вуза разные сроки или суммы по одному вопросу. Просим подтвердить верный пункт и поправить второй документ.</p></article><article class="panel two"><p class="out">Похоже, проверьте</p><p class="rsn">Совпадение 77 %: в первом пункте нет слова «GPA».</p><div class="sheet A"><p class="dn">Положение об академическом отпуске, переводе и отчислении</p><p class="ap">п. 3.1, документ от 28.08.2026</p><p class="qt">3.1. <mark class=half>Перевод на другую образовательную программу</mark> и из другого вуза проводится в период зимних и летних каникул.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><div class="sheet B"><p class="dn">Положение об академическом отпуске, переводе и отчислении</p><p class="ap">п. 3.2, документ от 28.08.2026</p><p class="qt">3.2. Перевод допускается, если <mark class=half>средний балл успеваемости (GPA) обучающегося не ниже 2,0</mark>.</p><svg class="bars" viewBox="0 -1 100 38" aria-hidden="true"><rect x="0" y="0.0" width="100" height="2.6"/><rect x="0" y="9.3" width="83" height="2.6"/><rect x="0" y="18.6" width="100" height="2.6"/><rect x="0" y="23.5" width="88" height="2.6"/><rect x="0" y="32.8" width="46" height="2.6"/></svg></div><p class="after"><b>Что сделать.</b> Выбрать вариант или ответить самостоятельно.</p></article><article class="panel"><p class="out">Ответ не найден</p><p class="rsn">В документах не встречаются слова «свободное посещение» и «работаю».</p><div class="sheet A blank"><p class="ap">Источника нет</p></div><div class="sheet letter B"><p class="lt">Черновик поручения</p><p>На эти вопросы студентов ответ в загруженных документах не нашёлся. Просим проверить, есть ли правило в других документах, и если нет, решить, нужно ли его дописать.</p><p>Можно ли оформить свободное посещение, если я работаю? Спросили 3 раза.</p></div></article><article class="panel"><p class="out">Ответ не найден</p><p class="rsn">Совпадение 39 %, порог 40 %. В документах нет слов «онлайн» и «города».</p><div class="sheet A blank"><p class="ap">Источника нет</p></div><div class="sheet letter B"><p class="lt">Черновик поручения</p><p>На эти вопросы студентов ответ в загруженных документах не нашёлся. Просим проверить, есть ли правило в других документах, и если нет, решить, нужно ли его дописать.</p><p>Можно ли сдать экзамен онлайн из другого города? Спросили 2 раза.</p></div></article></div>
+</div></section>
+
+<section class="slide s8" id="reshaet-chelovek"><div class="f">
+<h2>На 18 вопросов из&nbsp;36 черновик готов, а&nbsp;решение всегда за&nbsp;человеком</h2>
+<ul class="res">
+<li><p class="n">18</p><p class="o">Ответ найден</p><p class="act">Прочитать цитату, поправить и&nbsp;отправить письмо</p><p class="units" aria-hidden="true"><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg></p></li>
+<li><p class="n">7</p><p class="o">Документы расходятся</p><p class="act">Решить, какой пункт действует</p><p class="units" aria-hidden="true"><svg class="mini" aria-hidden="true"><use href="#two"/></svg><svg class="mini" aria-hidden="true"><use href="#two"/></svg><svg class="mini" aria-hidden="true"><use href="#two"/></svg><svg class="mini" aria-hidden="true"><use href="#two"/></svg><svg class="mini" aria-hidden="true"><use href="#two"/></svg><svg class="mini" aria-hidden="true"><use href="#two"/></svg><svg class="mini" aria-hidden="true"><use href="#two"/></svg></p></li>
+<li><p class="n">4</p><p class="o">Похоже, проверьте</p><p class="act">Выбрать один из&nbsp;двух пунктов или ответить самостоятельно</p><p class="units" aria-hidden="true"><svg class="mini" aria-hidden="true"><use href="#half"/></svg><svg class="mini" aria-hidden="true"><use href="#half"/></svg><svg class="mini" aria-hidden="true"><use href="#half"/></svg><svg class="mini" aria-hidden="true"><use href="#half"/></svg></p></li>
+<li><p class="n">7</p><p class="o">Ответ не найден</p><p class="act">Ответить самостоятельно, при&nbsp;необходимости дописать правило</p><p class="units" aria-hidden="true"><svg class="mini" aria-hidden="true"><use href="#none"/></svg><svg class="mini" aria-hidden="true"><use href="#none"/></svg><svg class="mini" aria-hidden="true"><use href="#none"/></svg><svg class="mini" aria-hidden="true"><use href="#none"/></svg><svg class="mini" aria-hidden="true"><use href="#none"/></svg><svg class="mini" aria-hidden="true"><use href="#none"/></svg><svg class="mini" aria-hidden="true"><use href="#none"/></svg></p></li></ul>
+<div class="no"><h3>Чего агент не&nbsp;делает</h3><ul>
+<li>Не&nbsp;отправляет письма.</li>
+<li>Не&nbsp;сочиняет и&nbsp;не&nbsp;пересказывает: в&nbsp;ответе только цитата.</li>
+<li>Не&nbsp;знает, действует&nbsp;ли документ, и&nbsp;показывает лишь его дату.</li>
+<li>Не&nbsp;проверяет условия внутри пункта, поэтому цитату читает сотрудник.</li></ul></div>
+</div></section>
+
+<section class="slide li s9" id="gde-rabotaet"><div class="f">
+<h2>В&nbsp;испанском университете 29&nbsp;из&nbsp;32&nbsp;черновиков признали верными</h2>
+<p class="units" role="img" aria-label="32 ответа: 29 верных, 3 частично верных, неверных нет"><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#full"/></svg><svg class="mini" aria-hidden="true"><use href="#half"/></svg><svg class="mini" aria-hidden="true"><use href="#half"/></svg><svg class="mini" aria-hidden="true"><use href="#half"/></svg></p>
+<p class="cap">Ещё 3 верны частично, неверных нет. Universidad Rey Juan Carlos, магистратура по&nbsp;подготовке учителей.</p>
+<div class="side"><p class="fig">538 → 423 письма</p>
+<p>за&nbsp;сентябрь–декабрь: годом раньше и&nbsp;после того, как студентам открыли базы знаний. Автор пишет о&nbsp;связи, а&nbsp;не&nbsp;о&nbsp;причине.</p>
+<p><a href="https://www.mdpi.com/2078-2489/17/6/587">Статья автора из&nbsp;этого вуза, 2026</a></p>
+<div class="own"><p><b>Там отвечает ИИ, у&nbsp;нас поиск по&nbsp;словам.</b></p>
+<p>Проверка на&nbsp;165&nbsp;придуманных вопросах: неверных готовых ответов нет. Но&nbsp;в&nbsp;111&nbsp;случаях, где ответа в&nbsp;документах не&nbsp;было, агент показал похожие пункты.</p></div></div>
+</div></section>
+
+<section class="slide s10" id="s-chego-nachat"><div class="f">
+<h2>Для пилота хватит действующих положений и&nbsp;50&nbsp;вопросов без&nbsp;имён</h2>
+<div class="back dsk" aria-hidden="true"></div>
+<dl class="qa">
+<div><dt>Сколько длится?</dt><dd><mark>4–6 недель</mark>: сначала 50&nbsp;прошлых вопросов, затем новые.</dd></div>
+<div><dt>Что подготовить?</dt><dd><mark>Действующие положения</mark> в&nbsp;Word и&nbsp;таблицу Excel с&nbsp;колонкой «Вопрос».</dd></div>
+<div><dt>Кто ведёт?</dt><dd><mark>Офис регистратора</mark> с&nbsp;центром обслуживания студентов. Казахские письма вычитывает носитель языка.</dd></div>
+<div><dt>Как понять, что полезно?</dt><dd><mark>Среди готовых ответов нет неверных</mark>, а&nbsp;по&nbsp;расхождениям и&nbsp;вопросам без ответа приняты решения.</dd></div></dl>
+<p class="links"><a class="main hl" href="../../demo/rules_answers.html">Открыть живой показ</a><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/rules_answers">Код агента</a><a href="../../index.html">Все агенты</a><a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a></p>
+</div></section>
+</main>
+
+<div class="desk"><span>Ответы по правилам вуза</span>
+<nav aria-label="Слайды"><button type="button" id="pr" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><ol id="dots"></ol><button type="button" id="nx" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button><span class="pg" id="pg" aria-live="polite">1 из 10</span></nav></div>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')], wide = matchMedia('(min-width:701px) and (min-height:481px)');
+  const el = id => document.getElementById(id), pr = el('pr'), nx = el('nx'), pg = el('pg'), dots = el('dots');
+  let at = 0;
+  slides.forEach((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', `Слайд ${i + 1}: ${s.dataset.t || s.querySelector('h2').textContent.replace(/\s+/g, ' ').trim()}`);
+    b.onclick = () => go(i); li.append(b); dots.append(li);
+  });
+  function go(i, keep) {
+    at = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, n) => s.classList.toggle('on', n === at));
+    [...dots.children].forEach((d, n) => n === at ? d.firstChild.setAttribute('aria-current', 'true') : d.firstChild.removeAttribute('aria-current'));
+    pr.disabled = !at; nx.disabled = at === slides.length - 1; pg.textContent = `${at + 1} из ${slides.length}`;
+    if (!keep) { history.replaceState(null, '', '#' + slides[at].id); if (!wide.matches) slides[at].scrollIntoView(); }
+    if (wide.matches) scrollTo(0, 0);
+  }
+  pr.onclick = () => go(at - 1); nx.onclick = () => go(at + 1);
+  const picks = [...document.querySelectorAll('.pick button')], panels = [...document.querySelectorAll('.panel')];
+  const choose = n => { picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); panels.forEach((p, i) => p.classList.toggle('on', i === n)); };
+  picks.forEach((b, i) => b.onclick = () => { choose(i); if (!wide.matches) panels[i].scrollIntoView({block: 'start'}); });
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !wide.matches) return;
+    const n = picks.indexOf(document.activeElement), k = e.key;
+    if (n >= 0 && (k === 'ArrowDown' || k === 'ArrowUp')) { const m = Math.max(0, Math.min(picks.length - 1, n + (k === 'ArrowDown' ? 1 : -1))); picks[m].focus(); choose(m); e.preventDefault(); return; }
+    const to = {ArrowRight: at + 1, ArrowDown: at + 1, PageDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: slides.length - 1}[k];
+    if (to !== undefined) { go(to); e.preventDefault(); }
+  });
+  const open = () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0) go(i, true); };
+  addEventListener('hashchange', open);
+  window.deck = {count: slides.length, go};
+  choose(0); go(0, true); open();
+})();
+</script>
+</body>
+</html>

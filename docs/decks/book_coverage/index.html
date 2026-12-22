@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта книгообеспеченности: агент для библиотеки вуза</title>
+<meta name="description" content="Агент сверяет списки литературы из силлабусов с фондом библиотеки и готовит карту книгообеспеченности и лист закупки. Показ на вымышленных данных.">
+<meta name="theme-color" content="#0f3226">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f3226'/%3E%3Cpath d='M4 10h9l2 3h13v14H4z' fill='%23f5e8bd'/%3E%3Ccircle cx='16' cy='23' r='2' fill='%230f3226'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Mono&family=PT+Sans:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Mono&family=PT+Sans:wght@400;700&display=swap"></noscript>
+<style>
+:root{--green:#0f3226;--deep:#081d15;--front:#1a4a38;--card:#f5e8bd;--tab:#cdb77a;--ink:#231d12;--soft:#574b31;--violet:#43258a;--red:#a5382b;--brass:#c39a4e;--cream:#f7efd3;--rule:rgba(52,92,128,.3);
+--sans:"PT Sans","Segoe UI",Arial,sans-serif;--mono:"PT Mono","Courier New",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-synthesis:none;-webkit-text-size-adjust:100%;background:var(--green)}
+body{counter-reset:s;font:400 1rem/1.4 var(--sans);color:var(--cream);background:var(--green);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-weight:700;line-height:1.1;text-wrap:balance}
+h2{font-size:1.75rem}
+a{color:inherit}
+table{border-collapse:collapse;width:100%}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--violet)}
+.svg{position:absolute;width:0;height:0}
+
+/* карточка: линовка, красная черта, дырочка под штангу */
+.card{position:relative;background:var(--card);color:var(--ink);border-radius:.3rem;box-shadow:inset 0 1px 0 #fffb,0 1px 2px #0008,0 .8rem 1.6rem #0006}
+.hole::after{content:"";position:absolute;left:50%;bottom:.75rem;width:1.5rem;height:1.5rem;margin-left:-.75rem;border-radius:50%;background:var(--deep);box-shadow:inset 0 .2rem .3rem #000,0 1px 0 #fff9}
+.lines{font-family:var(--mono);line-height:2rem;background:repeating-linear-gradient(transparent 0 calc(2rem - 1px),var(--rule) calc(2rem - 1px) 2rem) 0 -.42rem}
+.redline{border-bottom:2px solid var(--red)}
+.stamp{display:inline-block;color:var(--violet);border:.2rem solid var(--violet);border-radius:.3rem;padding:.35rem .8rem;font-weight:700;line-height:1.25;filter:url(#ink)}
+.paper{position:relative;background:#fbfaf4;color:#1c1b18;box-shadow:0 1px 2px #0008,0 .6rem 1.2rem #0005}
+
+/* разделители с буквами */
+.rail{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:.4rem .5rem 0;background:var(--deep);border-bottom:.35rem solid var(--card)}
+.rail a{display:flex;align-items:center;justify-content:center;gap:.45rem;height:2.4rem;background:var(--tab);color:var(--ink);text-decoration:none;border-radius:.45rem .45rem 0 0;box-shadow:inset 0 1px 0 #fff8}
+.rail b{font:400 1.25rem/1 var(--mono)}
+.rail span{display:none}
+.rail a[aria-current]{background:var(--card)}
+.rail a[aria-current] b{color:var(--violet);text-decoration:underline;text-underline-offset:.2em}
+.front{display:none}
+
+.slide{position:relative;padding:2.2rem 1.1rem 2.6rem;scroll-margin-top:3rem;border-bottom:.5rem solid var(--deep);overflow:clip;counter-increment:s}
+.slide::before{content:counter(s) " из 10";display:block;font:400 .875rem/1 var(--mono);color:#c9d4bd;margin-bottom:1rem}
+
+/* А */
+.pile{display:none}
+.cover{padding:1.4rem 1.2rem 3.4rem;rotate:-1deg}
+.cover .owner{font-family:var(--mono);font-size:.95rem;padding-bottom:.7rem}
+.cover h1{font-size:min(8.1vw,3rem);margin-top:1.2rem}
+.cover .kk{font-size:1.15rem;color:var(--soft);margin:.6rem 0 1rem}
+.cover .stamp{margin-top:1.3rem;rotate:-2deg;font-size:.95rem}
+
+/* Б */
+.lead{margin-top:.9rem;font-size:1.05rem}
+.pair{margin-top:1.8rem}
+.pair .paper,.pair .card{padding:.9rem 1rem 1rem;font-family:var(--mono);font-size:1.02rem;line-height:1.5}
+.pair .card{margin:-.3rem 0 0 1rem;padding-bottom:1.2rem}
+.pair small,.src{display:block;font:400 .875rem/1.3 var(--sans);color:#5a5344;margin-bottom:.35rem}
+.pair .why{margin:.7rem 0 0 1rem;color:var(--cream)}
+u{text-decoration-color:var(--violet);text-decoration-thickness:.14em;text-underline-offset:.2em}
+
+/* В */
+.rod,.ghost{display:none}
+.st{padding:1.1rem 1.1rem 2.9rem;margin-top:1.5rem}
+.st h3{font-size:1.4rem;padding-bottom:.5rem;margin-bottom:.6rem}
+.st li{list-style:none}
+.st .lines{font-size:1rem}
+.opt{margin-top:.7rem;font-size:.95rem;color:var(--soft)}
+
+/* Г */
+.sheet{padding:1.1rem 1rem 1.2rem;margin-top:1.4rem}
+.heads,.spine{display:none}
+.row+.row{border-top:1px solid var(--rule)}
+.row{padding:.6rem 0}
+.half{display:grid;grid-template-columns:1fr auto;gap:.1rem .6rem;padding:.3rem 0}
+.half .nm{font-weight:700}
+.half.kk .nm::after{content:", каз."}.half.ru .nm::after{content:", рус."}
+.half .cnt{font-family:var(--mono)}
+.mcs{display:flex;gap:.3rem;grid-column:1/-1}
+.mcs i,.key i{position:relative;display:block;width:2.5rem;height:1.6rem;border:2px solid var(--violet);border-radius:.15rem;background:transparent}
+.mcs i::after,.key i::after{content:"";position:absolute;left:50%;bottom:.18rem;width:.32rem;height:.32rem;margin-left:-.16rem;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--violet)}
+i.ok{background:var(--violet)}
+i.ask{background:repeating-linear-gradient(135deg,var(--violet) 0 2px,transparent 2px 6px)}
+.mcs i.no,.key i.no{border-style:dashed;border-color:#8a7a52}
+.mcs i.no::after,.key i.no::after{box-shadow:0 0 0 1px #8a7a52}
+.zero .cnt{color:var(--red);text-decoration:underline;text-underline-offset:.2em}
+.key{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;margin-top:.9rem;font-size:.95rem}
+.key span{display:flex;gap:.5rem;align-items:center}
+.key .rule{flex-basis:100%}
+.totals{margin-top:.8rem;font-size:1.05rem}
+
+/* Д */
+.drawer{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:1.2rem}
+.drawer button{font:700 1rem/1.15 var(--sans);color:var(--ink);background:var(--tab);border:0;border-radius:.4rem .4rem 0 0;min-height:2.9rem;padding:.3rem .6rem;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;box-shadow:inset 0 1px 0 #fff8,0 -1px 3px #0006}
+.drawer small{font:400 .875rem/1.1 var(--mono);color:#4a3f26}
+.drawer button[aria-pressed=true]{background:var(--card);box-shadow:inset 0 -.25rem 0 var(--violet)}
+.panel{padding:1.1rem 1rem 1.2rem;margin-top:1rem}
+.js .panel:not(.on){display:none}
+.panel header{display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between;align-items:center;padding-bottom:.8rem;border-bottom:2px solid var(--red)}
+.panel h3{font-size:1.5rem}
+.stamp.sum{font-size:1.3rem;rotate:-3deg;white-space:nowrap}
+.panel thead{display:none}
+.panel tr{display:grid;grid-template-columns:1fr auto;gap:.15rem .8rem;padding:.65rem 0;border-bottom:1px solid var(--rule)}
+.panel td{display:block}
+.panel .t{grid-column:1/-1;font-family:var(--mono);overflow-wrap:anywhere}
+.panel .c{grid-column:1;grid-row:3;color:var(--soft)}
+.panel .q{grid-column:2;grid-row:2/4;align-self:center;font:700 1.5rem/1 var(--sans)}
+.panel .no .s,.panel .ask .s{font-weight:700;color:var(--violet)}
+.panel .no .s{text-decoration:underline;text-underline-offset:.2em}
+.panel .skip td{color:var(--soft)}
+.under{margin-top:1rem}
+
+/* З */
+.strip{padding:.8rem 1rem;margin-top:1.3rem}
+.strip p{font-family:var(--mono);font-size:1rem;line-height:1.5}
+.eq{display:grid;grid-template-columns:2.2rem 1fr;gap:.7rem .4rem;align-items:center;margin-top:1.2rem}
+.eq>.op{font:700 2.4rem/1 var(--sans);text-align:center}
+.eq .card{padding:.8rem 1rem;display:grid;grid-template-columns:5.6rem 1fr;gap:.2rem .8rem;align-items:center}
+.eq .num{font:700 2.9rem/1 var(--sans);font-variant-numeric:tabular-nums}
+.eq .res .num{color:var(--violet)}
+.eq label,.eq .cap{font-size:1rem;line-height:1.3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2rem;background:transparent;cursor:pointer;grid-column:1/-1}
+input[type=range]::-webkit-slider-runnable-track{height:.4rem;background:var(--soft);border-radius:.2rem}
+input[type=range]::-moz-range-track{height:.4rem;background:var(--soft);border-radius:.2rem}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.5rem;height:1.5rem;margin-top:-.55rem;border-radius:50%;background:var(--violet);border:.25rem solid var(--card);box-shadow:0 0 0 2px var(--violet)}
+input[type=range]::-moz-range-thumb{width:1.1rem;height:1.1rem;border-radius:50%;background:var(--violet);border:.25rem solid var(--card);box-shadow:0 0 0 2px var(--violet)}
+html:not(.js) :is(input[type=range],.drawer,.front){display:none!important}
+
+/* К */
+.roles{margin-top:1.1rem}
+.roles dt{font-weight:700;font-size:1.15rem;margin-top:.9rem}
+.form{padding:1.1rem 1rem 3rem;margin-top:1.6rem}
+.form h3{font-size:1.2rem;padding-bottom:.6rem}
+.cmp{padding:.8rem 0 .9rem;border-bottom:1px solid var(--rule);font-family:var(--mono);line-height:1.6}
+.cmp .src{margin:0}
+.box{display:flex;gap:1.6rem;margin-top:.4rem;font-size:1.1rem}
+.box span::before{content:"";display:inline-block;width:1.15rem;height:1.15rem;border:2px solid var(--ink);margin-right:.5rem;vertical-align:-.2rem}
+.dont{margin-top:1.4rem}
+
+/* О */
+.seeback{display:none}
+.see{padding:1.3rem 1.1rem 3.2rem;rotate:.6deg}
+.see h2{font-size:1.6rem;margin:.9rem 0}
+.see .also{font-family:var(--mono);font-size:1.1rem;padding-bottom:.7rem}
+.see .lines{font-size:1rem}
+.see a{display:inline-block;margin-top:.8rem;font-weight:700;color:var(--violet);padding:.3rem 0}
+.exam{margin-top:2rem}
+.edges{display:flex;gap:1px;height:3rem;align-items:flex-end;margin-top:.9rem;border-bottom:.35rem solid var(--brass)}
+.edges i{flex:1;height:78%;border-radius:.1rem .1rem 0 0}
+.edges .ok{background:var(--card)}
+.edges .lib{height:100%;background:#b9a2ee}
+.edges .ask{height:100%;background:repeating-linear-gradient(135deg,var(--card) 0 2px,transparent 2px 5px)}
+.edges .no{border:1px dashed var(--card);border-bottom:0}
+.res4{margin-top:.8rem;display:grid;gap:.5rem;list-style:none}
+.res4 b{font-size:1.5rem;margin-right:.4rem}
+
+/* П */
+.slip{padding:1rem 1rem 1.2rem;margin-top:1.4rem}
+.slip th{text-align:left;font-weight:400;color:var(--soft)}
+.slip thead{display:none}
+.slip tr{display:block;padding:.8rem 0;border-bottom:1px solid var(--rule)}
+.slip td{display:block}
+.slip .stamp{font:700 1.05rem/1.1 var(--sans);padding:.3rem .6rem;margin-bottom:.4rem}
+.slip .stamp::after{content:" неделя"}
+.slip .who{color:var(--soft)}
+.note{padding:1rem 1rem 1.1rem;margin-top:1.2rem}
+.note h3{font-size:1.2rem;margin-bottom:.4rem}
+.note li{list-style:none;padding:.25rem 0;border-top:1px solid var(--rule)}
+
+/* С */
+.links{display:grid;gap:1rem;margin-top:1.5rem}
+.links a{display:block;padding:1.1rem 1.1rem 1.3rem;text-decoration:none}
+.links b{display:block;font-size:1.35rem;line-height:1.15;color:var(--violet);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.07em}
+.links span{display:block;margin-top:.5rem}
+.fine{margin-top:1.4rem;font-size:.95rem}
+
+/* ===== экран-слайд и печать ===== */
+@media print,(min-width:701px) and (min-height:480px) and (min-aspect-ratio:1/1){
+html{font-size:max(12px,min(1.25vw,2.2222vh))}
+body{font-size:1.1rem}
+h2{font-size:2.9rem}
+.rail{display:flex;position:fixed;left:0;right:0;gap:.25rem;padding:.7rem 4rem 0;height:3.5rem;align-items:end}
+.rail a{flex:1 1 auto;height:2.2rem;padding:0 .5rem;font-size:.95rem;box-shadow:inset 0 1px 0 #fff8,inset 0 -.5rem .5rem -.4rem #0004}
+.rail a:nth-child(3n+2){height:2.4rem}.rail a:nth-child(3n){height:2.05rem}
+.rail span{display:inline}
+.rail a[aria-current]{height:2.65rem;box-shadow:inset 0 1px 0 #fff}
+.front{position:fixed;z-index:20;left:0;right:0;bottom:0;height:3.6rem;padding:0 4rem;display:flex;align-items:center;justify-content:space-between;background:var(--front);box-shadow:inset 0 2px 0 #3c7a61,0 -.5rem 1rem #0007}
+.plate{font:400 1rem/1 var(--mono);color:var(--ink);background:var(--card);padding:.5rem .9rem;border:.25rem solid var(--brass);border-radius:.25rem;box-shadow:0 1px 2px #0008}
+.nav{display:flex;gap:.7rem}
+.nav button{width:3.4rem;height:2.5rem;border:0;border-radius:.3rem .3rem 1.2rem 1.2rem;background:linear-gradient(#dcb96f,#b1873c);color:var(--ink);cursor:pointer;box-shadow:inset 0 1px 0 #fff8,0 2px 4px #0008}
+.nav button:disabled{opacity:.45;cursor:default}
+.nav svg{width:1.3rem;height:1.3rem;display:block;margin:auto}
+.slide{height:100vh;height:100svh;min-height:0;padding:5rem 4rem 4.6rem;border:0;overflow:hidden}
+.slide::before{display:none}
+.js .slide{position:fixed;inset:0;visibility:hidden}
+html:not(.js) #discipliny{height:auto}
+html:not(.js) .desk{display:block;height:auto}
+html:not(.js) .panel{height:auto;margin-bottom:1.5rem}
+.js .slide.is-on{visibility:visible}
+
+/* А */
+.pile{display:block}
+.pile .card{position:absolute;width:33rem;height:21rem;padding:1.1rem 1.5rem;font-family:var(--mono);font-size:1.05rem;line-height:1.5;text-align:right}
+.pile .card::before{content:"";position:absolute;inset:5rem 0 1rem;background:repeating-linear-gradient(transparent 0 calc(2rem - 1px),var(--rule) calc(2rem - 1px) 2rem)}
+.pile .card:nth-child(1){left:45rem;top:5.4rem;rotate:-9deg;background:#d9c58b}
+.pile .card:nth-child(2){left:44rem;top:19rem;rotate:13deg;background:#e3d19b}
+.pile .card:nth-child(3){left:43rem;top:9.6rem;rotate:6deg;background:#ecdcab}
+.pile .card:nth-child(4){left:41rem;top:20.5rem;rotate:-5deg;background:#f0e2b3}
+.cover{position:absolute;left:4.6rem;top:6.3rem;width:49rem;height:31.5rem;padding:2rem 3rem;rotate:-1.6deg}
+.cover .owner{font-size:1.1rem;padding-bottom:.9rem}
+.cover h1{font-size:4.3rem;line-height:1.02;margin-top:1.7rem}
+.cover .kk{font-size:1.75rem;margin:1rem 0 1.1rem}
+.cover .lines{font-size:1.2rem;width:40rem}
+.cover .stamp{position:absolute;right:-5.5rem;bottom:1.2rem;width:22rem;margin:0;rotate:-6deg;font-size:1.15rem;padding:.7rem 1rem;background:#f5e8bd}
+
+/* Б */
+#budni h2{width:60rem}
+.lead{font-size:1.3rem;width:60rem;margin-top:1rem}
+.pair{position:absolute;width:62rem;height:9.5rem;margin:0}
+.pair.p1{left:4rem;top:16.6rem}
+.pair.p2{left:14rem;top:29.2rem}
+.pair .paper,.pair .card{position:absolute;padding:1.1rem 1.5rem;font-size:1.3rem;line-height:1.5}
+.pair .paper{left:0;top:0;width:33rem;padding-right:4rem;rotate:-1.4deg}
+.pair .card{left:30rem;top:2.2rem;width:32rem;margin:0;padding-bottom:1.3rem;rotate:1deg}
+.pair small{font-size:1rem}
+.pair .why{position:absolute;left:34rem;top:-.1rem;margin:0;font-size:1.15rem}
+
+/* В */
+#vhod h2{width:60rem}
+.rod{display:block;position:absolute;left:0;right:0;top:36.1rem;height:.7rem;background:linear-gradient(#f0d592,#b48b40 55%,#7c5c24)}
+.st{position:absolute;margin:0;padding:1.4rem 1.7rem 3.4rem}
+.st.hole::after{background:linear-gradient(var(--deep) 27%,#e6c77f 27%,#a57c34 73%,var(--deep) 73%);box-shadow:inset 0 .12rem .2rem #000}
+.st h3{font-size:1.9rem;padding-bottom:.6rem;margin-bottom:.7rem}
+.st .lines,.st .opt{font-size:1.1rem}
+.do li{padding-left:3ch;text-indent:-3ch}
+.in{left:4rem;bottom:7.05rem;width:22rem;height:21rem}
+.do{left:28rem;bottom:7.05rem;width:25.5rem;height:24.5rem;z-index:2}
+.out{left:55.5rem;bottom:7.05rem;width:20.5rem;height:22rem}
+.ghost{display:block;position:absolute;background:#dfcc92;border-radius:.3rem;box-shadow:0 .5rem 1rem #0006}
+.g1{left:5rem;bottom:7.6rem;width:22rem;height:20.4rem;rotate:-4deg}
+.g2{left:55rem;bottom:7.6rem;width:20.5rem;height:21.6rem;rotate:3.5deg}
+
+/* Г */
+#grafik h2{width:66rem;font-size:2.7rem}
+.sheet{margin-top:1.5rem;padding:1.1rem 1.8rem 1rem}
+.heads,.row{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+.heads{font-size:1.2rem;padding-bottom:.55rem;border-bottom:2px solid var(--red)}
+.heads p:first-child{text-align:right}
+.heads b{font-size:1.5rem}
+.row{padding:0}
+.half{gap:.6rem;align-items:center;padding:.85rem 0}
+.half .nm{font-size:1.15rem;line-height:1.1}
+.half.kk .nm::after,.half.ru .nm::after{content:""}
+.half .cnt{font-size:1.1rem;white-space:nowrap}
+.half .mcs{grid-column:auto;gap:.35rem}
+.half.kk{grid-template-columns:10.5rem 4.1rem 1fr}
+.half.kk .mcs{flex-direction:row-reverse}
+.half.ru{grid-template-columns:1fr 4.1rem 10.5rem}
+.half.ru .mcs{order:-1}.half.ru .nm{order:2}.half.ru .cnt,.half.ru .nm{text-align:right}
+.mcs i{width:2.45rem;height:2rem}
+.key i{width:2.2rem;height:1.6rem}
+.spine{display:block;position:absolute;left:50%;top:0;bottom:5.3rem;width:.6rem;margin-left:-.3rem;background:linear-gradient(90deg,#e6c77f,#b48b40 55%,#7c5c24)}
+.key{margin-top:0;padding-top:.75rem;border-top:2px solid var(--red);font-size:1.05rem;gap:.4rem 1.8rem}
+.totals{display:none}
+.zero .nm{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:.12em;text-underline-offset:.22em}
+
+/* Д */
+#discipliny h2{font-size:2.3rem}
+.desk{display:grid;grid-template-columns:19rem 1fr;margin-top:1.1rem;height:29.2rem}
+.under{position:relative;z-index:3;margin-top:.55rem;font-size:1.05rem}
+.drawer{display:flex;flex-direction:column;gap:.2rem;margin:0}
+.drawer button{flex:1;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;border-radius:.4rem 0 0 .4rem;padding:0 1rem;font-size:1.1rem;margin-right:1rem;box-shadow:inset 0 1px 0 #fff8,0 2px 4px #0006;transition:margin .2s}
+.drawer button:hover{margin-right:.5rem}
+.drawer button[aria-pressed=true]{margin-right:-.2rem;box-shadow:inset 0 1px 0 #fffb;z-index:2;position:relative}
+.panel{margin:0;padding:1.2rem 1.8rem .6rem;height:100%;overflow:hidden}
+.panel header{flex-wrap:nowrap;padding-bottom:.7rem}
+.panel header p{font-size:1.1rem}
+.panel h3{font-size:1.9rem}
+.panel header .stamp{font-size:1.6rem}
+.panel thead{display:table-header-group}
+.panel th{text-align:left;font-weight:400;font-size:.95rem;color:var(--soft);padding:.45rem .6rem .25rem 0}
+.panel tr{display:table-row}
+.panel td{display:table-cell;border-bottom:1px solid var(--rule);padding:.32rem .6rem .32rem 0;height:3.1rem;vertical-align:middle;line-height:1.25;font-size:1.05rem}
+.panel .t{font-size:1.02rem;width:24rem}
+.panel td:nth-child(2){width:11.4rem}
+.panel td.q{font:700 1.35rem/1 var(--sans);text-align:right;padding-right:0}
+.panel th:last-child{text-align:right;padding-right:0}
+
+/* З */
+#zakupka h2{font-size:2.6rem}
+.strip{position:relative;margin-top:1.2rem;padding:.9rem 1.6rem;width:58rem}
+.strip p{font-size:1.15rem}
+.strip .src{font-size:1rem}
+.strip.top{rotate:-.5deg}
+.strip.end{margin:0 0 0 auto;width:62rem;rotate:.4deg}
+.eq{display:flex;gap:0;justify-content:space-between;margin:2.4rem 0 2.2rem;height:13.4rem}
+.eq>.op{font-size:4.4rem;width:3.6rem}
+.eq .op:first-child{display:none}
+.eq .card{display:block;padding:1.1rem 1.2rem .6rem;width:14rem;height:12rem;text-align:center;rotate:-2.5deg}
+.eq .num{font-size:5.6rem;display:block}
+.eq .cap,.eq label{display:block;font-size:1.1rem;margin-top:.7rem}
+.eq .norm{width:16.4rem;height:15.2rem;rotate:1.2deg}
+.eq .fund{rotate:-1.2deg}
+.eq .res{width:16.5rem;height:13.4rem;rotate:2.4deg}
+.eq .res .num{font-size:6.6rem}
+.eq .norm input{margin-top:.2rem}
+
+/* К */
+.two{display:grid;grid-template-columns:28rem 1fr;gap:4rem}
+#kto-reshaet h2{font-size:2.8rem}
+.roles{font-size:1.3rem;margin-top:2rem}
+.roles dt{font-size:1.6rem;margin-top:1.5rem}
+.form{margin:.6rem 0 0;padding:1.6rem 2.2rem 3.4rem;rotate:1.3deg;height:25rem}
+.form h3{font-size:1.5rem;padding-bottom:.8rem}
+.cmp{display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:1.5rem;font-size:1.2rem;padding:1.2rem 0;line-height:1.55}
+.cmp .src{font-size:1rem}
+.box{font-size:1.25rem;margin:0}
+.dont{margin:2.4rem 0 0;font-size:1.15rem}
+
+/* О */
+.see{position:absolute;left:11rem;top:5.6rem;width:58rem;height:20.6rem;padding:1.5rem 2.6rem;rotate:-1deg}
+.see .also{font-size:1.2rem;padding-bottom:.7rem}
+.see h2{font-size:2.5rem;margin:1rem 0 .8rem}
+.see .lines{font-size:1.15rem}
+.see a{margin-top:.5rem;font-size:1.1rem}
+.seeback{display:block;position:absolute;left:13rem;top:6.2rem;width:58rem;height:20rem;rotate:2.2deg;background:#dfcc92}
+.exam{position:absolute;left:4rem;right:4rem;bottom:4.6rem;margin:0}
+.exam h3{font-size:1.45rem}
+.edges{height:4rem;gap:.2rem;margin-top:.6rem;border-bottom-width:.5rem}
+.res4{display:flex;justify-content:space-between;margin-top:.6rem;font-size:1.1rem}
+.res4 b{font-size:1.7rem}
+
+/* П */
+#pilot h2{font-size:2.7rem}
+.plan{display:grid;grid-template-columns:46rem 1fr;gap:2.6rem;margin-top:1.5rem}
+.slip{margin:0;padding:1rem 2rem 1.2rem;height:28.4rem;rotate:-.7deg}
+.slip table{height:100%}
+.slip thead{display:table-header-group}
+.slip tr{display:table-row}
+.slip th{border-bottom:2px solid var(--red);padding:0 1rem .5rem 0;font-size:1rem;height:2rem}
+.slip td{display:table-cell;border-bottom:1px solid var(--rule);padding:.6rem 1rem .6rem 0;vertical-align:middle;font-size:1.15rem;line-height:1.35}
+.slip tbody tr:last-child td{border:0}
+.slip .stamp{font-size:1.35rem;margin:0;white-space:nowrap;padding:.4rem .7rem;rotate:-5deg}
+.slip .stamp::after{content:none}
+.slip tr:nth-child(2) .stamp{rotate:3deg}.slip tr:nth-child(3) .stamp{rotate:-2deg}.slip tr:nth-child(4) .stamp{rotate:4deg}
+.slip td:first-child{width:9.6rem}.slip .who{width:11.5rem}
+.note{padding:1.2rem 1.5rem;margin:0;rotate:1.2deg}
+.note+.note{margin-top:1.6rem;rotate:-1deg}
+.note h3{font-size:1.6rem}
+.note p,.note li{font-size:1.2rem}
+.note li{padding:.5rem 0}
+
+/* С */
+#ssylki h2{font-size:3.4rem;width:44rem}
+.links{display:block;margin:0}
+.links a{position:absolute;width:18.4rem;height:27rem;padding:1.7rem 1.5rem;transition:translate .25s}
+.links a:hover,.links a:focus-visible{translate:0 -1rem}
+.links a:nth-child(1){left:3.6rem;top:18rem;rotate:-3deg;z-index:1}
+.links a:nth-child(2){left:21.6rem;top:21.4rem;rotate:1.6deg}
+.links a:nth-child(3){left:39.6rem;top:19.2rem;rotate:-1.5deg;z-index:1}
+.links a:nth-child(4){left:57.6rem;top:16.4rem;rotate:2.4deg}
+.links a::after{content:"";position:absolute;left:0;right:0;top:11.5rem;bottom:0;background:repeating-linear-gradient(transparent 0 calc(2rem - 1px),var(--rule) calc(2rem - 1px) 2rem)}
+.links b{font-size:2.1rem}
+.links span{font-size:1.25rem;margin-top:.8rem}
+.fine{position:absolute;left:52rem;top:6rem;width:24rem;margin:0;font-size:1.1rem}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:701px){
+.js .is-on .card,.js .is-on .paper{animation:lift .5s cubic-bezier(.2,.8,.25,1) both}
+.js .is-on .card~.card{animation-delay:.06s}
+.js .is-on .panel.on{animation:pull .32s cubic-bezier(.2,.8,.25,1) both}
+@keyframes lift{from{translate:0 5rem;opacity:0}}
+@keyframes pull{from{translate:-3rem 0;opacity:.2}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@page{size:338.67mm 190.5mm;margin:0}
+@media print{
+html{font-size:16px!important}
+.rail,.front{display:none!important}
+.slide,.js .slide{position:relative!important;inset:auto;visibility:visible!important;width:1280px;height:719px;break-after:page;break-inside:avoid}
+.slide:last-of-type{break-after:auto}
+.js .card,.js .paper,.js .is-on .panel.on{animation:none!important}
+.stamp{filter:none}
+}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<svg class="svg" aria-hidden="true"><filter id="ink" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+<nav class="rail" aria-label="Разделы">
+<a href="#agent" aria-current=true><b>А</b><span>Агент</span></a>
+<a href="#budni"><b>Б</b><span>Будни</span></a>
+<a href="#vhod"><b>В</b><span>Вход</span></a>
+<a href="#grafik"><b>Г</b><span>График</span></a>
+<a href="#discipliny"><b>Д</b><span>Дисциплины</span></a>
+<a href="#zakupka"><b>З</b><span>Закупка</span></a>
+<a href="#kto-reshaet"><b>К</b><span>Кто решает</span></a>
+<a href="#opyt"><b>О</b><span>Опыт</span></a>
+<a href="#pilot"><b>П</b><span>Пилот</span></a>
+<a href="#ssylki"><b>С</b><span>Ссылки</span></a>
+</nav>
+<main>
+
+<section class="slide is-on" id="agent" aria-label="А. Агент">
+<div class="pile" aria-hidden="true">
+<div class="card">Сынақов С.Т.<br>Жалпы психология</div>
+<div class="card"></div>
+<div class="card">Шаблонова И.К.<br>Социальная психология</div>
+<div class="card">Условный Д.Е.<br>Язык SQL. Ч. 1</div>
+</div>
+<div class="card cover hole">
+<p class="owner redline">Для библиотеки и методического отдела</p>
+<h1>Карта книгообеспеченности</h1>
+<p class="kk" lang="kk">Кітаппен қамтамасыз ету картасы</p>
+<p class="lines">Сверяет списки литературы из силлабусов (программ дисциплин) с фондом библиотеки и готовит лист закупки.</p>
+<p class="stamp">Инициативный проект, не официальная страница университета. Данные вымышлены</p>
+</div>
+</section>
+
+<section class="slide" id="budni" aria-label="Б. Будни">
+<h2>Одну книгу в силлабусе и в каталоге могут записать по-разному</h2>
+<p class="lead">Если составлять карту обеспеченности вручную, каждую запись из силлабуса ищут в каталоге отдельно.</p>
+<article class="pair p1">
+<div class="paper"><small>В силлабусе</small>Улгибаева П.Р. SQL <u>тили негиздери</u>: оку куралы. Алматы, 2023</div>
+<div class="card"><small>В каталоге</small>Үлгібаева П.Р. SQL тілі негіздері: оқу құралы. 2023</div>
+<p class="why">без казахских букв</p>
+</article>
+<article class="pair p2">
+<div class="paper"><small>В силлабусе</small><u>Бух. учёт</u> в малом бизнесе / Д.Е. Условный. – Алматы, 2020. – 200 с.</div>
+<div class="card"><small>В каталоге</small>Условный Д.Е. Бухгалтерский учёт в малом бизнесе. 2020</div>
+<p class="why">сокращение и другой порядок</p>
+</article>
+</section>
+
+<section class="slide" id="vhod" aria-label="В. Вход и выход">
+<h2>Из силлабусов и выгрузки фонда получаются карта и лист закупки</h2>
+<div class="rod" aria-hidden="true"></div>
+<div class="ghost g1" aria-hidden="true"></div><div class="ghost g2" aria-hidden="true"></div>
+<div class="card st hole in"><h3 class="redline">Положить</h3>
+<ul class="lines"><li>Силлабусы, Word или PDF</li><li>Выгрузка фонда, Excel</li><li>Число студентов, Excel</li></ul>
+<p class="opt">Можно добавить список ЭБС, электронных библиотек по подписке.</p></div>
+<div class="card st hole do"><h3 class="redline">Агент проверит</h3>
+<ol class="lines"><li>1. Найдёт список литературы</li><li>2. Сверит книги с фондом и ЭБС</li><li>3. Сомнительные пары отложит библиотекарю</li><li>4. Оценит обеспеченность на языке обучения</li><li>5. Посчитает закупку</li></ol></div>
+<div class="card st hole out"><h3 class="redline">Получить</h3>
+<ul class="lines"><li>Карта обеспеченности</li><li>Лист закупки</li><li>Пары на проверку</li><li>Сводка по программам</li><li>Черновик заявки</li></ul></div>
+</section>
+
+<section class="slide" id="grafik" aria-label="Г. График">
+<h2>Обеспечены 9 дисциплин из 10. «Микроэкономике» на казахском не хватает основной литературы</h2>
+<figure class="card sheet">
+<div class="spine" aria-hidden="true"></div>
+<div class="heads"><p>Обучение на казахском: доступно <b>12 из 29</b></p><p><b>19 из 29</b> доступно: обучение на русском</p></div>
+<div class="row"><div class="half kk zero"><span class="nm">Микроэкономика</span><span class="cnt">0 из 6</span><span class="mcs" aria-hidden="true"><i class="ask"></i><i class="ask"></i><i class="ask"></i><i class="no"></i><i class="no"></i><i class="no"></i></span></div><div class="half ru"><span class="nm">Микроэкономика</span><span class="cnt">3 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ask"></i><i class="ask"></i><i class="no"></i></span></div></div>
+<div class="row"><div class="half kk"><span class="nm" lang="kk">Деректер базасы</span><span class="cnt">2 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ask"></i><i class="no"></i><i class="no"></i><i class="no"></i></span></div><div class="half ru"><span class="nm">Базы данных</span><span class="cnt">5 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ask"></i></span></div></div>
+<div class="row"><div class="half kk"><span class="nm" lang="kk">Бағдарламалау</span><span class="cnt">3 из 5</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ask"></i><i class="no"></i></span></div><div class="half ru"><span class="nm">Программирование</span><span class="cnt">3 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ask"></i><i class="ask"></i><i class="ask"></i></span></div></div>
+<div class="row"><div class="half kk"><span class="nm" lang="kk">Бухгалтерлік есеп</span><span class="cnt">3 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="no"></i><i class="no"></i><i class="no"></i></span></div><div class="half ru"><span class="nm">Бухгалтерский учёт</span><span class="cnt">4 из 5</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="no"></i></span></div></div>
+<div class="row"><div class="half kk"><span class="nm">Психология</span><span class="cnt">4 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ask"></i><i class="no"></i></span></div><div class="half ru"><span class="nm">Психология</span><span class="cnt">4 из 6</span><span class="mcs" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ask"></i><i class="ask"></i></span></div></div>
+<figcaption>
+<p class="totals">На казахском доступно 12 записей из 29, на русском 19 из 29.</p>
+<p class="key"><span>Одна карточка: книга из списка.</span><span><i class="ok"></i>доступна</span><span><i class="ask"></i>нужно проверить</span><span><i class="no"></i>недоступна на языке обучения</span><span class="rule">Дисциплина обеспечена, если на языке обучения доступна хотя бы одна основная книга, печатная или электронная. Данные вымышлены.</span></p></figcaption>
+</figure>
+</section>
+
+<section class="slide" id="discipliny" aria-label="Д. Дисциплины">
+<h2>В карточке дисциплины видно, каких книг нет и сколько докупить</h2>
+<div class="desk">
+<div class="drawer" role="group" aria-label="Выберите дисциплину">
+<button type="button" aria-pressed="true" aria-controls="p0"><span>Микроэкономика</span><small>каз.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p1"><span lang="kk">Деректер базасы</span><small>каз.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p2"><span>Программирование</span><small>рус.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p3"><span>Микроэкономика</span><small>рус.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p4"><span lang="kk">Бухгалтерлік есеп</span><small>каз.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p5"><span lang="kk">Бағдарламалау</span><small>каз.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p6"><span>Психология</span><small>рус.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p7"><span>Психология</span><small>каз.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p8"><span>Бухгалтерский учёт</span><small>рус.</small></button>
+<button type="button" aria-pressed="false" aria-controls="p9"><span>Базы данных</span><small>рус.</small></button>
+</div>
+<div class="panels" aria-live="polite">
+<article class="card panel on" id="p0">
+<header><div><h3>Микроэкономика</h3><p>Обучение на казахском, студентов: 30. Доступно 0 из 6.</p></div><p class="stamp sum">докупить 45</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="no"><td class="t">Эскизов Л.М. Микроэкономика: учебник для вузов, 2020</td><td><span class="s">есть только на русском</span></td><td class="c">30 × 0,5 − 0</td><td class="q">15</td></tr>
+<tr class="no"><td class="t">Testman A. Microeconomics: Theory and Practice, 2021</td><td><span class="s">есть только на английском</span></td><td class="c">30 × 0,5 − 0</td><td class="q">15</td></tr>
+<tr class="no"><td class="t">Кестебаев Х.Ц. Экономикалық теория: оқу құралы, 2022</td><td><span class="s">нет в фонде</span></td><td class="c">30 × 0,5 − 0</td><td class="q">15</td></tr>
+<tr class="ask"><td class="t">Кестебаев Х. Ц. Микроэкономика: есептер жинағы, 2021</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Үлгібаева П.Р. Нарықтық экономика, 2019</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Экономика бойынша дәріс материалдары</td><td><span class="s">не разобрано</span></td><td class="c">уточнить у автора силлабуса</td><td class="q">—</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p1">
+<header><div><h3 lang="kk">Деректер базасы</h3><p>Обучение на казахском, студентов: 40. Доступно 2 из 6.</p></div><p class="stamp sum">докупить 52</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Мысалбай Н.О. Деректер базасы: оқулық, 2022</td><td><span class="s">есть, 20 экз.</span></td><td class="c">нужно 20, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Үлгібаева П.Р. SQL тілі негіздері: оқу құралы, 2023</td><td><span class="s">есть, 8 экз.</span></td><td class="c">40 × 0,5 − 8</td><td class="q">12</td></tr>
+<tr class="no"><td class="t">Примеров А.Б. Базы данных: учебник, 2021</td><td><span class="s">есть только на русском</span></td><td class="c">40 × 0,5 − 0</td><td class="q">20</td></tr>
+<tr class="ask"><td class="t">Мысалбай Н.О. Деректер базасы: практикум, 2022</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="no"><td class="t">Кестебаев Х.Ц. Деректерді талдау, 2024</td><td><span class="s">нет в фонде</span></td><td class="c">40 × 0,25 − 0</td><td class="q">10</td></tr>
+<tr class="no"><td class="t">Сынақов С.Т. Үлкен деректер, 2022</td><td><span class="s">доступ к ЭБС истёк</span></td><td class="c">40 × 0,25 − 0</td><td class="q">10</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p2">
+<header><div><h3>Программирование</h3><p>Обучение на русском, студентов: 45. Доступно 3 из 6.</p></div><p class="stamp sum">докупить 3</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Шаблонова И.К. Программирование на Python: учебник, 2023</td><td><span class="s">есть, 40 экз.</span></td><td class="c">нужно 23, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Шаблонова И.К., Макетов Ж.З. Алгоритмы и структуры данных, 2019</td><td><span class="s">есть, 20 экз.</span></td><td class="c">45 × 0,5 − 20</td><td class="q">3</td></tr>
+<tr class="ok"><td class="t">Макетов Ж.З. Введение в программирование, 2010</td><td><span class="s">есть, 35 экз.</span></td><td class="c">нужно 23, хватает</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Макетов Ж.З. Програмирование на C++, 2020</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Макетов Ж.З. Программирование на C#, 2020</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Лекции преподавателя, электронный вариант</td><td><span class="s">не разобрано</span></td><td class="c">уточнить у автора силлабуса</td><td class="q">—</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p3">
+<header><div><h3>Микроэкономика</h3><p>Обучение на русском, студентов: 70. Доступно 3 из 6.</p></div><p class="stamp sum">докупить 38</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Эскизов Л.М. Микроэкономика: учебник для вузов, 2020</td><td><span class="s">есть, 25 экз.</span></td><td class="c">70 × 0,5 − 25</td><td class="q">10</td></tr>
+<tr class="ok"><td class="t">Эскизов Л.М. Микроэкономика: практикум, 2020</td><td><span class="s">есть, 25 экз.</span></td><td class="c">70 × 0,5 − 25</td><td class="q">10</td></tr>
+<tr class="ask"><td class="t">Микроэкономика / под ред. В.Г. Образцовой, 2018</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Эскизов Л.К. Микроэкономика: учебник, 2020</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Образцова В.Г. Экономикс, 2015</td><td><span class="s">есть, 40 экз.</span></td><td class="c">нужно 18, хватает</td><td class="q">—</td></tr>
+<tr class="no"><td class="t">Testman A. Microeconomics: Theory and Practice, 2021</td><td><span class="s">есть только на английском</span></td><td class="c">70 × 0,25 − 0</td><td class="q">18</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p4">
+<header><div><h3 lang="kk">Бухгалтерлік есеп</h3><p>Обучение на казахском, студентов: 35. Доступно 3 из 6.</p></div><p class="stamp sum">докупить 44</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Мысалбай Н.О. Бухгалтерлік есеп: оқулық, 2020</td><td><span class="s">есть, 25 экз.</span></td><td class="c">нужно 18, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Мысалбай Н.О., Кестебаев Х.Ц. Қаржылық есеп, 2023</td><td><span class="s">есть, 10 экз. и ЭБС</span></td><td class="c">35 × 0,5 − 10</td><td class="q">8</td></tr>
+<tr class="no"><td class="t">Условный Д.Е. Бухгалтерский учет: учебник, 2022</td><td><span class="s">есть только на русском</span></td><td class="c">35 × 0,5 − 0</td><td class="q">18</td></tr>
+<tr class="ok"><td class="t">Мысалбай Н.О. Салық есебі, 2018</td><td><span class="s">есть, 12 экз.</span></td><td class="c">нужно 9, хватает</td><td class="q">—</td></tr>
+<tr class="no"><td class="t">Жобалы У.Ф. Аудит негіздері, 2022</td><td><span class="s">нет в фонде</span></td><td class="c">35 × 0,25 − 0</td><td class="q">9</td></tr>
+<tr class="no"><td class="t">Мысалбай Н.О. Басқару есебі: оқу құралы, 2019</td><td><span class="s">в фонде 0 экз.</span></td><td class="c">35 × 0,25 − 0</td><td class="q">9</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p5">
+<header><div><h3 lang="kk">Бағдарламалау</h3><p>Обучение на казахском, студентов: 50. Доступно 3 из 5.</p></div><p class="stamp sum">докупить 36</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Жобалы У.Ф. Бағдарламалау негіздері: оқулық, 2021</td><td><span class="s">есть, 30 экз.</span></td><td class="c">нужно 25, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Жобалы У.Ф. Python тілінде бағдарламалау, 2023</td><td><span class="s">есть, 15 экз.</span></td><td class="c">50 × 0,5 − 15</td><td class="q">10</td></tr>
+<tr class="no"><td class="t">Шаблонова И.К. Программирование на Python: учебник, 2023</td><td><span class="s">есть только на русском</span></td><td class="c">50 × 0,5 − 0</td><td class="q">25</td></tr>
+<tr class="ask"><td class="t">Сынақов С.Т., Жобалы У.Ф. Алгоритмдер және деректер құрылымы. 1-бөлім, 2020</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Сынақов С.Т., Жобалы У.Ф. Алгоритмдер және деректер құрылымы. 2-бөлім, 2020</td><td><span class="s">есть, 12 экз.</span></td><td class="c">50 × 0,25 − 12</td><td class="q">1</td></tr>
+<tr class="skip"><td class="t">https://learn.example/python</td><td><span class="s">не книга</span></td><td class="c">не считается</td><td class="q">—</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p6">
+<header><div><h3>Психология</h3><p>Обучение на русском, студентов: 40. Доступно 4 из 6.</p></div><p class="stamp sum">докупить 2</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Образцова В.Г. Общая психология: учебник, 2019</td><td><span class="s">есть, 18 экз.</span></td><td class="c">40 × 0,5 − 18</td><td class="q">2</td></tr>
+<tr class="ok"><td class="t">Образцова В.Г. Психология развития: учебное пособие, 2021</td><td><span class="s">есть, 25 экз.</span></td><td class="c">нужно 20, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Шаблонова И.К. Социальная психология, 2017</td><td><span class="s">есть, 20 экз.</span></td><td class="c">нужно 20, хватает</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Примерова А.Б. Психология общения, 2020</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Образцова В.Г. Общая психология: практикум, 2019</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Шаблонова И.К. Психология труда, 2022</td><td><span class="s">есть, 12 экз.</span></td><td class="c">нужно 10, хватает</td><td class="q">—</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p7">
+<header><div><h3>Психология</h3><p>Обучение на казахском, студентов: 60. Доступно 4 из 6.</p></div><p class="stamp sum">докупить 40</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Сынақов С.Т. Жалпы психология: оқулық, 2022</td><td><span class="s">есть, 35 экз.</span></td><td class="c">нужно 30, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Сынақов С.Т. Даму психологиясы, 2021</td><td><span class="s">есть, 20 экз.</span></td><td class="c">60 × 0,5 − 20</td><td class="q">10</td></tr>
+<tr class="ask"><td class="t">Үлгібаева П.Р. Психология, 2020</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Сынақов С.Т. Әлеуметтік психология: оқу құралы, 2023</td><td><span class="s">есть, 15 экз.</span></td><td class="c">нужно 15, хватает</td><td class="q">—</td></tr>
+<tr class="no"><td class="t">Образцова В.Г. Психология развития: учебное пособие, 2021</td><td><span class="s">есть только на русском</span></td><td class="c">60 × 0,25 − 0</td><td class="q">15</td></tr>
+<tr class="ok"><td class="t">Үлгібаева П.Р. Еңбек психологиясы, 2024</td><td><span class="s">есть только в ЭБС</span></td><td class="c">60 × 0,25 − 0</td><td class="q">15</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p8">
+<header><div><h3>Бухгалтерский учёт</h3><p>Обучение на русском, студентов: 50. Доступно 4 из 5.</p></div><p class="stamp sum">докупить 48</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Условный Д.Е. Бухгалтерский учет: учебник, 2022</td><td><span class="s">есть, 30 экз.</span></td><td class="c">нужно 25, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Условный Д.Е., Макетов Ж.З. Финансовый учёт, 2021</td><td><span class="s">есть, 18 экз.</span></td><td class="c">50 × 0,5 − 18</td><td class="q">7</td></tr>
+<tr class="ok"><td class="t">Условный Д.Е. Бухгалтерский учёт в малом бизнесе, 2020</td><td><span class="s">есть, 10 экз.</span></td><td class="c">50 × 0,5 − 10</td><td class="q">15</td></tr>
+<tr class="skip"><td class="t">Кодекс Республики Казахстан «О налогах и других обязательных платежах в бюджет»</td><td><span class="s">не книга</span></td><td class="c">не считается</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Условный Д.Е. Налоговый учёт, 2023</td><td><span class="s">есть только в ЭБС</span></td><td class="c">50 × 0,25 − 0</td><td class="q">13</td></tr>
+<tr class="no"><td class="t">Макетов Ж.З. Аудит, 2024</td><td><span class="s">нет в фонде</span></td><td class="c">50 × 0,25 − 0</td><td class="q">13</td></tr>
+</tbody></table></article>
+<article class="card panel" id="p9">
+<header><div><h3>Базы данных</h3><p>Обучение на русском, студентов: 60. Доступно 5 из 6.</p></div><p class="stamp sum">докупить 38</p></header>
+<table><thead><tr><th>Книга из списка литературы</th><th>Что нашёл агент</th><th>Расчёт</th><th>Купить</th></tr></thead><tbody>
+<tr class="ok"><td class="t">Примеров А.Б. Базы данных: учебник, 2021</td><td><span class="s">есть, 12 экз.</span></td><td class="c">60 × 0,5 − 12</td><td class="q">18</td></tr>
+<tr class="ok"><td class="t">Примеров А.Б., Образцова В.Г. Проектирование баз данных: учебное пособие, 2022</td><td><span class="s">есть, 25 экз.</span></td><td class="c">60 × 0,5 − 25</td><td class="q">5</td></tr>
+<tr class="ok"><td class="t">Условный Д.Е. Язык SQL. Ч. 1, 2020</td><td><span class="s">есть, 30 экз.</span></td><td class="c">нужно 30, хватает</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Условный Д.Е. Язык SQL. Ч. 2, 2020</td><td><span class="s">есть, 30 экз.</span></td><td class="c">нужно 15, хватает</td><td class="q">—</td></tr>
+<tr class="ask"><td class="t">Примеров А.Б. Базы данных: учебник, 2016</td><td><span class="s">ждёт проверки</span></td><td class="c">после ответа библиотекаря</td><td class="q">—</td></tr>
+<tr class="ok"><td class="t">Эскизов Л.М. Нереляционные базы данных, 2023</td><td><span class="s">есть только в ЭБС</span></td><td class="c">60 × 0,25 − 0</td><td class="q">15</td></tr>
+</tbody></table></article>
+</div>
+</div>
+<p class="under">Расчёт: студенты × норма − экземпляры. Норма для основной книги 0,5, для дополнительной 0,25. Всего по 10 карточкам: 346 экземпляров.</p>
+</section>
+
+<section class="slide" id="zakupka" aria-label="З. Закупка">
+<h2>Как из строки силлабуса получилось «купить 18»</h2>
+<div class="paper strip top"><span class="src">Силлабус DB 2201 русский.docx, абзац 7</span><p>Примеров А.Б. Базы данных: учебник. – Алматы: Үлгі баспасы, 2021. – 320 с.</p></div>
+<div class="eq">
+<span class="op" aria-hidden="true"></span>
+<div class="card"><span class="num">60</span><span class="cap">студентов изучают «Базы данных»</span></div>
+<span class="op">×</span>
+<div class="card norm"><output class="num" id="n" for="norm">0,5</output><label for="norm">книги на студента. Норму утверждает вуз, здесь её можно менять</label><input type="range" id="norm" min="10" max="100" step="5" value="50" aria-valuetext="0,5"></div>
+<span class="op">−</span>
+<div class="card fund"><span class="num">12</span><span class="cap">экземпляров в фонде</span></div>
+<span class="op">=</span>
+<div class="card res"><output class="num" id="q" for="norm">18</output><span class="cap" id="qc">экземпляров купить</span></div>
+</div>
+<div class="card strip end"><span class="src" id="dt">Черновик заявки на закупку, строка 3</span><p id="dl">Примеров А.Б. Базы данных: учебник. 2021, русский — 18 экз. (60 × 0,5 − 12 = 18)</p></div>
+</section>
+
+<section class="slide" id="kto-reshaet" aria-label="К. Кто решает">
+<div class="two">
+<div><h2>Опечатка это или другая книга, решает библиотекарь</h2>
+<dl class="roles"><dt>Библиотекарь</dt><dd>отвечает «да» или «нет» по 15 парам</dd><dt>Методический отдел</dt><dd>утверждает карту</dd><dt>Руководство вуза</dt><dd>решает о нормах, закупке и бюджете</dd></dl></div>
+<div><div class="card form hole"><h3 class="redline">Вопрос библиотекарю: это одна и та же книга?</h3>
+<div class="cmp"><div><span class="src">В силлабусе</span><u>Програмирование</u> на C++, 2020<span class="src">В фонде</span>Программирование на C++, 2020</div><p class="box"><span>да</span><span>нет</span></p></div>
+<div class="cmp"><div><span class="src">В силлабусе</span>Программирование на <u>C#</u>, 2020<span class="src">В фонде</span>Программирование на C++, 2020</div><p class="box"><span>да</span><span>нет</span></p></div>
+</div>
+<p class="dont">Агент не засчитывает пару без ответа, не угадывает непонятные строки и сам ничего не заказывает.</p></div>
+</div>
+</section>
+
+<section class="slide" id="opyt" aria-label="О. Опыт">
+<div class="card seeback" aria-hidden="true"></div>
+<div class="card see hole"><p class="also redline">См. также</p>
+<h2>Похожий помощник есть в Карагандинском индустриальном университете</h2>
+<p class="lines">Он считает обеспеченность литературой, отмечает нехватку и готовит заявку. Измеренный эффект не опубликован.</p>
+<a href="https://tttu.edu.kz/page/ii-agenty?lang=en" target="_blank" rel="noopener">Страница ИИ-агентов университета</a></div>
+<div class="exam"><h3>Наша проверка: 60 вымышленных записей с известным ответом. На настоящих доли будут другими</h3>
+<div class="edges" aria-hidden="true"><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="lib"></i><i class="ask"></i><i class="ask"></i><i class="ask"></i><i class="ask"></i><i class="ask"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i><i class="no"></i></div>
+<ul class="res4"><li><b>39</b>найдены точно, ошибок 0</li><li><b>1</b>по решению библиотекаря</li><li><b>5</b>ждут проверки</li><li><b>15</b>книги нет в фонде и ЭБС</li></ul></div>
+</section>
+
+<section class="slide" id="pilot" aria-label="П. Пилот">
+<h2>Начать можно с одной программы и выгрузки фонда</h2>
+<div class="plan">
+<div class="card slip"><table>
+<thead><tr><th>Неделя</th><th>Что делаем</th><th>Кто ведёт</th></tr></thead>
+<tbody>
+<tr><td><span class="stamp">1-я</span></td><td>Выгрузить фонд, собрать силлабусы, утвердить нормы</td><td class="who">Библиотека и методический отдел</td></tr>
+<tr><td><span class="stamp">2–3-я</span></td><td>Запустить на 50–100 записях и сверить найденное с каталогом</td><td class="who">Библиотекарь</td></tr>
+<tr><td><span class="stamp">4-я</span></td><td>Ответить по сомнительным парам, запустить ещё раз</td><td class="who">Библиотекарь</td></tr>
+<tr><td><span class="stamp">5–6-я</span></td><td>Проверить карту и лист закупки, решить, продолжать ли</td><td class="who">Методический отдел</td></tr>
+</tbody></table></div>
+<div>
+<div class="card note"><h3>Главный файл</h3><p>Выгрузка фонда в Excel: номер, автор, название, год, язык, число экземпляров.</p></div>
+<div class="card note"><h3>Пилот полезен, если</h3><ul><li>среди точных совпадений нет чужих книг</li><li>расчёт закупки сходится</li><li>сверка заняла меньше часов, чем вручную</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="ssylki" aria-label="С. Ссылки">
+<h2>Посмотрите живой показ и проверьте расчёты сами</h2>
+<p class="fine">Инициативный проект, не официальная страница университета. Книги, авторы и цифры в показе вымышлены.</p>
+<div class="links">
+<a class="card" href="../../demo/book_coverage.html"><b>Живой показ</b><span>Карта, лист закупки, пары и готовые файлы</span></a>
+<a class="card" href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/book_coverage"><b>Код агента</b><span>Описание, нормы и правила сверки</span></a>
+<a class="card" href="../../index.html"><b>Все агенты</b><span>Помощники для других подразделений</span></a>
+<a class="card" href="https://github.com/gennadiy0041/kuam-agents/issues"><b>Задать вопрос</b><span>Вопросы и предложения по агенту на GitHub</span></a>
+</div>
+</section>
+</main>
+
+<div class="front"><p class="plate" id="plate">А · 1 из 10</p>
+<div class="nav"><button type="button" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button></div></div>
+
+<script>
+(() => {
+  const $ = s => [...document.querySelectorAll(s)], S = $(".slide"), T = $(".rail a"), id = i => document.getElementById(i);
+  const deckMode = matchMedia("(min-width:701px) and (min-height:480px) and (min-aspect-ratio:1/1)");
+  let at = 0;
+  function mark(i) {
+    at = i;
+    S.forEach((s, k) => s.classList.toggle("is-on", k === i));
+    T.forEach((t, k) => k === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));
+    id("plate").textContent = `${T[i].firstChild.textContent} · ${i + 1} из ${S.length}`;
+    id("prev").disabled = i === 0; id("next").disabled = i === S.length - 1;
+  }
+  function go(i, keep) {
+    i = Math.max(0, Math.min(S.length - 1, i)); mark(i);
+    if (!keep) try { history.replaceState(null, "", "#" + S[i].id); } catch (e) {}
+    if (deckMode.matches) scrollTo(0, 0); else S[i].scrollIntoView({behavior: "instant", block: "start"});
+  }
+  window.deck = {count: S.length, go};
+  T.forEach((t, i) => t.addEventListener("click", e => { e.preventDefault(); go(i); }));
+  id("prev").onclick = () => go(at - 1);
+  id("next").onclick = () => go(at + 1);
+  addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches("input") || !deckMode.matches) return;
+    const to = {ArrowRight: at + 1, ArrowDown: at + 1, PageDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: S.length - 1}[e.key];
+    if (to !== undefined) { e.preventDefault(); go(to); }
+  });
+  const fromHash = () => { const i = S.findIndex(s => "#" + s.id === location.hash); if (i >= 0) go(i, true); };
+  addEventListener("hashchange", fromHash);
+  deckMode.addEventListener("change", () => go(at, true));
+  const io = new IntersectionObserver(es => { if (!deckMode.matches) es.forEach(e => e.isIntersecting && mark(S.indexOf(e.target))); }, {rootMargin: "-45% 0px -50% 0px"});
+  S.forEach(s => io.observe(s));
+
+  // карточки дисциплин
+  const B = $(".drawer button"), P = $(".panel");
+  B.forEach((b, i) => b.addEventListener("click", () => {
+    B.forEach((x, k) => x.setAttribute("aria-pressed", k === i));
+    P.forEach((p, k) => p.classList.toggle("on", k === i));
+  }));
+
+  // 60 студентов и 12 экземпляров из показа; норма в сотых, чтобы не терять точность
+  const norm = id("norm");
+  norm.addEventListener("input", () => {
+    const v = +norm.value, need = 60 * v / 100, q = Math.max(0, Math.ceil(need - 12)), n = String(v / 100).replace(".", ",");
+    norm.setAttribute("aria-valuetext", n); id("n").textContent = n; id("q").textContent = q;
+    id("qc").textContent = q ? "экземпляров купить" : "хватает, покупать не нужно";
+    id("dt").textContent = v === 50 ? "Черновик заявки на закупку, строка 3" : `Так изменилась бы строка заявки при норме ${n}`;
+    id("dl").textContent = q ? `Примеров А.Б. Базы данных: учебник. 2021, русский — ${q} экз. (60 × ${n} − 12 = ${q})` : `Строки в заявке нет: нужно ${need}, в фонде 12`;
+  });
+  mark(0); fromHash();
+})();
+</script>
+</body>
+</html>

@@ -170,7 +170,8 @@ def _export(args) -> int:
         raise InputError(f"Папка «{folder}» занята другими файлами.")
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(HERE / "static", folder / "static")
-    last, pending, results = {}, {}, {}
+    decks = {p.parent.name for p in (folder.parent / "decks").glob("*/index.html")}
+    last, pending = {}, {}
     for key, agent in runner.agents.items():
         run_id = runner.demo(key, "показ")
         run, drafts = runner.store.run(run_id), runner.store.drafts(run_id)
@@ -178,8 +179,9 @@ def _export(args) -> int:
             print(f"{key}: {run['error']}", file=sys.stderr)
             return 1
         last[key], pending[key] = run, len(drafts)
-        result = results[key] = runner.result(run_id)
-        page = view.render("run.html", static=True, run=run, m=agent.manifest, r=result, drafts=drafts)
+        result = runner.result(run_id)
+        page = view.render("run.html", static=True, run=run, m=agent.manifest, r=result, drafts=drafts,
+                           deck=key in decks and key)
         (folder / f"{key}.html").write_text(page, encoding="utf-8")
         (folder / "files" / key).mkdir(parents=True)
         passport.build(agent.manifest, folder / "files" / key / "passport.docx", dt.date.today())
@@ -188,7 +190,7 @@ def _export(args) -> int:
     home = view.render("home.html", static=True, agents=list(runner.agents.values()), last=last, pending=pending)
     (folder / "index.html").write_text(home, encoding="utf-8")
     if args.repo:
-        deck = view.render("deck.html", static=True, agents=list(runner.agents.values()), results=results,
+        deck = view.render("deck.html", static=True, agents=list(runner.agents.values()), decks=decks,
                            repo=args.repo.rstrip("/"), demo=folder.name)
         (folder.parent / "index.html").write_text(deck, encoding="utf-8")
     runner.close()

@@ -1,0 +1,18 @@
+﻿Ключ;Правило;Значение;Источник;Редакция;Ссылка;Сверено с текстом
+answers.min;Сколько ответов на вопрос нужно, чтобы считать статистику;50;Правило вуза;;;нет
+answers.firm;С какого числа ответов вывод не предварительный;100;Brigham Young University, учебник Assessment Basics, раздел Item Statistics and Analysis: чаще всего называют минимум 100–200 ответов;;https://open.byu.edu/docx/11958;да
+answers.others;Сколько других вопросов должно быть в работе, чтобы судить о подготовке;10;Правило вуза;;;нет
+group.share;Сильные и слабые работы, % от всех;27;Brigham Young University, учебник Assessment Basics, раздел Item Statistics and Analysis: группы примерно по 27 %;;https://open.byu.edu/docx/11958;да
+link.weak;Связь с остальным тестом: ниже этого значения — слабая;0,10;University of Washington, Understanding Item Analyses: poor ниже .10;;https://www.washington.edu/assessment/scanning-scoring/scoring/reports/item-analysis/;да
+link.good;Связь с остальным тестом: выше этого значения — хорошая;0,30;University of Washington, Understanding Item Analyses: good выше .30;;https://www.washington.edu/assessment/scanning-scoring/scoring/reports/item-analysis/;да
+link.rival;С какой связи другой вариант похож на верный;0,20;Penn State, Understanding Your Exam Analysis Report: для верного ответа желательно больше .20;;https://www.schreyerinstitute.psu.edu/scanning/UnderstandingExamAnalysisReport;да
+rival.share;Сколько сильных работ, %, должны выбрать другой вариант, чтобы сомневаться в ключе;40;Правило вуза;;;нет
+option.unused;Вариант выбирают реже, % ответов, — он не работает;5;Tarrant, Ware, Mohammed. BMC Medical Education, 2009, 9:40;;https://bmcmededuc.biomedcentral.com/articles/10.1186/1472-6920-9-40;да
+easy;С какой доли верных, %, вопрос считается слишком лёгким;95;Правило вуза;;;нет
+mismatch;Обратная связь у стольких вопросов, %, — проверить сам файл ответов;25;Правило вуза;;;нет
+similarity;С какого сходства текста, %, вопросы считаются почти одинаковыми;90;Правило вуза;;;нет
+long.ratio;Верный ответ длиннее самого длинного из остальных, раз;1,5;Правило вуза. Сам признак описан: Rodríguez-Díez и др., BMC Medical Education, 2016, 16:47;;https://bmcmededuc.biomedcentral.com/articles/10.1186/s12909-016-0559-7/tables/1;нет
+long.signs;На сколько знаков верный ответ при этом длиннее, не меньше;20;Правило вуза;;;нет
+key.level;Уровень значимости для распределения ключей, %;1;NIST/SEMATECH e-Handbook of Statistical Methods, 1.3.6.7.4: таблица хи-квадрат, 0.01;;https://www.itl.nist.gov/div898/handbook/eda/section3/eda3674.htm;да
+key.excess;Во сколько раз самый частый ключ встречается чаще, чем при равномерном распределении, не меньше;1,2;Правило вуза;;;нет
+appeal;Основания апелляции по содержанию вопроса на ЕНТ (на внутренние экзамены вуза не распространяются);ответ не совпадает с кодом верных ответов, верного ответа нет или их больше одного;п. 68 Правил проведения ЕНТ, приказ № 204 от 02.05.2017;26.02.2026 (№ 99);https://old.adilet.zan.kz/rus/docs/V1700015173;да

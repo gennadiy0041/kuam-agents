@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Запас по лицензионным требованиям: презентация агента</title>
+<meta name="description" content="Агент показывает по каждому направлению долю штатных преподавателей со степенью, порог сейчас и с 16.02.2027 и сколько специалистов нужно. Показ на вымышленных данных.">
+<meta name="theme-color" content="#081b33">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;700&amp;family=Sofia+Sans+Extra+Condensed:wght@800&amp;display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* запасные системные шрифты, подогнанные по ширине: без сети вёрстка не разъезжается */
+@font-face{font-family:'Num запас';src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold'),local('Roboto Bold');size-adjust:64%;font-weight:800}
+@font-face{font-family:'Txt запас';src:local('Segoe UI'),local('Arial'),local('Liberation Sans'),local('Roboto');size-adjust:88%;font-weight:400}
+@font-face{font-family:'Txt запас';src:local('Segoe UI Bold'),local('Arial Bold'),local('Liberation Sans Bold'),local('Roboto Bold');size-adjust:86%;font-weight:700}
+@property --lv{syntax:'<number>';inherits:true;initial-value:0}
+@property --th{syntax:'<number>';inherits:true;initial-value:0}
+:root{--night:#081b33;--deep:#051226;--water:#17559b;--foam:#a9d3f8;--ink:#0a2342;--paper:#fff;--mist:#dfe8f1;--signal:#ff6a1a;
+--num:'Sofia Sans Extra Condensed','Num запас','Arial Narrow',sans-serif;--txt:'Fira Sans Condensed','Txt запас','Segoe UI',Arial,sans-serif;--rail:0px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{font:400 17px/1.42 var(--txt);background:var(--night);color:var(--ink)}
+ul,ol{list-style:none}.gauge i{font-style:normal}
+h1,h2,h3{font-family:var(--num);font-weight:800;line-height:.96;text-wrap:balance}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.dark{background:var(--night);color:#fff}.light{background:var(--paper);color:var(--ink)}
+.slide{transition:--lv .8s cubic-bezier(.3,.7,.2,1),--th .8s cubic-bezier(.3,.7,.2,1)}
+.tank{transition:--lv .7s cubic-bezier(.3,.7,.2,1),--th .7s cubic-bezier(.3,.7,.2,1)}
+
+/* рейка */
+.gauge{position:absolute;overflow:hidden;background:#fff;color:var(--ink)}
+.gauge .marks{position:absolute;inset:0;width:100%;height:100%;fill:var(--ink)}
+.gauge i{position:absolute;left:0;width:52%;text-align:center;font:800 20px/1 var(--num);transform:translateY(50%)}
+.gauge b{position:absolute;left:0;right:0}
+.tint{bottom:0;height:calc(var(--lv)*1%);background:rgba(40,115,195,.46)}
+.gauge .g-lack,.gauge .g-thr{left:54%}
+.g-lack{bottom:calc(var(--lv)*1%);height:calc(max(0,var(--th) - var(--lv))*1%);background:var(--signal);mix-blend-mode:multiply}
+.g-thr{bottom:calc(var(--th)*1%);height:4px;background:var(--ink)}
+.light .gauge{box-shadow:0 0 0 2px var(--ink)}
+
+/* вода, нехватка, порог */
+.water,.lack,.thr{position:absolute;left:0;right:0}
+.water{bottom:0;height:calc(var(--lv)*1%);background:var(--water)}
+.lack{bottom:calc(var(--lv)*1%);height:calc(max(0,var(--th) - var(--lv))*1%);background:var(--signal)}
+.thr{bottom:calc(var(--th)*1%);height:3px;background:#fff}.light .thr{background:var(--ink)}
+.lvl{display:none}.lvl .tri{fill:var(--tri,var(--ink))}.lvl .ln{stroke:#fff;stroke-width:2.6;fill:none}
+.res span{display:inline-block;padding:.12em .42em .16em;background:#fff;color:var(--ink);font:800 1em/1.05 var(--num)}
+.low .res span,.below .res span{background:var(--signal)}
+button{font:700 17px/1 var(--txt);color:inherit;background:none;border:2px solid currentColor;border-radius:0;padding:12px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+button:hover{background:rgba(255,255,255,.16)}button[aria-pressed=true]:hover{background:#fff}
+html:not(.js) .ctl,html:not(.js) .tot,html:not(.js) .rail{display:none!important}html:not(.js) .stage{right:0!important}
+.cells .yes{background:var(--water);color:#fff}.cells .one{background:var(--signal);font-weight:700}.cells .no{background:var(--mist)}
+
+/* ползунок */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:var(--foam)}
+input[type=range]::-moz-range-track{height:8px;background:var(--foam)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:42px;margin-top:-17px;background:#fff;border:5px solid var(--water);border-radius:0}
+input[type=range]::-moz-range-thumb{width:20px;height:32px;background:#fff;border:5px solid var(--water);border-radius:0}
+input[type=range]:focus-visible{outline-offset:-3px;box-shadow:none}
+.ticks{display:flex;justify-content:space-between;font:800 20px/1 var(--num)}.ticks span{width:30px;text-align:center}
+.rail{display:none}
+.sheet{background:#fff;color:var(--ink)}
+.blank{display:flex;gap:14px;flex-wrap:wrap}.blank span{flex:1;min-width:130px;border-bottom:2px solid var(--ink);padding-bottom:3px;font-weight:700}
+
+/* телефон: обычная страница */
+@media screen and (max-width:700px){
+.stage{position:relative;padding:44px 18px 48px;display:flow-root}
+h1{font-size:49px;line-height:.92}h2{font-size:38px;margin-bottom:22px}h3{font-size:28px;margin-bottom:4px}
+.stage>.gauge{left:0;top:0;bottom:0;width:50px}.gauge i{font-size:17px}
+.s1 .stage,.s2 .stage,.s9 .stage{padding-left:68px}
+.s4 .stage>.gauge,.s7 .stage>.gauge,.s8 .stage>.gauge,.s10 .stage>.gauge,.s5 .stage>.gauge{display:none}
+.stage>.water,.stage>.lack,.stage>.thr,.time>.water,.time>.lack,.time>.thr{display:none}
+.band{background:var(--signal);color:var(--ink);font:800 22px/1.05 var(--num);padding:10px 12px;margin:22px 0}
+.s1 .tag{font-size:21px;line-height:1.3}.s1 .kk{margin:14px 0 26px}.s1 .big b{display:block;font:800 104px/.85 var(--num)}.s1 .disc{margin-top:30px;font-size:15px}
+.new{font-weight:700}
+.wet{background:var(--water);color:#fff;padding:20px 16px;margin:18px 0}
+.dates b{display:block;font:800 36px/1 var(--num)}.dim{margin:14px 0;padding-left:14px;border-left:3px solid var(--foam)}
+.well{position:relative;height:500px;margin:26px 0;border-right:2px solid var(--ink)}.well .gauge{left:0;top:0;bottom:0;width:58px}
+.s3 .say{position:absolute;left:72px;right:10px}.s3 .up{bottom:calc(60% + 10px)}.s3 .mid{bottom:55%;height:5%;display:flex;align-items:center;font:800 18px/1 var(--num)}
+.s3 .down{top:calc(45% + 14px);color:#fff}.s3 .down p+p{margin-top:12px}
+.get li{padding:9px 0;border-top:2px solid var(--ink)}
+.s4 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.s4 .tot{font:800 24px/1 var(--num);margin-bottom:22px}
+.tank{padding:18px 0;border-top:2px solid rgba(255,255,255,.4)}.tank .vol{position:relative;height:28px;background:rgba(255,255,255,.14);margin-bottom:12px}
+.tank .water{top:0;right:auto;height:auto;width:calc(var(--lv)*1%);background:#3f8fe0}.tank .lack{top:0;bottom:0;height:auto;right:auto;left:calc(var(--lv)*1%);width:calc(max(0,var(--th) - var(--lv))*1%)}
+.tank .thr{left:calc(var(--th)*1%);right:auto;top:-6px;bottom:-6px;width:4px;height:auto}.tank .thr span{display:none}
+.info{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:start}.nm{font:800 22px/1.02 var(--num)}.num{font:800 40px/.9 var(--num);text-align:right}.cnt{font-size:15px}.info .res{font-size:20px;text-align:right}
+.s5 .file b,.s5 .rest b{display:block}.calc{font:800 62px/1 var(--num);margin:18px 0}.rest p{margin-bottom:14px}
+.cells{margin-top:24px}.cells li{display:flex;justify-content:space-between;gap:10px;padding:3px 12px;font-size:15px;margin-bottom:2px}
+.s6 .well{height:420px;border-right:0;margin-bottom:12px}.s6 .well .big{position:absolute;left:76px;top:44px;font:800 88px/.85 var(--num)}.s6 .well .res{position:absolute;left:76px;top:136px;font-size:25px}.s6 .well .new{position:absolute;right:8px;bottom:calc(var(--th)*1% + 6px)}
+.s6 .panel .ctl:not(.slider){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.formula{font:800 32px/1.05 var(--num);margin:22px 0 8px}.zoom{font-size:15px}
+.also p{margin-bottom:12px}.sheet{padding:24px 18px;margin-top:20px;font-size:16px}.sheet>*+*{margin-top:12px}.sheet li{padding-left:18px;text-indent:-18px}.sheet li::before{content:'— '}.blank{margin-top:22px!important}
+.s8 .row>div+div{margin-top:18px}.s8 .cap{font-weight:700;margin-bottom:14px}.s8 .wet{margin:26px -18px -48px;padding:28px 18px 44px}
+.empty{font:800 26px/1.05 var(--num);padding-top:12px;border-top:3px dashed var(--ink);margin-bottom:26px}.about p{margin-bottom:14px}.diff{margin-top:8px}
+.s10 dl>div{margin-bottom:16px}.s10 dt{font:800 25px/1.1 var(--num)}.links{margin-top:28px}.links a{display:block;font:800 26px/1 var(--num);padding:14px 0;border-bottom:2px solid #fff;text-decoration:none}.links .main{background:#fff;color:var(--ink);padding:16px 14px}
+}
+
+/* компьютер: один слайд — один экран */
+@media screen and (min-width:701px){
+:root{--u:min(1vw,1.7778vh);--rail:max(54px,calc(var(--u)*5));--h5:5svh}
+.js body{overflow:hidden}.js .slide{position:absolute;inset:0;visibility:hidden}.js .slide.on{visibility:visible}
+.js .rail{position:fixed;z-index:5;right:0;top:0;bottom:0;width:var(--rail);background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u)*1.2) 0}
+.rail>button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center}.rail>button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3}.rail>button:disabled{opacity:.35;cursor:default}
+.rail ol{display:flex;flex-direction:column;flex:1;width:100%;margin:calc(var(--u)*1.4) 0}.rail li{flex:1;display:flex}
+.rail li button{flex:1;min-height:0;border:0;padding:0;display:flex;align-items:center;justify-content:flex-end}.rail li button::after{content:'';width:38%;height:3px;background:#7f9cc0}
+.rail li button:hover::after{background:#fff;width:55%}.rail li button[aria-current]::after{width:100%;height:6px;background:#fff}
+.rail p{font:800 max(17px,calc(var(--u)*1.7))/1 var(--num);margin-bottom:var(--u)}
+.slide.on .stage>:not(.gauge,.water,.lack,.thr,.time,.well,.tanks,.lvl){animation:rise .55s both}
+}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+@media print{
+@page{size:1280px 720px;margin:0}
+:root{--u:12.8px;--rail:0px;--h5:36px}
+.rail{display:none!important}
+.slide{width:1280px;height:720px!important;break-after:page;break-inside:avoid;visibility:visible!important;position:relative!important}
+.slide:last-of-type{break-after:auto}*{transition:none!important;animation:none!important}
+}
+@media screen and (min-width:701px),print{
+.only-p{display:none}
+.slide{position:relative;height:100svh;overflow:hidden;font-size:max(16px,calc(var(--u)*1.5))}
+.stage{position:absolute;inset:0 var(--rail) 0 0}
+.stage>*,.time>*,.well>*{position:absolute}
+.gauge{top:0;bottom:0;width:calc(var(--u)*10);left:calc(var(--u)*4)}.gauge i{font-size:calc(var(--u)*3.5)}
+h2{font-size:calc(var(--u)*5.4)}h3{font-size:calc(var(--u)*3.2)}
+.lvl{display:block;width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);bottom:calc(var(--lv)*1% - var(--u)*.78);left:calc(var(--u)*15.4)}
+button{font-size:max(15px,calc(var(--u)*1.35));padding:0 calc(var(--u)*1.2);min-height:max(40px,calc(var(--u)*3.4))}
+.band{display:flex;align-items:center;bottom:55%;height:5%;color:var(--ink);font:800 calc(var(--u)*2.1)/1 var(--num);white-space:nowrap}
+.water{border-top:2px solid var(--foam)}
+/* 1 */
+.s1 h1{left:calc(var(--u)*18.6);bottom:calc(60% + var(--u)*1.6);font-size:calc(var(--u)*9.4);line-height:.86;text-wrap:initial}
+.s1 .band{left:calc(var(--u)*19)}
+.s1 .lead{left:calc(var(--u)*19);top:calc(45% + var(--u)*3);width:calc(var(--u)*37)}.s1 .tag{font-size:calc(var(--u)*2.35);line-height:1.3}.s1 .kk{font-size:calc(var(--u)*1.9);margin-top:calc(var(--u)*2);color:var(--foam)}
+.s1 .big{right:calc(var(--u)*4);top:calc(45% + var(--u)*2.4);width:calc(var(--u)*31)}.s1 .big b{display:block;font:800 calc(var(--u)*17)/.8 var(--num);margin-bottom:var(--u)}
+.s1 .disc{left:calc(var(--u)*19);bottom:calc(var(--u)*2.6);font-size:max(14px,calc(var(--u)*1.25))}
+/* 2 */
+.s2 h2{left:calc(var(--u)*17);top:calc(var(--u)*4.4);width:calc(var(--u)*70)}
+.time{left:calc(var(--u)*14);right:0;top:0;bottom:0}.time .lack,.time .thr{left:11.9%}
+.time .lvl{left:calc(11.9% + var(--u)*1.2)}
+.now{left:0;width:11.9%;top:50%;border-top:3px solid #fff;color:#fff;padding:calc(var(--u)*.5) 0 0 calc(var(--u)*.9);font-size:max(15px,calc(var(--u)*1.3));line-height:1.25}.now b{display:block;font:800 calc(var(--u)*2.1)/1.05 var(--num);white-space:nowrap}
+.s2 .new{right:calc(var(--u)*4);bottom:calc(60% + var(--u)*.6);font:800 calc(var(--u)*2.6)/1 var(--num)}
+.time .band{left:calc(11.9% + var(--u)*4.8)}
+.dates{inset:0;color:#fff;pointer-events:none}.dates p{position:absolute}.dates b{display:block;font:800 calc(var(--u)*4.4)/1 var(--num)}
+.d1,.d2{top:40%;height:calc(20% + var(--u)*8);padding:calc(var(--h5) + var(--u)*1.6) calc(var(--u)*1.3) 0;width:calc(var(--u)*29)}
+.d1{left:11.9%;border-left:3px solid #fff}.d2{right:11.9%;border-right:3px solid #fff;text-align:right}
+.dim{left:calc(11.9% + 3px);right:calc(11.9% + 3px);top:calc(60% + var(--u)*5.4);border-top:2px solid var(--foam);text-align:center}
+.dim::before,.dim::after{content:'';position:absolute;top:calc(var(--u)*-.55 - 1px);border:calc(var(--u)*.55) solid transparent}.dim::before{left:0;border-right:calc(var(--u)*1.3) solid var(--foam);border-left:0}.dim::after{right:0;border-left:calc(var(--u)*1.3) solid var(--foam);border-right:0}
+.dim span{display:inline-block;transform:translateY(-50%);background:var(--water);padding:0 calc(var(--u)*1.2);font:800 calc(var(--u)*2.2)/1 var(--num)}
+.why{left:calc(var(--u)*24.9);bottom:calc(var(--u)*3);width:calc(var(--u)*56);color:#fff}
+/* 3 */
+.s3 h2{left:calc(var(--u)*4);top:calc(var(--u)*4.4);width:calc(var(--u)*24);font-size:calc(var(--u)*4.9)}
+.put{left:calc(var(--u)*4);bottom:calc(var(--u)*4);width:calc(var(--u)*22);border-top:3px solid var(--ink);padding-top:calc(var(--u)*1.2)}
+.s3 h3{margin-bottom:calc(var(--u)*.5)}
+.s3 .well{left:calc(var(--u)*31);width:calc(var(--u)*36);top:0;bottom:0;border-right:3px solid var(--ink)}.s3 .gauge{left:0}
+.say{left:calc(var(--u)*11.6);right:var(--u)}.say.up{bottom:calc(60% + var(--u)*1)}.say.mid{bottom:55%;height:5%;display:flex;align-items:center;font:800 calc(var(--u)*2)/1 var(--num);white-space:nowrap}
+.say.down{top:calc(45% + var(--u)*1.6);color:#fff}.say.down p+p{margin-top:calc(var(--u)*1.4)}
+.get{left:calc(var(--u)*71);right:calc(var(--u)*3);bottom:calc(var(--u)*4)}.get li{padding:var(--u) 0;border-top:2px solid var(--ink);font:800 calc(var(--u)*2.05)/1.05 var(--num)}
+/* 4 */
+.tanks{left:calc(var(--u)*14);right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.tank{position:relative;border-left:3px solid var(--deep)}.vol{position:absolute;inset:0}
+.tank .thr span{position:absolute;right:var(--u);top:calc(var(--u)*.6);font:800 calc(var(--u)*1.9)/1 var(--num);white-space:nowrap}.tank.low .thr span{top:auto;bottom:calc(var(--u)*.7)}
+.info{position:absolute;left:calc(var(--u)*1.3);right:calc(var(--u)*.6);bottom:calc(var(--u)*1.1)}.nm{font:800 calc(var(--u)*1.75)/1.02 var(--num)}
+.num{font:800 calc(var(--u)*5.1)/.92 var(--num);margin-top:calc(var(--u)*.3)}.cnt{font-size:max(14px,calc(var(--u)*1.2));line-height:1.2}.info .res{font-size:calc(var(--u)*2);margin-top:calc(var(--u)*.35)}
+.head{left:calc(var(--u)*17);top:calc(var(--u)*3.8);width:calc(var(--u)*56.5);z-index:2}.head h2{font-size:calc(var(--u)*4.7)}
+.head .ctl{display:flex;margin-top:calc(var(--u)*1.5)}.head .ctl button+button{border-left:0}
+.tot{position:absolute;right:0;bottom:calc(var(--u)*.7);font:800 calc(var(--u)*2.2)/1 var(--num)}
+/* 5 */
+.s5 h2{left:calc(var(--u)*4);top:calc(var(--u)*3.8);width:calc(var(--u)*42);font-size:calc(var(--u)*5)}
+.s5 .file{left:calc(var(--u)*4);width:calc(var(--u)*40);bottom:calc(55% + var(--u)*1)}
+.s5 .file b,.rest b{display:block;font:800 calc(var(--u)*2)/1.1 var(--num)}
+.calc{left:calc(var(--u)*4);width:calc(var(--u)*44);top:45%;border-top:3px solid var(--water);padding-top:var(--u);font:800 calc(var(--u)*8.4)/.95 var(--num);color:var(--water);white-space:nowrap}
+.rest{left:calc(var(--u)*4);width:calc(var(--u)*40);bottom:calc(var(--u)*3)}.rest p+p{margin-top:calc(var(--u)*1.4)}
+.s5 .gauge{left:calc(var(--u)*48)}
+.cells{left:calc(var(--u)*58);right:0;top:0;bottom:0;display:grid;grid-template-rows:repeat(20,1fr)}
+.cells li{display:flex;align-items:center;gap:calc(var(--u)*2);padding:0 calc(var(--u)*1.6);font-size:max(14px,calc(var(--u)*1.3));line-height:1;box-shadow:inset 0 2px 0 #fff}.cells li span:first-child{width:calc(var(--u)*7)}
+/* 6 */
+.panel{left:calc(var(--u)*4);top:calc(var(--u)*4.4);width:calc(var(--u)*36)}.panel .ctl{display:flex;margin-top:calc(var(--u)*2.6)}.panel .ctl button{flex:1;white-space:nowrap}.panel .ctl button+button{border-left:0}
+.panel .slider{display:block}.slider label{font-size:calc(var(--u)*1.7)}.slider label b{font:800 calc(var(--u)*3)/1 var(--num)}.ticks{font-size:calc(var(--u)*1.9)}
+.formula{font:800 calc(var(--u)*3.7)/1 var(--num);margin-top:calc(var(--u)*2.8);white-space:nowrap}.hint{margin-top:var(--u);min-height:2.9em}
+.zoom{left:calc(var(--u)*4);bottom:calc(var(--u)*2.8);width:calc(var(--u)*36);font-size:max(14px,calc(var(--u)*1.2));color:var(--foam)}
+.s6 .well{left:calc(var(--u)*44);right:0;top:0;bottom:0}.s6 .gauge{left:0}.s6 .lvl{left:calc(var(--u)*11.2);--tri:#fff}.s6.below .lvl{--tri:var(--ink)}
+.s6 .big{left:calc(var(--u)*14.2);top:calc(var(--u)*4.6);font:800 calc(var(--u)*13.8)/.8 var(--num);white-space:nowrap}.s6 .res{left:calc(var(--u)*14.5);top:calc(var(--u)*18);font-size:calc(var(--u)*3.6)}
+.s6 .new{right:calc(var(--u)*2);bottom:calc(var(--th)*1% + var(--u)*.7);font:800 calc(var(--u)*2.6)/1 var(--num)}
+.s6:not(.below) .new{bottom:auto;top:calc((100 - var(--th))*1% + var(--u)*.7)}
+/* 7 */
+.s7 h2{left:calc(var(--u)*17);top:calc(var(--u)*3.4);width:calc(var(--u)*32);font-size:calc(var(--u)*4.6)}
+.also{left:calc(var(--u)*17);width:calc(var(--u)*28);top:calc(39.13% + var(--u)*2.4)}.also p+p{margin-top:calc(var(--u)*1.6)}.also p:first-child{font:800 calc(var(--u)*3)/1.05 var(--num)}
+.sheet{left:calc(var(--u)*51);right:calc(var(--u)*4);top:calc(var(--u)*4);bottom:0;padding:calc(var(--u)*3) calc(var(--u)*3.4)}.sheet>*+*{margin-top:calc(var(--u)*1.35)}.sheet .to{font-size:max(14px,calc(var(--u)*1.2))}.sheet h3{font-size:calc(var(--u)*4)}
+.sheet li{padding-left:1.3em;position:relative}.sheet li+li{margin-top:.35em}.sheet li::before{content:'—';position:absolute;left:0}.sheet .blank{margin-top:calc(var(--u)*3.2)}
+/* 8 */
+.s8 .gauge{left:auto;right:calc(var(--u)*3)}
+.s8 h2{left:calc(var(--u)*4);top:calc(var(--u)*3.8);width:calc(var(--u)*72);font-size:calc(var(--u)*4.8)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*3)}.s8 .top,.s8 .wet{left:calc(var(--u)*4);width:calc(var(--u)*74)}
+.s8 .top{bottom:calc(55% + var(--u)*1.4)}.s8 .wet{top:calc(45% + var(--u)*2.4);color:#fff}.s8 .cap{font-size:calc(var(--u)*1.9);margin-bottom:calc(var(--u)*2.6);padding-bottom:calc(var(--u)*1.2);border-bottom:2px solid var(--foam)}
+.s8 .wet .row p{font-size:max(16px,calc(var(--u)*1.65))}.s8 .wet h3{font-size:calc(var(--u)*4);margin-bottom:calc(var(--u)*.8)}
+/* 9 */
+.s9 h2{left:calc(var(--u)*4);top:calc(var(--u)*4.4);width:calc(var(--u)*35);font-size:calc(var(--u)*5.8)}
+.s9 .gauge{left:calc(var(--u)*43);width:calc(var(--u)*13)}.s9 .gauge i{font-size:calc(var(--u)*4.4)}
+.empty{left:calc(var(--u)*56);right:calc(var(--u)*4);top:calc(var(--u)*7);border-top:3px dashed var(--ink);padding:calc(var(--u)*1.2) 0 0 calc(var(--u)*3);font:800 calc(var(--u)*4.2)/1 var(--num)}
+.about{left:calc(var(--u)*59);right:calc(var(--u)*4);bottom:calc(var(--u)*4)}.about p{margin-top:calc(var(--u)*1.2)}.about h3{font-size:calc(var(--u)*3.8)}
+.diff{left:calc(var(--u)*4);bottom:calc(var(--u)*4);width:calc(var(--u)*32);border-top:3px solid var(--ink);padding-top:calc(var(--u)*1.2)}
+/* 10 */
+.s10 h2{left:calc(var(--u)*18.6);bottom:calc(60.87% + var(--u)*2);width:calc(var(--u)*68);font-size:calc(var(--u)*6.8);line-height:.92}
+.s10 dl{left:calc(var(--u)*19);top:calc(39.13% + var(--u)*2.8);width:calc(var(--u)*33)}.s10 dl>div+div{margin-top:calc(var(--u)*1.7)}.s10 dt{font:800 calc(var(--u)*2.5)/1.1 var(--num);color:var(--foam)}
+.links{left:calc(var(--u)*58);right:calc(var(--u)*4);top:calc(39.13% + var(--u)*3)}.links a{display:block;font:800 calc(var(--u)*3)/1 var(--num);padding:calc(var(--u)*1.3) 0;border-bottom:2px solid #fff;text-decoration:none}.links a:hover{background:rgba(255,255,255,.12)}
+.links .main{background:#fff;color:var(--ink);padding:calc(var(--u)*1.7) calc(var(--u)*1.6);font-size:calc(var(--u)*3.6)}.links .main:hover{background:var(--mist)}
+}
+@media screen and (min-width:701px) and (max-aspect-ratio:5/4){.tot{bottom:auto;right:auto;left:0;top:calc(100% + var(--u)*1.5)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="m" d="M54 990.0h46v10.0h-46zM54 970.0h46v10.0h-46zM54 950.0h46v10.0h-46zM90 950.0h10v50.0h-10zM54 930.0h46v10.0h-46zM54 910.0h46v10.0h-46zM54 900.0h10v50.0h-10zM54 890.0h46v10.0h-46zM54 870.0h46v10.0h-46zM54 850.0h46v10.0h-46zM90 850.0h10v50.0h-10zM54 830.0h46v10.0h-46zM54 810.0h46v10.0h-46zM54 800.0h10v50.0h-10zM54 790.0h46v10.0h-46zM54 770.0h46v10.0h-46zM54 750.0h46v10.0h-46zM90 750.0h10v50.0h-10zM54 730.0h46v10.0h-46zM54 710.0h46v10.0h-46zM54 700.0h10v50.0h-10zM54 690.0h46v10.0h-46zM54 670.0h46v10.0h-46zM54 650.0h46v10.0h-46zM90 650.0h10v50.0h-10zM54 630.0h46v10.0h-46zM54 610.0h46v10.0h-46zM54 600.0h10v50.0h-10zM54 590.0h46v10.0h-46zM54 570.0h46v10.0h-46zM54 550.0h46v10.0h-46zM90 550.0h10v50.0h-10zM54 530.0h46v10.0h-46zM54 510.0h46v10.0h-46zM54 500.0h10v50.0h-10zM54 490.0h46v10.0h-46zM54 470.0h46v10.0h-46zM54 450.0h46v10.0h-46zM90 450.0h10v50.0h-10zM54 430.0h46v10.0h-46zM54 410.0h46v10.0h-46zM54 400.0h10v50.0h-10zM54 390.0h46v10.0h-46zM54 370.0h46v10.0h-46zM54 350.0h46v10.0h-46zM90 350.0h10v50.0h-10zM54 330.0h46v10.0h-46zM54 310.0h46v10.0h-46zM54 300.0h10v50.0h-10zM54 290.0h46v10.0h-46zM54 270.0h46v10.0h-46zM54 250.0h46v10.0h-46zM90 250.0h10v50.0h-10zM54 230.0h46v10.0h-46zM54 210.0h46v10.0h-46zM54 200.0h10v50.0h-10zM54 190.0h46v10.0h-46zM54 170.0h46v10.0h-46zM54 150.0h46v10.0h-46zM90 150.0h10v50.0h-10zM54 130.0h46v10.0h-46zM54 110.0h46v10.0h-46zM54 100.0h10v50.0h-10zM54 90.0h46v10.0h-46zM54 70.0h46v10.0h-46zM54 50.0h46v10.0h-46zM90 50.0h10v50.0h-10zM54 30.0h46v10.0h-46zM54 10.0h46v10.0h-46zM54 0.0h10v50.0h-10z"/><path id="z" d="M54 950.0h46v25.0h-46zM54 900.0h46v25.0h-46zM54 875.0h10v125.0h-10zM54 850.0h46v25.0h-46zM54 800.0h46v25.0h-46zM54 750.0h46v25.0h-46zM90 750.0h10v125.0h-10zM54 700.0h46v25.0h-46zM54 650.0h46v25.0h-46zM54 625.0h10v125.0h-10zM54 600.0h46v25.0h-46zM54 550.0h46v25.0h-46zM54 500.0h46v25.0h-46zM90 500.0h10v125.0h-10zM54 450.0h46v25.0h-46zM54 400.0h46v25.0h-46zM54 375.0h10v125.0h-10zM54 350.0h46v25.0h-46zM54 300.0h46v25.0h-46zM54 250.0h46v25.0h-46zM90 250.0h10v125.0h-10zM54 200.0h46v25.0h-46zM54 150.0h46v25.0h-46zM54 125.0h10v125.0h-10zM54 100.0h46v25.0h-46zM54 50.0h46v25.0h-46zM54 0.0h46v25.0h-46zM90 0.0h10v125.0h-10z"/></defs></svg>
+<main>
+<section class="slide dark s1" id="oblozhka" data-lv="55" data-th="60" style="--lv:55;--th:60" aria-label="Обложка">
+<div class="stage">
+<div class="water"></div><div class="lack"></div><div class="thr"></div><div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div><svg class="lvl" viewBox="0 0 40 40" aria-hidden="true"><path class="tri" d="M2 3h36L20 28z"/><path class="ln" d="M7 32h26M13 37h14"/></svg>
+<h1>Запас по&nbsp;лицензионным требованиям</h1>
+<p class="band">Пример: с&nbsp;16.02.2027 до&nbsp;порога 60&nbsp;% не&nbsp;хватает трёх специалистов</p>
+<div class="lead"><p class="tag">Показывает по&nbsp;каждому направлению, сколько специалистов нужно и&nbsp;к&nbsp;какой дате</p>
+<p class="kk" lang="kk">Лицензиялық талаптар бойынша қор</p></div>
+<p class="big"><b>55&nbsp;%</b><span>штатных преподавателей со&nbsp;степенью на&nbsp;направлении «Педагогика и&nbsp;психология»</span></p>
+<p class="disc">Инициативный проект, не&nbsp;официальная страница университета. Данные вымышлены</p>
+</div>
+</section>
+<section class="slide light s2" id="porog" data-lv="55" data-th="60" style="--lv:55;--th:60" aria-label="Что меняется">
+<div class="stage">
+<div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<h2>Порог для педагогических направлений бакалавриата растёт с&nbsp;50 до&nbsp;60&nbsp;%</h2>
+<div class="time"><div class="water"></div><div class="lack"></div><div class="thr"></div><svg class="lvl" viewBox="0 0 40 40" aria-hidden="true"><path class="tri" d="M2 3h36L20 28z"/><path class="ln" d="M7 32h26M13 37h14"/></svg>
+<p class="now"><b>порог 50&nbsp;%</b> сейчас</p>
+<p class="new">с&nbsp;16.02.2027 порог 60&nbsp;%</p>
+<p class="band">В&nbsp;показе доля 55&nbsp;%: сейчас достаточно, по&nbsp;новому порогу не&nbsp;хватает трёх человек</p>
+<div class="wet dates">
+<p class="d1"><b>16.02.2027</b>начинает действовать новый порог</p>
+<p class="dim"><span>12&nbsp;месяцев на&nbsp;подготовку</span></p>
+<p class="d2"><b>16.02.2028</b>срок для вуза с&nbsp;действующей лицензией</p>
+</div></div>
+<p class="why">Доля штатных преподавателей со&nbsp;степенью&nbsp;— лицензионное требование. Если запас посчитан заранее, приём, обучение и&nbsp;докторантуру можно спланировать спокойно.</p>
+</div>
+</section>
+<section class="slide light s3" id="kak" data-lv="55" data-th="60" style="--lv:55;--th:60" aria-label="Как работает">
+<div class="stage">
+<h2>Один список на&nbsp;входе, справка для ректора на&nbsp;выходе</h2>
+<div class="put"><h3>Положите</h3><p>Список преподавателей по&nbsp;направлениям, Excel или CSV. Вместо ФИО&nbsp;— код.</p></div>
+<div class="well"><div class="water"></div><div class="lack"></div><div class="thr"></div><div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<div class="say up"><h3>Порог</h3><p>берёт из&nbsp;приказа: на&nbsp;дату расчёта и&nbsp;будущий</p></div>
+<p class="say mid">Нехватка: сколько людей добавить</p>
+<div class="say down"><h3>Доля</h3><p>штатные со&nbsp;степенью делятся на&nbsp;всех преподавателей направления, включая совместителей</p>
+<p>Доля выше порога&nbsp;— это запас: сколько человек может уйти</p></div></div>
+<div class="get"><h3>Получите</h3><ul><li>Справку для ректора, Word</li><li>Таблицу долей и&nbsp;запаса, Excel</li><li>Калькулятор «что если», Excel</li><li>Черновик плана мер</li><li>Сроки курсов</li></ul></div>
+</div>
+</section>
+<section class="slide dark s4" id="pokaz" data-lv="0" data-th="-5" style="--lv:0;--th:-5" aria-label="Показ: четыре направления">
+<div class="stage">
+<div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<div class="head"><h2>В&nbsp;показе с&nbsp;16&nbsp;февраля одному направлению не&nbsp;хватит троих</h2>
+<div class="ctl" role="group" aria-label="Какое положение показать"><button type="button" data-s="0" aria-pressed="false">Порог сейчас</button><button type="button" data-s="1" aria-pressed="true">С&nbsp;16.02.2027</button><button type="button" data-s="2" aria-pressed="false">Если уйдёт по&nbsp;одному</button></div>
+<p class="tot" aria-live="polite">Ниже порога: 1&nbsp;из&nbsp;4</p></div>
+<div class="tanks"><div class="tank low" data-d="11" data-a="20" data-p="50,60" style="--lv:55.0000;--th:60"><div class="vol" aria-hidden="true"><div class="water"></div><div class="lack"></div><div class="thr"><span>порог <b class="p">60</b>&nbsp;%</span></div></div><div class="info"><p class="nm">Педагогика и&nbsp;психология</p><p class="num"><b class="v">55</b>&nbsp;%</p><p class="cnt"><span class="c">11&nbsp;из&nbsp;20</span>, бакалавриат<span class="only-p">, порог&nbsp;<span class="p">60</span>&nbsp;%</span></p><p class="res"><span>не&nbsp;хватает&nbsp;3</span></p></div></div><div class="tank" data-d="4" data-a="12" data-p="30,30" style="--lv:33.3333;--th:30"><div class="vol" aria-hidden="true"><div class="water"></div><div class="lack"></div><div class="thr"><span>порог <b class="p">30</b>&nbsp;%</span></div></div><div class="info"><p class="nm">Информационно-<wbr>коммуникационные технологии</p><p class="num"><b class="v">33,33</b>&nbsp;%</p><p class="cnt"><span class="c">4&nbsp;из&nbsp;12</span>, бакалавриат<span class="only-p">, порог&nbsp;<span class="p">30</span>&nbsp;%</span></p><p class="res"><span>запас&nbsp;0</span></p></div></div><div class="tank" data-d="9" data-a="18" data-p="50,50" style="--lv:50.0000;--th:50"><div class="vol" aria-hidden="true"><div class="water"></div><div class="lack"></div><div class="thr"><span>порог <b class="p">50</b>&nbsp;%</span></div></div><div class="info"><p class="nm">Право</p><p class="num"><b class="v">50</b>&nbsp;%</p><p class="cnt"><span class="c">9&nbsp;из&nbsp;18</span>, бакалавриат<span class="only-p">, порог&nbsp;<span class="p">50</span>&nbsp;%</span></p><p class="res"><span>запас&nbsp;0</span></p></div></div><div class="tank" data-d="9" data-a="11" data-p="70,70" style="--lv:81.8182;--th:70"><div class="vol" aria-hidden="true"><div class="water"></div><div class="lack"></div><div class="thr"><span>порог <b class="p">70</b>&nbsp;%</span></div></div><div class="info"><p class="nm">Бизнес и&nbsp;управление</p><p class="num"><b class="v">81,82</b>&nbsp;%</p><p class="cnt"><span class="c">9&nbsp;из&nbsp;11</span>, магистратура<span class="only-p">, порог&nbsp;<span class="p">70</span>&nbsp;%</span></p><p class="res"><span>запас&nbsp;4</span></p></div></div></div>
+</div>
+</section>
+<section class="slide light s5" id="stroka" data-lv="55" data-th="60" style="--lv:55;--th:60" aria-label="От строки к действию">
+<div class="stage">
+<h2>Двадцать строк списка дают долю 55&nbsp;%</h2>
+<p class="file"><b>Файл</b>«Преподаватели по&nbsp;направлениям.xlsx», строки 4–23: «Педагогика и&nbsp;психология». Здесь они сгруппированы по&nbsp;степени.</p>
+<p class="calc">11&nbsp;/&nbsp;20&nbsp;=&nbsp;55&nbsp;%</p>
+<div class="rest"><p><b>Основание</b>Порог 60&nbsp;% с&nbsp;16.02.2027: подпункт 15.1 требований, приказ №&nbsp;4 в&nbsp;редакции приказа №&nbsp;552.</p>
+<p><b>Действие</b>Помочь одному своему получить степень: 12&nbsp;/&nbsp;20&nbsp;= 60&nbsp;%. Или принять троих: 14&nbsp;/&nbsp;23&nbsp;= 60,87&nbsp;%.</p></div>
+<div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<ol class="cells" role="img" aria-label="20 штатных преподавателей: 11 со степенью, 9 без степени. Если степень получит ещё один, доля станет 60 %"><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="no"><span>штатный</span><span>без степени</span></li><li class="one"><span>штатный</span><span>получит степень&nbsp;— будет 60&nbsp;%</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li><li class="yes"><span>штатный</span><span>со&nbsp;степенью</span></li></ol>
+</div>
+</section>
+<section class="slide dark s6 below" id="raschet" data-lv="35.2273" data-th="37.5" style="--lv:35.2273;--th:37.5" aria-label="Расчёт: принять или обучить">
+<div class="stage">
+<div class="panel"><h2>Двоих новых мало, с&nbsp;тремя порог пройден</h2>
+<div class="ctl" role="group" aria-label="Способ"><button type="button" data-m="hire" aria-pressed="true">Принять новых</button><button type="button" data-m="own" aria-pressed="false">Степень получат свои</button></div>
+<div class="ctl slider"><label for="n">Сколько специалистов: <b id="nv">2</b></label><input id="n" type="range" min="0" max="5" step="1" value="2" aria-describedby="formula"><div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+<p class="formula" id="formula" aria-live="polite">(11&nbsp;+&nbsp;2)&nbsp;/&nbsp;(20&nbsp;+&nbsp;2)&nbsp;=&nbsp;59,09&nbsp;%</p>
+<p class="hint">Новый сотрудник увеличивает и&nbsp;число со&nbsp;степенью, и&nbsp;общее число.</p></div>
+<div class="well"><div class="water"></div><div class="lack"></div><div class="thr"></div><div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#z"/></svg><i style="bottom:12.5%">50</i><i style="bottom:37.5%">60</i><i style="bottom:62.5%">70</i><i style="bottom:87.5%">80</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div><svg class="lvl" viewBox="0 0 40 40" aria-hidden="true"><path class="tri" d="M2 3h36L20 28z"/><path class="ln" d="M7 32h26M13 37h14"/></svg>
+<p class="big"><b id="pct">59,09</b>&nbsp;%</p><p class="res"><span id="st">не&nbsp;хватает ещё&nbsp;1</span></p>
+<p class="new">порог 60&nbsp;%</p></div>
+<p class="zoom">«Педагогика и&nbsp;психология», бакалавриат.<br>Шкала крупно: от&nbsp;45 до&nbsp;85&nbsp;%</p>
+</div>
+</section>
+<section class="slide dark s7" id="chernovik" data-lv="60.87" data-th="60" style="--lv:60.87;--th:60" aria-label="Готовый черновик">
+<div class="stage">
+<div class="water"></div><div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<h2>План мер собран, ответственных и&nbsp;сроки вписывает руководство</h2>
+<div class="also"><p>Если принять троих, уровень поднимется до&nbsp;60,87&nbsp;%.</p>
+<p>Ещё агент готовит пояснение на&nbsp;казахском и&nbsp;русском, просьбу кадрам уточнить строки и&nbsp;список курсов, которые пора запланировать.</p></div>
+<article class="sheet"><p class="to">Черновик. Адресат: ректор. Расчёт на&nbsp;21.12.2026</p><h3>План мер по&nbsp;направлениям</h3>
+<p>Проект. Решение о&nbsp;приёме, обучении и&nbsp;сроках принимает руководство.</p>
+<p><b>1. Педагогика и&nbsp;психология, бакалавриат.</b> Доля штатных со&nbsp;степенью 55&nbsp;%, порог 60&nbsp;%, не&nbsp;хватает&nbsp;3. Срок для вуза с&nbsp;действующей лицензией&nbsp;— до&nbsp;16.02.2028.</p>
+<p>Варианты:</p><ul><li>принять штатных со&nbsp;степенью: 3&nbsp;— доля станет 60,87&nbsp;%</li><li>поддержать получение степени своими штатными: 1&nbsp;— доля станет 60&nbsp;%</li></ul>
+<p class="blank"><span>Ответственный:</span><span>Срок:</span></p></article>
+</div>
+</section>
+<section class="slide light s8" id="reshaet" data-lv="55" data-th="-5" style="--lv:55;--th:-5" aria-label="Что решает человек">
+<div class="stage">
+<div class="water"></div><div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<h2>Агент считает доли, решения о&nbsp;людях принимают люди</h2>
+<div class="row top"><div><h3>Юрист</h3><p>подтверждает пороги и&nbsp;порядок подсчёта: люди, а&nbsp;не&nbsp;ставки</p></div>
+<div><h3>Руководство</h3><p>решает о&nbsp;приёме, обучении и&nbsp;других кадровых шагах</p></div>
+<div><h3>Отдел кадров</h3><p>исправляет спорные строки и&nbsp;сверяет расчёт со&nbsp;своим ручным</p></div></div>
+<div class="wet"><p class="cap">Чего агент не&nbsp;делает</p><div class="row">
+<div><h3>Не&nbsp;угадывает</h3><p>В&nbsp;показе 2&nbsp;спорные строки не&nbsp;вошли в&nbsp;расчёт и&nbsp;показаны отдельно</p></div>
+<div><h3>Не&nbsp;берёт ФИО</h3><p>Файл с&nbsp;ФИО, ИИН, датой рождения или возрастом не&nbsp;принимает</p></div>
+<div><h3>Не&nbsp;проверяет всё</h3><p>Публикации, практиков и&nbsp;исследования на&nbsp;базе школ считают отдельно</p></div></div></div>
+</div>
+</section>
+<section class="slide light s9" id="analog" data-lv="0" data-th="-5" style="--lv:0;--th:-5" aria-label="Где похожее уже работает">
+<div class="stage">
+<h2>В&nbsp;Костанайском региональном университете похожий инструмент уже используют</h2>
+<div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<p class="empty">Шкала пуста: эффект в&nbsp;цифрах не&nbsp;опубликован</p>
+<div class="about"><h3>Academic Workload AI</h3><p>Готовит документы по&nbsp;нагрузке кафедр, отчёты по&nbsp;программам и&nbsp;остепенённости, то&nbsp;есть доле преподавателей со&nbsp;степенью.</p>
+<p><a href="https://ksu.edu.kz/ru/ai-sana/">Страница проекта на&nbsp;сайте вуза</a></p></div>
+<p class="diff">Новые пороги и&nbsp;расчёт «что если» добавлены в&nbsp;нашем агенте: на&nbsp;странице вуза их&nbsp;нет.</p>
+</div>
+</section>
+<section class="slide dark s10" id="nachat" data-lv="60.87" data-th="60" style="--lv:60.87;--th:60" aria-label="С чего начать">
+<div class="stage">
+<div class="water"></div><div class="gauge" aria-hidden="true"><svg class="marks" viewBox="0 0 100 1000" preserveAspectRatio="none"><use href="#m"/></svg><i style="bottom:10%">10</i><i style="bottom:20%">20</i><i style="bottom:30%">30</i><i style="bottom:40%">40</i><i style="bottom:50%">50</i><i style="bottom:60%">60</i><i style="bottom:70%">70</i><i style="bottom:80%">80</i><i style="bottom:90%">90</i><b class="tint"></b><b class="g-lack"></b><b class="g-thr"></b></div>
+<h2>Начать можно с&nbsp;одного списка и&nbsp;пилота на&nbsp;4–6&nbsp;недель</h2>
+<dl><div><dt>Файл</dt><dd>Преподаватели по&nbsp;направлениям: код, занятость, степень</dd></div>
+<div><dt>Ведёт</dt><dd>Департамент по&nbsp;академическим вопросам, список даёт отдел кадров</dd></div>
+<div><dt>Польза видна, если</dt><dd>расчёт совпал с&nbsp;ручным, юрист подтвердил порядок подсчёта, план мер пригодился руководству</dd></div></dl>
+<ul class="links"><li><a class="main" href="../../demo/license_margin.html">Открыть живой показ</a></li>
+<li><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/license_margin">Код и&nbsp;описание</a></li>
+<li><a href="../../index.html">Все агенты</a></li>
+<li><a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a></li></ul>
+</div>
+</section>
+</main>
+<nav class="rail" aria-label="Слайды"><button type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l7-7 7 7"/></svg></button><ol></ol><p aria-live="polite">1 / 10</p><button type="button" aria-label="Следующий слайд"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7l7 7 7-7"/></svg></button></nav>
+<script>
+(() => {
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const slides = $$('.slide'), wide = matchMedia('(min-width:701px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+const list = $('.rail ol'), count = slides.length; let cur = 0;
+slides.forEach((s, i) => { const li = document.createElement('li'), b = document.createElement('button'), name = s.getAttribute('aria-label'); b.type = 'button';
+  b.setAttribute('aria-label', `Слайд ${i + 1}: ${name}`); b.title = name; b.onclick = () => go(i); li.append(b); list.append(li); });
+const ticks = $$('button', list), [up, down] = $$('.rail>button');
+
+// Рейка и вода приходят с прошлого слайда на своё новое место
+function flow(from, to) {
+  if (calm.matches || from === to) return;
+  const g = $('.gauge', to), dx = $('.gauge', from).getBoundingClientRect().left - g.getBoundingClientRect().left;
+  g.animate([{transform: `translateX(${dx}px)`}, {transform: 'none'}], {duration: 800, easing: 'cubic-bezier(.3,.7,.2,1)'});
+  for (const e of [to, ...$$('.tank', to)]) {
+    const own = [e.style.getPropertyValue('--lv'), e.style.getPropertyValue('--th')];
+    e.style.transition = 'none'; e.style.setProperty('--lv', from.dataset.lv); if (e === to) e.style.setProperty('--th', from.dataset.th);
+    getComputedStyle(e).getPropertyValue('--lv'); e.offsetWidth;
+    e.style.transition = ''; e.style.setProperty('--lv', own[0]); e.style.setProperty('--th', own[1]);
+  }
+}
+function go(i, keep) {
+  i = Math.max(0, Math.min(count - 1, i)); const from = slides[cur], to = slides[i];
+  from.classList.remove('on'); to.classList.add('on'); cur = i;
+  if (wide.matches) flow(from, to); else if (!keep) to.scrollIntoView();
+  ticks.forEach((t, k) => k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'));
+  $('.rail p').textContent = `${i + 1} / ${count}`; up.disabled = i === 0; down.disabled = i === count - 1;
+  if (!keep) history.replaceState(null, '', '#' + to.id);
+}
+window.deck = {count, go: i => go(i)};
+up.onclick = () => go(cur - 1); down.onclick = () => go(cur + 1);
+const byHash = () => slides.findIndex(s => '#' + s.id === location.hash);
+addEventListener('hashchange', () => { const i = byHash(); if (i >= 0) go(i, true); });
+addEventListener('keydown', e => {
+  if (!wide.matches || e.altKey || e.ctrlKey || e.metaKey || e.target.type === 'range') return;
+  const to = {ArrowRight: cur + 1, ArrowDown: cur + 1, PageDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, PageUp: cur - 1, Home: 0, End: count - 1}[e.key];
+  if (to !== undefined) { e.preventDefault(); go(to); }
+});
+let still = 0, x0 = null;
+addEventListener('wheel', e => { if (!wide.matches || e.ctrlKey || Math.abs(e.deltaY) < 12 || Date.now() < still) return; still = Date.now() + 850; go(cur + Math.sign(e.deltaY)); }, {passive: true});
+addEventListener('touchstart', e => { x0 = e.target.type === 'range' ? null : e.touches[0].clientX; }, {passive: true});
+addEventListener('touchend', e => { if (!wide.matches || x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 60) go(cur - Math.sign(d)); }, {passive: true});
+
+const ru = v => String(Math.round(v * 100) / 100).replace('.', ',');
+const lack = (d, a, p) => Math.max(0, Math.ceil((p * a - 100 * d) / (100 - p)));   // сколько штатных со степенью добавить
+const spare = (d, a, p) => Math.floor((100 * d - p * a) / (100 - p));               // сколько может уйти
+
+// Четыре направления: порог сейчас, новый порог, уход одного в каждом
+const box = $('#pokaz');
+$$('.ctl button', box).forEach(b => b.onclick = () => {
+  const s = +b.dataset.s; let low = 0;
+  $$('.ctl button', box).forEach(o => o.setAttribute('aria-pressed', o === b));
+  $$('.tank', box).forEach(t => {
+    const d = t.dataset.d - (s === 2), a = t.dataset.a - (s === 2), p = +t.dataset.p.split(',')[s ? 1 : 0], under = 100 * d < p * a;
+    low += under; t.classList.toggle('low', under); t.style.setProperty('--lv', d * 100 / a); t.style.setProperty('--th', p);
+    $('.v', t).textContent = ru(d * 100 / a); $$('.p', t).forEach(e => e.textContent = p); $('.c', t).textContent = `${d}\u00a0из\u00a0${a}`;
+    $('.res span', t).textContent = under ? `не\u00a0хватает\u00a0${lack(d, a, p)}` : `запас\u00a0${spare(d, a, p)}`;
+  });
+  $('.tot', box).textContent = `Ниже порога: ${low}\u00a0из\u00a04`;
+});
+
+// Ползунок: 11 со степенью из 20, порог 60 %, шкала от 45 до 85 %
+const calc = $('#raschet'), n = $('#n'); let mode = 'hire';
+function recount() {
+  const k = +n.value, hire = mode === 'hire', d = 11 + k, a = hire ? 20 + k : 20, v = d * 100 / a, under = 100 * d < 60 * a, left = hire ? lack(d, a, 60) : 12 - d;
+  calc.dataset.lv = (v - 45) * 2.5; calc.style.setProperty('--lv', calc.dataset.lv); calc.classList.toggle('below', under);
+  $('#nv').textContent = k; $('#pct').textContent = ru(v);
+  $('#st').textContent = under ? `не\u00a0хватает ещё\u00a0${left}` : 'порог достигнут';
+  $('#formula').textContent = `(11 + ${k}) / ${hire ? `(20 + ${k})` : '20'} = ${ru(v)} %`.replace(/ /g, '\u00a0');
+  $('.hint', calc).textContent = hire ? 'Новый сотрудник увеличивает и\u00a0число со\u00a0степенью, и\u00a0общее число.' : 'Общее число прежнее, растёт только число со\u00a0степенью. Хватит одного.';
+  n.setAttribute('aria-valuetext', `${k}, доля ${ru(v)} %, ${under ? 'ниже порога' : 'порог достигнут'}`);
+}
+n.oninput = recount; n.onpointerup = () => n.blur();
+$$('[data-m]', calc).forEach(b => b.onclick = () => { mode = b.dataset.m; $$('[data-m]', calc).forEach(o => o.setAttribute('aria-pressed', o === b)); recount(); });
+go(Math.max(0, byHash()), true);
+})();
+</script>
+</body>
+</html>

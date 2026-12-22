@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сверка показателей: одно число во всех документах вуза</title>
+<meta name="description" content="Агент сверяет числа в отчёте, самооценке, анкете рейтинга и на сайте с утверждённым паспортом показателей и готовит замены с цитатами. Показ на вымышленных данных.">
+<meta name="theme-color" content="#d0d0cb">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800;900&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+@font-face{font-family:'Цифры запас';src:local('Arial Black'),local('Arial-Black'),local('Roboto Black'),local('Arial Bold');size-adjust:108%;ascent-override:93%;descent-override:21%;line-gap-override:0%}
+@font-face{font-family:'Текст запас';src:local('Segoe UI'),local('Roboto'),local('Arial');size-adjust:106%;font-weight:400}
+@font-face{font-family:'Текст запас';src:local('Segoe UI Semibold'),local('Roboto Medium'),local('Arial Bold');size-adjust:106%;font-weight:600}
+@font-face{font-family:'Текст запас';src:local('Segoe UI Black'),local('Roboto Black'),local('Arial Bold');size-adjust:100%;font-weight:900}
+:root{--con:#d0d0cb;--pale:#e7e7e2;--ink:#0c0c0c;--soft:#393935;--lime:#c8f542;--grey:#93938c;--b:.32rem solid var(--ink);--rail:4.6rem;
+--num:'Rubik Mono One','Цифры запас','Arial Black',sans-serif;--txt:Onest,'Текст запас','Segoe UI',Arial,sans-serif;
+--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 -.3'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 -.22'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23b)'/%3E%3Crect width='420' height='420' filter='url(%23a)' opacity='.42'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:min(1.25vw,2.2222svh);background:var(--con);-webkit-text-size-adjust:100%}
+body{font:400 1.25rem/1.36 var(--txt);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-weight:900;text-wrap:balance}
+h2{font-size:3.3rem;line-height:1;letter-spacing:-.035em}
+h3{font-size:1.45rem;line-height:1.1;letter-spacing:-.02em}
+ul{list-style:none}
+a{color:inherit;text-decoration-thickness:.12em;text-underline-offset:.2em}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;cursor:pointer;text-align:left}
+:focus-visible{outline:.25rem solid var(--ink);outline-offset:.2rem;box-shadow:0 0 0 .2rem #fff}
+.slide{position:relative;background:var(--con) var(--noise);overflow:hidden}
+.n{font-family:var(--num);font-weight:400;letter-spacing:-.05em;white-space:nowrap}
+.n i,.pls i{font-style:normal}
+i.s{display:inline-block;width:.24em}i.c{font-family:var(--txt);font-weight:900;font-size:1.12em;line-height:0;letter-spacing:0}
+small,.sm{font-size:.94rem;line-height:1.35;color:var(--soft)}
+mark{background:var(--lime);color:var(--ink);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sq{display:inline-block;width:.85em;height:.85em;border:.14em solid var(--ink);background:var(--ink);margin-right:.45em;vertical-align:-.06em}
+.sq.l{background:var(--lime)}.sq.w{background:#fff}.sq.g{background:var(--con)}.sq.t{background:var(--grey)}
+/* два оттиска одного показателя: чёрный — паспорт, цветной — документ */
+.pls{--dx:.15em;--dy:.14em;display:grid;justify-content:start;font:400 var(--fs)/.76 var(--num);letter-spacing:-.05em;padding:0 var(--dx) var(--dy) 0;white-space:nowrap}
+.pls span{grid-area:1/1;position:relative;z-index:1}.pls .d{z-index:0}.pls .e{z-index:2}
+.pls .d,.pls .e{transform:translate(var(--dx),var(--dy))}
+.pls .d{color:var(--k,var(--lime));-webkit-text-stroke:.05em var(--ink);paint-order:stroke fill}
+.pls .e{color:transparent;-webkit-text-stroke:.018em var(--k,var(--lime))}
+#problem .pls,#plate .pls,#sum .pls{--dx:.12em;--dy:.31em}
+#plate .pls.t{--dx:.07em;--dy:.12em}#plate .pls.same{--dx:0em;--dy:0em}
+.pls.w{--k:#fff}.pls.t{--k:var(--grey);--dx:.07em;--dy:.07em}.pls.same{--dx:0em;--dy:0em}.pls.same .d,.pls.same .e{visibility:hidden}
+/* 1 */
+#cover .in{padding:1.9rem 3rem 2rem;display:grid;grid-template-rows:auto 1fr auto auto;height:100%}
+#cover .top{display:flex;justify-content:space-between;font-size:1rem;color:var(--soft)}
+#cover .pls{align-self:center}
+#cover .key{display:flex;gap:2.4rem;font-size:1.2rem;font-weight:600;margin-bottom:1.3rem}
+#cover .bot{display:grid;grid-template-columns:auto 1fr;border-top:var(--b);margin:0 -3rem -2rem;}
+#cover h1{font:400 5.9rem/1 'Rubik Mono One','Цифры запас','Arial Black',sans-serif;letter-spacing:-.05em;text-transform:uppercase;padding:1.5rem 2.4rem 1.6rem 3rem}
+#cover .say{background:var(--ink);color:var(--pale);padding:1.5rem 1.5rem 1.4rem 1.7rem;font-size:1.22rem;line-height:1.28;display:flex;flex-direction:column;justify-content:space-between}
+#cover .say b{font-weight:800;color:#fff}
+/* 2 */
+#problem .in{display:grid;height:100%;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr)}
+#problem .in>div{border:solid var(--ink);border-width:0 .32rem .32rem 0;padding:1.5rem 1.8rem;display:flex;flex-direction:column;justify-content:space-between}
+#problem .t{grid-area:1/1/4/3;padding:2.6rem 3rem 2rem!important}
+#problem h2{font-size:3.45rem}
+#problem .m1{grid-area:1/3/3/4;border-right:0!important}#problem .m2{grid-area:3/3/5/4;border-right:0!important}
+#problem .m3{grid-area:4/1/7/2;border-bottom:0!important;background:var(--pale)}#problem .m4{grid-area:5/2/7/4;border-right:0!important;border-bottom:0!important;flex-direction:row!important;align-items:center;gap:2rem}
+#problem .def{grid-area:4/2/5/3;background:var(--ink);color:var(--pale);font-size:1.05rem;line-height:1.35;padding:1rem 1.6rem!important;justify-content:center!important}
+#problem .def b{color:#fff}
+#problem .n{font-size:5.4rem;line-height:.8}#problem .m3 .n{font-size:6.1rem}
+#problem h3+p{margin-top:.3rem}
+/* 3 */
+#how .in{display:grid;grid-template-columns:23fr 27fr 25.5fr;height:100%;align-items:end}
+#how h2{grid-area:1/1/2/3;align-self:start;padding:2.8rem 2rem 0 3rem}
+#how .c{grid-row:1;border:var(--b);border-width:.32rem 0 0 0;padding:1.6rem 2rem 1.8rem;display:flex;flex-direction:column;justify-content:space-between}
+#how .c1{grid-column:1;height:58%;padding-left:3rem;background:var(--pale)}#how .c2{grid-column:2;height:71%;background:var(--ink);color:var(--pale)}#how .c3{grid-column:3;height:100%;border-top:0;border-left:var(--b)}
+#how .n{line-height:.8}#how .c1 .n{font-size:7rem}#how .c2 .n{font-size:11.5rem}
+#how h3{font-size:1.9rem;margin-bottom:.4rem}#how .u{font-weight:800;margin-top:.9rem;font-size:1.25rem!important}
+#how .c3 .pls{--dx:0em;--dy:0em}
+#how .c p,#how .c li{font-size:1.2rem;line-height:1.34}
+#how .c3 li{border-top:.16rem solid var(--ink);padding:.5rem 0}
+/* 4 */
+#wall .in{padding:2.4rem 3rem 1.8rem;height:100%;display:grid;grid-template-rows:auto 1fr auto;gap:1.5rem}
+#wall h2{font-size:3.35rem;white-space:nowrap}
+#wall .rows{display:flex;flex-direction:column;justify-content:space-between}
+#wall .r{display:grid;grid-template-columns:14rem 1fr;gap:1.4rem;align-items:start}
+#wall .r h3{font-size:1.2rem}#wall .r p{font-size:1rem;margin-top:.25rem;white-space:nowrap}#wall .r .n{font-size:1.45rem;letter-spacing:-.08em}
+#wall .bs{display:flex;flex-wrap:wrap;padding:.1rem 0 0 .1rem}
+#wall .bs span{flex:1 1 auto;text-align:center;font:400 1.4rem/3.75rem var(--num);letter-spacing:-.05em;border:.2rem solid var(--ink);margin:-.1rem;padding:0 .75rem;white-space:nowrap}
+#wall .bs em{flex:0 0 100%;height:0}
+#wall .bs .l{background:var(--lime);font-size:1.75rem}#wall .bs .w{background:#fff;font-size:1.75rem}
+#wall .leg{display:flex;gap:2.2rem;align-items:baseline;font-size:1.1rem;border-top:var(--b);padding-top:1rem}
+#wall .leg b{font-weight:800}#wall .leg p:last-child{margin-left:auto}
+/* 5 */
+#compare .in{display:grid;grid-template-columns:20.5rem 1fr;height:100%}
+#list{border-right:var(--b);display:grid;grid-template-rows:repeat(17,1fr);background:var(--pale)}
+#list button{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:0 0 0 1.3rem;font-size:1.02rem;line-height:1.1;font-weight:600;border-bottom:.14rem solid var(--ink)}
+#list button:last-child{border-bottom:0}#list p{align-self:center;padding-left:1.3rem;font-size:.95rem;color:var(--soft)}#list p+button{border-top:.14rem solid var(--ink)}
+#list button b{align-self:stretch;display:grid;place-items:center;width:2.5rem;font:400 1rem/1 var(--num);background:var(--lime);border-left:.14rem solid var(--ink);color:var(--ink);flex:none}
+#list button:hover{background:#fff}
+#list button[aria-pressed=true]{background:var(--ink);color:#fff}
+#list button:focus-visible{outline-offset:-.35rem;outline-color:var(--grey)}
+#compare .rt{padding:1.8rem 0 0;display:grid;grid-template-rows:auto 1fr auto auto;min-width:0}
+#compare h2{font-size:2.2rem;padding:0 2.4rem;white-space:nowrap}
+#plate{align-self:center;padding:0 2.4rem}
+#cap{padding:0 2.4rem 1rem;font-size:1.15rem;line-height:1.35;display:grid;grid-template-columns:1fr 1.25fr;gap:0 2rem;min-height:4.3rem}
+#cap b{font-weight:800}
+#cells{display:grid;grid-template-columns:repeat(4,1fr);border-top:var(--b);height:19.6rem}
+#cells>div{border-right:var(--b);display:flex;flex-direction:column;min-width:0}
+#cells>div:last-child{border-right:0}
+#cells h3{font-size:1.02rem;line-height:1.15;font-weight:800;letter-spacing:-.01em;padding:.65rem .8rem;min-height:3.8rem;border-bottom:.14rem solid var(--ink)}
+#cells .on h3{background:var(--ink);color:#fff}
+#cells .ch{display:flex;flex-wrap:wrap;gap:.35rem;padding:.7rem .8rem .5rem}
+#cells .ch button{font:400 1.02rem/1 var(--num);letter-spacing:-.05em;border:.14rem solid var(--ink);padding:.42rem .45rem;white-space:nowrap}
+#cells .ch .l{background:var(--lime)}#cells .ch .w{background:#fff}#cells .ch .t{background:#b3b3ac}
+#cells .ch [aria-pressed=true]{box-shadow:inset 0 -.28rem 0 var(--ink)}
+#cells .ch button:focus-visible{outline-offset:.05rem}
+#cells mark{background:none;font-weight:800;padding:0}#cells mark.l{background:var(--lime)}#cells mark.w{background:#fff}
+#cells p{padding:0 .8rem;font-size:.95rem;line-height:1.3}
+#cells p.pl{margin-top:auto;padding-bottom:.6rem;font-size:.88rem;color:var(--soft)}
+/* 6 */
+#trace .in{display:grid;height:100%;grid-template-rows:auto 9.4rem 1fr 6rem 10.6rem}
+#trace h2{padding:2.2rem 3rem 1.7rem;font-size:3.1rem}
+#trace .r{display:grid;grid-template-columns:33rem 19.5rem 1fr;border-top:var(--b);min-height:0}
+#trace .r>*{display:flex;flex-direction:column;justify-content:center;padding:.4rem 1.6rem}
+#trace .r>:first-child{text-align:right;padding-left:3rem}
+#trace .r>:nth-child(2){border:solid var(--ink);border-width:0 .32rem;align-items:center;padding:0}
+#trace .q{font-size:1.62rem;line-height:1.12;font-weight:600;letter-spacing:-.02em}
+#trace .n{font-size:5rem;line-height:1}
+#trace .r1>:nth-child(2){background:var(--lime)}
+#trace .r2{background:var(--pale)}#trace .r2 .n{font-size:3rem;line-height:1.2}#trace .r2 p{line-height:3.6rem}
+#trace .r3 .n{font-size:3.4rem}
+#trace .r4{background:var(--ink);color:#fff}#trace .r4 small{color:#cfcfca}#trace .r4>:nth-child(2){border-color:#fff}
+#trace .r small{margin-top:.35rem}
+#trace s{text-decoration-thickness:.12em}
+/* 7 */
+#sum .in{display:grid;height:100%;grid-template-columns:41rem 1fr}
+#sum .a{border-right:var(--b);padding:1.7rem 0 0 3rem;display:grid;grid-template-rows:1fr auto;background:var(--con) var(--noise)}
+#sum .add{display:grid;grid-template-columns:1fr auto;align-items:center;align-content:space-evenly;padding-right:4rem}
+#sum .add dt{font-size:1.2rem;font-weight:600;line-height:1.1}
+#sum .add dd{font:400 3.6rem/1.08 var(--num);letter-spacing:-.05em}
+#sum .tot{border-top:.7rem solid var(--ink);margin-left:-3rem;padding:1.6rem 3rem 1.4rem;background:var(--pale)}
+#sum .tot p{margin-top:.9rem;font-size:1.15rem}
+#sum .z{display:grid;grid-template-rows:auto 1fr}
+#sum h2{padding:2.2rem 2.2rem 1.6rem;font-size:3rem}
+#sum .sh{background:var(--ink);color:var(--pale);padding:1.8rem 2.2rem 1.5rem;display:flex;flex-direction:column;justify-content:space-between}
+#sum .sh .q{font-size:1.5rem;font-weight:600;line-height:1.2;color:#fff}
+#sum .sh .n{font-size:3.2rem;line-height:1}
+#sum .sh .two{display:flex;align-items:flex-end;gap:1.6rem}
+#sum .sh .two .n{font-size:6.6rem;line-height:.8;color:#fff}
+#sum .sh .two .old{font-size:3.6rem;background:var(--lime);color:var(--ink);padding:.35rem .5rem;line-height:1}
+/* 8 */
+#human{background:var(--ink);color:var(--pale)}
+#human .in{display:grid;height:100%;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto}
+#human .big{grid-column:1/3;font:400 14.6rem/.76 var(--num);letter-spacing:-.05em;padding:2.8rem 0 0 2.6rem;color:var(--con);white-space:nowrap}
+#human .big b{font-weight:400;color:transparent;-webkit-text-stroke:.035em #fff;margin-left:.12em}
+#human .why{grid-column:1/3;align-self:center;display:grid;grid-template-columns:1.15fr 1fr;gap:3rem;padding:0 3rem;align-items:center}
+#human h2{font-size:3.3rem;color:#fff}
+#human .why p{font-size:1.35rem}
+#human .col{border-top:.32rem solid var(--con);padding:1.3rem 3rem 1.7rem;min-height:14.2rem}
+#human .col+.col{border-left:.32rem solid var(--con)}
+#human .col.h{background:var(--con) var(--noise);color:var(--ink)}
+#human h3{font-size:1.7rem;margin-bottom:.7rem}
+#human li{font-size:1.18rem;line-height:1.3;padding:.3rem 0}
+#human ::selection{background:var(--lime);color:#000}
+/* 9 */
+#analog .in{display:grid;height:100%;grid-template-rows:auto auto auto 1fr}
+#analog h2{padding:2.8rem 6rem 2.6rem 3rem;font-size:3.7rem}
+#analog .bar{font:400 4rem/1 'Rubik Mono One','Цифры запас','Arial Black',sans-serif;letter-spacing:-.05em;text-transform:uppercase;padding:2.1rem 2rem 2.1rem 3rem;white-space:nowrap}
+#analog .b1{background:var(--ink);color:var(--pale);width:84%}
+#analog .b2{border:var(--b);border-right:0;width:77%;margin-left:auto;margin-top:-.32rem;background:var(--pale);padding-left:2.4rem}
+#analog .tx{display:grid;grid-template-columns:1.25fr 1fr;gap:4rem;padding:2.6rem 3rem 2rem;align-content:start}
+#analog .tx p+p{margin-top:.8rem}
+#analog a{font-weight:600}
+/* 10 */
+#start .in{display:grid;height:100%;grid-template-columns:1fr 22rem;grid-template-rows:auto auto 1fr auto}
+#start h2{padding:2.2rem 2rem 1.7rem 3rem;font-size:3.7rem;align-self:center}
+#start .wk{grid-area:1/2/2/3;background:var(--ink);color:var(--pale);padding:1.7rem 1.8rem 1.3rem}
+#start .wk .n{font-size:6.6rem;line-height:.8;color:#fff}#start .wk p{margin-top:.8rem}
+#start .fl{grid-column:1/3;border:var(--b);border-width:.32rem 0;background:var(--pale);padding:1rem 3rem 1.1rem;min-width:0}
+#start table{border-collapse:collapse;width:100%;font-size:1.05rem;margin-top:.7rem}
+#start th,#start td{border:.14rem solid var(--ink);padding:.4rem .7rem;text-align:left;line-height:1.2}
+#start th{font-weight:800}#start td:nth-child(3){font-weight:800;white-space:nowrap}
+#start .nt{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:2.6rem;padding:1.5rem 3rem 1rem;align-content:center}
+#start .nt h3{margin-bottom:.45rem}
+#start .nt p,#start .nt li{font-size:1.28rem;line-height:1.33}#start .nt h3{font-size:1.75rem}
+#start .nt li{padding-left:1.1rem;position:relative}#start .nt li::before{content:"";position:absolute;left:0;top:.45em;width:.5rem;height:.5rem;background:var(--ink)}
+#start .go{grid-column:1/3;display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;border-top:var(--b)}
+#start .go a{padding:1.35rem 1.6rem;font-weight:800;font-size:1.2rem;text-decoration:none;border-left:var(--b)}
+#start .go a:first-child{background:var(--ink);color:#fff;border-left:0;padding-left:3rem;font-size:1.45rem;line-height:1.1}
+#start .go a:hover{background:#fff;color:var(--ink)}
+#start .go a:focus-visible{outline-offset:-.5rem;outline-color:var(--grey)}
+#rail{display:none}
+@media screen and (min-width:701px) and (min-height:481px){
+.js body{overflow:hidden;height:100svh}
+.slide{height:100svh;padding-right:var(--rail)}
+.js .slide{position:absolute;inset:0;visibility:hidden}
+.js .slide.on{visibility:visible}
+.js #rail{display:grid;grid-template-rows:repeat(10,1fr) auto auto;position:fixed;right:0;top:0;width:var(--rail);height:100svh;background:var(--ink);z-index:5}
+#rail a,#rail button{display:grid;place-items:center;color:#d0d0cb;font:400 1.05rem/1 var(--num);letter-spacing:-.05em;text-decoration:none;border-bottom:.1rem solid #55554f;text-align:center}
+#rail button:hover{background:#3a3a36}
+#rail [aria-current]{background:var(--con);color:var(--ink);font-size:1.75rem}
+#rail .ar{height:4.3rem;border:0;background:var(--pale);color:var(--ink)}#rail .ar svg{width:1.7rem}
+#rail .ar+.ar{border-top:.16rem solid var(--ink)}#rail .ar:hover{background:#fff}#rail .ar:disabled{background:#5c5c56;cursor:default}
+#rail :focus-visible{outline-offset:-.45rem;outline-color:#8b8b84;box-shadow:none}
+}
+@media screen and (min-width:701px) and (min-height:481px) and (prefers-reduced-motion:no-preference){
+.js .on .pls .d,.js .on .pls .e{animation:shift .55s cubic-bezier(.7,0,.2,1) .12s backwards}
+@keyframes shift{from{transform:translate(0,0)}}
+}
+@media screen and (max-width:700px),screen and (max-height:480px){
+html{font-size:16px}
+body{font-size:1.06rem}
+.slide{border-bottom:var(--b);overflow:visible}
+.slide[data-n]::before{content:attr(data-n);position:absolute;top:.5rem;right:.7rem;font:400 .8rem/1 var(--num);letter-spacing:-.05em;z-index:2;color:var(--soft)}
+#human::before{color:#d0d0cb!important}
+h2,#problem h2,#wall h2,#compare h2,#how h2,#trace h2,#sum h2,#human h2,#analog h2,#start h2{font-size:1.95rem;line-height:1.04;padding:2.1rem 1.1rem 1.2rem}
+.in,#how .in,#sum .in,#human .in,#start .in,#compare .in{display:block!important;padding:0!important;height:auto!important}
+.pls{font-size:min(var(--fs),calc((100vw - 2.6rem)/(var(--L) + .16)))}
+#cover .top{padding:1.9rem 1.1rem 1.6rem;font-size:.92rem}
+#cover .pls{margin:0 1.1rem 1.4rem}
+#cover .key{flex-direction:column;gap:.3rem;padding:0 1.1rem;font-size:1rem}
+#cover .bot{display:block;margin:0}
+#cover h1{font-size:calc((100vw - 2.2rem)/8.9);padding:1.3rem 1.1rem}
+#cover .say{padding:1.3rem 1.1rem;gap:1rem;font-size:1.15rem}
+#problem .in>div{border-width:.32rem 0 0!important;padding:1.1rem!important;gap:.9rem}
+#problem .in>.t{border:0!important;padding:0 1.1rem 1.2rem!important}#problem h2{padding:2.1rem 0 .4rem}
+#problem .m4{flex-direction:column!important;align-items:flex-start!important}
+#problem .n,#problem .m3 .n{font-size:4.2rem}
+#how .c{height:auto!important;border-width:.32rem 0 0!important;padding:1.3rem 1.1rem;gap:1.2rem}
+#how .c2 .n{font-size:8rem}#how .c3 .pls{font-size:11rem}#how .c1 .n{font-size:5.6rem}
+#wall .rows{gap:1.5rem;padding:0 1.1rem}
+#wall .r{grid-template-columns:1fr;gap:.5rem}#wall .r>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}#wall .r .n{font-size:1.15rem;margin:0}
+#wall .bs span{font-size:1rem;line-height:2.7rem;padding:0 .5rem}#wall .bs .l,#wall .bs .w{font-size:1.2rem}
+#wall .leg{flex-direction:column;gap:.35rem;margin:1.4rem 0 0;padding:1rem 1.1rem;font-size:1rem}#wall .leg p:last-child{margin:0}
+#wall h2,#compare h2{white-space:normal}#wall .bs em,#list p{display:none}
+#compare .in{display:flex!important;flex-direction:column}#compare .rt{display:contents!important}#compare h2{order:-1}#compare .rt>div{order:2}
+#list{grid-template-rows:repeat(3,3.1rem);grid-auto-flow:column;grid-auto-columns:12.5rem;overflow-x:auto;border:solid var(--ink);border-width:.32rem 0}
+#list button{font-size:.95rem;padding-left:.7rem;border-right:.14rem solid var(--ink)}
+#compare .rt{display:block;padding:0}
+#list p+button{border-top:0}
+#plate{padding:1.5rem 1.1rem 1.2rem}
+#cap{display:block;padding:0 1.1rem 1.1rem;font-size:1rem}
+#cells{grid-template-columns:1fr;height:auto}#cells>div{border-right:0;border-bottom:.14rem solid var(--ink)}
+#cells h3{min-height:0;padding:.7rem 1.1rem}#cells .ch{padding:.8rem 1.1rem .5rem}#cells .ch button{padding:.6rem .6rem}#cells mark{background:none;font-weight:800;padding:0}#cells mark.l{background:var(--lime)}#cells mark.w{background:#fff}
+#cells p{padding:0 1.1rem .5rem;font-size:1rem}
+#trace .r{grid-template-columns:1fr}
+#trace .r>*,#trace .r>:first-child{text-align:left;padding:.9rem 1.1rem}
+#trace .r>:nth-child(2){border-width:.16rem 0;align-items:flex-start;padding:.7rem 1.1rem}
+#trace .q{font-size:1.4rem}#trace .n{font-size:3.6rem}
+#trace .r2{grid-template-columns:1.5fr 1fr}#trace .r2>*,#trace .r2>:first-child,#trace .r2>:nth-child(2){padding:.7rem 0 .7rem 1.1rem;border-width:0}#trace .r2 .n{font-size:1.55rem;line-height:2.6rem}#trace .r2 p{line-height:2.6rem;font-size:.95rem}#trace .r2>:last-child{display:none}
+#sum .in{display:flex!important;flex-direction:column}#sum .z{display:contents}#sum h2{order:-1}#sum .sh{order:2}
+#sum .a{display:block;border:0;padding:0 1.1rem}#sum .add{padding:0 0 1rem;gap:.1rem 1rem}#sum .add dd{font-size:2rem;line-height:1.3}#sum .add dt{font-size:1.02rem}
+#sum .tot{margin:0 -1.1rem;padding:1.3rem 1.1rem}
+#sum .sh{padding:1.5rem 1.1rem;gap:1.3rem}#sum .sh .q{font-size:1.2rem}#sum .sh .n{font-size:1.7rem}#sum .sh .two{flex-wrap:wrap;gap:1rem}#sum .sh .two .n{font-size:4.4rem}#sum .sh .two .old{font-size:2.2rem}
+#human .big{font-size:calc((100vw - 2.4rem)/4.5);padding:3rem 1.1rem 0}
+#human .why{display:block;padding:0 1.1rem 1.5rem}#human .why h2{padding:1.6rem 0 1rem}#human .col{padding:1.3rem 1.1rem;min-height:0}#human .col+.col{border-left:0}
+#analog .bar{font-size:calc((100vw - 2.4rem)/14.2);padding:1.3rem 1.1rem;width:auto;margin-left:0}#analog .b2{border-width:0 0 .32rem;margin:0}
+#analog .tx{display:block;padding:1.4rem 1.1rem 1.8rem}#analog .tx div+div{margin-top:.8rem}
+#start .wk{padding:1.3rem 1.1rem}#start .fl{padding:1.1rem}#start .fl .scroll-x{overflow-x:auto}#start table{min-width:44rem}
+#start .nt{display:block;padding:0 1.1rem 1.4rem}#start .nt h3{margin-top:1.4rem}
+#start .go{grid-template-columns:1fr}#start .go a,#start .go a:first-child{padding:1.1rem;border-left:0;border-top:.14rem solid var(--ink)}
+}
+@media print{
+@page{size:A4 landscape;margin:0}
+html{font-size:3.7125mm}
+.slide{height:209.9mm;break-after:page;break-inside:avoid;visibility:visible!important}
+.slide:last-of-type{break-after:auto}
+#rail{display:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="slide" id="cover" data-t="Обложка" data-n="1/10"><div class="in">
+<p class="top"><span>Инициативный проект, не официальная страница университета. Данные вымышлены</span></p>
+<div class="pls " style="--fs:24rem;--L:2.40" role="img" aria-label="Число 187 чёрным и число 178 лаймовым, отпечатанные со сдвигом"><span class="d" aria-hidden="true">178</span><span aria-hidden="true">187</span><span class="e" aria-hidden="true">178</span></div>
+<p class="key"><span><span class="sq"></span>187 иностранных студентов в отчёте министерству</span><span><span class="sq l"></span>178 в анкете рейтинга</span></p>
+<div class="bot"><h1>Сверка<br>показателей</h1><div class="say"><p>Сверяет числа в отчёте, анкете и на сайте с утверждённым паспортом показателей</p><p lang="kk"><b>Көрсеткіштерді салыстырып тексеру</b></p></div></div>
+</div></section>
+<section class="slide" id="problem" data-t="С чем сталкивается подразделение" data-n="2/10"><div class="in">
+<div class="t"><h2>Одно и то же число разные подразделения готовят для четырёх получателей</h2><p>Готовят в разное время. Пример: численность студентов.</p></div>
+<div class="m1"><h3>Министерству</h3><p class="n">6<i class="s"> </i>240</p></div>
+<div class="m2"><h3>На аккредитацию</h3><p class="n">6<i class="s"> </i>240</p></div>
+<div class="m3"><h3>В рейтинг</h3><p class="n">6<i class="s"> </i>240</p></div>
+<div class="def"><p><b>Паспорт показателей</b> — утверждённый список: значение, дата, источник, ответственный. Сверка с ним до подписи помогает отправить всем одинаковые числа.</p></div>
+<div class="m4"><div class="pls " style="--fs:8.4rem;--L:3.44" role="img" aria-label="В паспорте 6 240, на сайте 5 980"><span class="d" aria-hidden="true">5<i class="s"> </i>980</span><span aria-hidden="true">6<i class="s"> </i>240</span><span class="e" aria-hidden="true">5<i class="s"> </i>980</span></div><div><h3>На сайт</h3><p>5 980,<br>в паспорте 6 240</p></div></div>
+</div></section>
+<section class="slide" id="how" data-t="Как работает" data-n="3/10"><div class="in">
+<h2>На входе паспорт и документы, на выходе список замен</h2>
+<div class="c c1"><div><p class="n">1+4</p><p class="u">паспорт и документы</p></div><div><h3>Положить</h3><p>Файлы Excel, Word, PDF или текст.</p></div></div>
+<div class="c c2"><div><p class="n">48</p><p class="u">чисел найдено и сверено</p></div><div><h3>Проверить</h3><p>Сравнивает число с паспортом на ту же дату, с учётом единицы, округления и допуска (разрешённого отклонения). Планы и приросты не сверяет.</p></div></div>
+<div class="c c3"><div><div class="pls" style="--fs:22rem;--L:.8" role="img" aria-label="7 исправлений"><span class="d" aria-hidden="true">7</span></div><p class="u">исправлений предложено</p></div><div><h3>Получить</h3><ul><li>Сводную таблицу по всем документам</li><li>Лист исправлений с цитатами</li><li>Черновики поручений исполнителям</li></ul></div></div>
+</div></section>
+<section class="slide" id="wall" data-t="48 чисел в четырёх документах" data-n="4/10"><div class="in">
+<h2>Из 48 чисел с паспортом не сошлись пять</h2>
+<div class="rows">
+<div class="r"><div><h3>Отчёт министерству</h3><p><span class="n">16<i class="s"> </i>из<i class="s"> </i>17</span> сошлось</p></div><div class="bs" role="img" aria-label="Всего чисел: 17, сошлось: 16, не сошлось: 398"><span>6<i class="s"> </i>240</span><span>5<i class="s"> </i>980</span><span>187</span><span>6<i class="s"> </i>240</span><span>412</span><span class=l>398</span><span>296</span><span>71<i class="c">,</i>8</span><span>5<i class="s"> </i>980</span><em></em><span>6<i class="s"> </i>240</span><span>398</span><span>412</span><span>64</span><span>1<i class="s"> </i>150</span><span>138</span><span>96<i class="c">,</i>4</span><span>4<i class="s"> </i>850</span></div></div>
+<div class="r"><div><h3>Самооценка для аккредитации</h3><p><span class="n">10<i class="s"> </i>из<i class="s"> </i>12</span> сошлось</p></div><div class="bs" role="img" aria-label="Всего чисел: 12, сошлось: 10, не сошлось: 6 240"><span>6<i class="s"> </i>240</span><span class=l>6<i class="s"> </i>240</span><span class=w>5<i class="s"> </i>410</span><span>1<i class="s"> </i>284</span><span>412</span><span>296</span><em></em><span>72</span><span>64</span><span>1<i class="s"> </i>150</span><span>412<i class="s"> </i>300</span><span>38<i class="s"> </i>650</span><span>187</span></div></div>
+<div class="r"><div><h3>Анкета рейтинга</h3><p><span class="n">9<i class="s"> </i>из<i class="s"> </i>11</span> сошлось</p></div><div class="bs" role="img" aria-label="Всего чисел: 11, сошлось: 9, не сошлось: 178, 4,85"><span>6<i class="s"> </i>240</span><span class=l>178</span><span>3<i class="c">,</i>0</span><span>412</span><span>71<i class="c">,</i>8</span><span>138</span><em></em><span class=l>4<i class="c">,</i>85</span><span>96<i class="c">,</i>4</span><span>1<i class="s"> </i>284</span><span>78<i class="c">,</i>8</span><span>64</span></div></div>
+<div class="r"><div><h3>Страница сайта «О нас»</h3><p><span class="n">7<i class="s"> </i>из<i class="s"> </i>8</span> сошлось</p></div><div class="bs" role="img" aria-label="Всего чисел: 8, сошлось: 7, не сошлось: 5 980"><span class=l>5<i class="s"> </i>980</span><span>400</span><span>64</span><span>1<i class="s"> </i>150</span><span>78<i class="c">,</i>8</span><span>412<i class="s"> </i>300</span><span>6<i class="s"> </i>240</span><span>412</span></div></div>
+</div>
+<div class="leg"><p><span class="sq g"></span>сошлось: <b>42</b></p><p><span class="sq l"></span>не сошлось: <b>5</b></p><p><span class="sq w"></span>проверить человеку: <b>1</b></p><p>Ещё две ошибки нашлись в сумме и доле</p></div>
+</div></section>
+<section class="slide" id="compare" data-t="Показатель в каждом документе" data-n="5/10"><div class="in">
+<div id="list" class="scroll-x" role="group" aria-label="Выберите показатель"><p>Выберите показатель</p><button data-i="0" aria-pressed="false">Численность студентов<b aria-label="не сходится: 2">2</b></button><button data-i="1" aria-pressed="true">Численность преподавателей<b aria-label="не сходится: 1">1</b></button><button data-i="2" aria-pressed="false">Иностранные студенты<b aria-label="не сходится: 1">1</b></button><button data-i="3" aria-pressed="false">Доходы университета<b aria-label="не сходится: 1">1</b></button><button data-i="4" aria-pressed="false">Преподаватели со степенью</button><button data-i="5" aria-pressed="false">Доля преподавателей со степенью</button><button data-i="6" aria-pressed="false">Доля иностранных студентов</button><button data-i="7" aria-pressed="false">Выпускники</button><button data-i="8" aria-pressed="false">Трудоустроенные выпускники</button><button data-i="9" aria-pressed="false">Доля трудоустроенных выпускников</button><button data-i="10" aria-pressed="false">Образовательные программы</button><button data-i="11" aria-pressed="false">Публикации в Scopus и Web of Science</button><button data-i="12" aria-pressed="false">Книжный фонд</button><button data-i="13" aria-pressed="false">Места в общежитиях</button><button data-i="14" aria-pressed="false">Площадь учебных корпусов</button><button data-i="15" aria-pressed="false">Средства на науку</button></div>
+<div class="rt"><h2>Если числа разошлись, их надо проверить</h2><div id="plate"><div class="pls l" style="--L:2.40;--fs:12.80rem" role="img" aria-label="В паспорте 412 чел., в документе 398 чел."><span class="d" aria-hidden="true">398</span><span aria-hidden="true">412</span><span class="e" aria-hidden="true">398</span></div></div><div id="cap" aria-live="polite"><p><span class="sq"></span>В паспорте <b>412 чел.</b> на 01.10.2026</p><p><span class="sq l"></span>Отчёт министерству: <b>398 чел.</b><br>Не сходится: на 14 меньше, совпадает со значением паспорта на 01.10.2025</p></div><div id="cells"><div class="on"><h3>Отчёт министерству</h3><div class="ch"><button class="" data-j="0" data-n="0" aria-pressed="false" aria-label="Отчёт министерству, 412 чел., сошлось">412</button><button class="l" data-j="0" data-n="1" aria-pressed="true" aria-label="Отчёт министерству, 398 чел., не сходится">398</button><button class="" data-j="0" data-n="2" aria-pressed="false" aria-label="Отчёт министерству, 398 чел., сошлось">398</button><button class="" data-j="0" data-n="3" aria-pressed="false" aria-label="Отчёт министерству, 412 чел., сошлось">412</button></div><p>«Профессорско-преподавательский состав насчитывает <mark class="l">398</mark> человек, из них 296 преподавателей со степенью.»</p><p class="pl">Абзац 8</p></div><div class=""><h3>Самооценка для аккредитации</h3><div class="ch"><button class="" data-j="1" data-n="0" aria-pressed="true" aria-label="Самооценка для аккредитации, 412 чел., сошлось">412</button></div><p>«Учебный процесс обеспечивают <mark class="">412</mark> преподавателей, в том числе 296 преподавателей со степенью.»</p><p class="pl">Абзац 8</p></div><div class=""><h3>Анкета рейтинга</h3><div class="ch"><button class="" data-j="2" data-n="0" aria-pressed="true" aria-label="Анкета рейтинга, 412 чел., сошлось">412</button></div><p>«Численность преподавателей: <mark class="">412</mark>»</p><p class="pl">Строка 7</p></div><div class=""><h3>Страница сайта «О нас»</h3><div class="ch"><button class="t" data-j="3" data-n="0" aria-pressed="true" aria-label="Страница сайта «О нас», 400 чел., сошлось">400</button><button class="" data-j="3" data-n="1" aria-pressed="false" aria-label="Страница сайта «О нас», 412 чел., сошлось">412</button></div><p>«У нас работает более <mark class="t">400</mark> преподавателей.»</p><p class="pl">Строка 3</p></div></div></div>
+</div></section>
+<section class="slide" id="trace" data-t="Пример от строки до черновика" data-n="6/10"><div class="in">
+<h2>На сайте осталось прошлогоднее число, и замена уже готова</h2>
+<div class="r r1"><div><p class="q">«Сегодня в университете учится</p><small>Страница сайта «О нас», строка 3</small></div><div><p class="n">5<i class="s"> </i>980</p></div><div><p class="q">студентов.»</p><small>В казахском тексте страницы уже 6 240</small></div></div>
+<div class="r r2"><div><p>В паспорте на 01.10.2025</p><p>В паспорте на 01.10.2026</p></div><div><p class="n">5<i class="s"> </i>980</p><p class="n">6<i class="s"> </i>240</p></div><div><p>столько же на сайте</p><p>нужно это число</p></div></div>
+<div class="r r3"><div><p>Разница: 6 240 − 5 980</p></div><div><p class="n">260</p></div><div><p>на столько отстала страница</p></div></div>
+<div class="r r4"><div><p class="q">«Сегодня в университете учится</p><small>Черновик исполнителю</small></div><div><p class="n">6<i class="s"> </i>240</p></div><div><p class="q">студентов.»</p><small>Если верно число на сайте, исполнитель сообщает в отдел стратегии</small></div></div>
+</div></section>
+<section class="slide" id="sum" data-t="Суммы и доли" data-n="7/10"><div class="in">
+<div class="a"><dl class="add"><dt>Педагогический</dt><dd>1<i class="s"> </i>480</dd><dt>Экономики и права</dt><dd>1<i class="s"> </i>362</dd><dt>Информационных технологий</dt><dd>1<i class="s"> </i>215</dd><dt>Инженерный</dt><dd>1<i class="s"> </i>118</dd><dt>Естественных наук</dt><dd>1<i class="s"> </i>101</dd></dl>
+<div class="tot"><div class="pls " style="--fs:8.4rem;--L:3.44" role="img" aria-label="Сумма строк 6 276, в итоге написано 6 240"><span class="d" aria-hidden="true">6<i class="s"> </i>240</span><span aria-hidden="true">6<i class="s"> </i>276</span><span class="e" aria-hidden="true">6<i class="s"> </i>240</span></div><p><span class="sq"></span>сумма строк 6 276&emsp;<span class="sq l"></span>в «Итого» отчёта министерству 6 240, как в паспорте. Значит, ошибка, скорее всего, в одной из строк</p></div></div>
+<div class="z"><h2>Факультеты в сумме дают на 36 студентов больше, чем «Итого»</h2>
+<div class="sh"><p class="q">Доли агент пересчитывает так же. В самооценке: «Трудоустроены 1 012 из 1 284 выпускников (82,8 %)»</p><p class="n">1<i class="s"> </i>012<i class="s"> </i>:<i class="s"> </i>1<i class="s"> </i>284<i class="s"> </i>=</p><div class="two"><p class="n">78<i class="c">,</i>8</p><p class="n old">82<i class="c">,</i>8</p></div><p>Должно быть 78,8 %, написано 82,8 %</p></div></div>
+</div></section>
+<section class="slide" id="human" data-t="Что решает человек" data-n="8/10"><div class="in">
+<div class="big" role="img" aria-label="5 410 под вопросом"><span aria-hidden="true">5<i class="s"> </i>410</span><b aria-hidden="true">?</b></div>
+<div class="why"><h2>Если агент не уверен, он спрашивает человека</h2><p>«…численность студентов очной формы — 5 410 человек». Рядом стоит «очной»: возможно, это другой показатель. </p></div>
+<div class="col h"><h3>Решает человек</h3><ul><li>Паспорт утверждает университет</li><li>Верно ли число и что исправлять, решают исполнитель документа и отдел стратегии</li></ul></div>
+<div class="col"><h3>Агент не делает</h3><ul><li>Не исправляет документы и ничего не отправляет</li><li>Не знает, верно ли число в самом паспорте</li><li>Не читает картинки и сканы</li><li>Не использует ИИ: вывод виден по цитате</li></ul></div>
+</div></section>
+<section class="slide" id="analog" data-t="Где похожее уже работает" data-n="9/10"><div class="in">
+<h2>В Университете Лойолы в Чикаго это правило: общие данные до отправки проверяет одна служба</h2>
+<p class="bar b1">Сначала проверить</p><p class="bar b2">Потом отправить</p>
+<div class="tx"><div><p>Служба институциональных данных, за немногими исключениями, проверяет или утверждает общевузовские сведения. Данные для рейтингов приводит в согласие с федеральными определениями и определениями штата.</p></div>
+<div><p>О программе для сверки на странице не сказано, эффект не опубликован.</p><p><a href="https://www.luc.edu/oira/institutionaldata/oirareportingpolicy/">Правило на сайте университета</a> (на английском)</p></div></div>
+</div></section>
+<section class="slide" id="start" data-t="С чего начать" data-n="10/10"><div class="in">
+<h2>Начните с одного отчёта, который уже отправлен</h2>
+<div class="wk"><p class="n">4–6</p><p>недель пилота, ведёт отдел стратегии</p></div>
+<div class="fl"><h3>Нужен паспорт показателей в Excel, строка на каждое значение</h3><div class="scroll-x" tabindex="0" role="region" aria-label="Образец паспорта"><table><thead><tr><th>Показатель</th><th>Как ещё называют</th><th>Значение</th><th>Единица</th><th>На дату</th><th>Источник</th><th>Ответственный</th></tr></thead><tbody><tr><td>Численность студентов</td><td>контингент; число обучающихся</td><td>6 240</td><td>чел.</td><td>01.10.2026</td><td>Выгрузка АИС</td><td>Офис регистратора</td></tr></tbody></table></div></div>
+<div class="nt"><div><h3>Сначала</h3><p>Сверить этот отчёт вручную и агентом, добавить в паспорт другие названия показателей.</p></div><div><h3>Потом</h3><p>Сверять каждый документ до подписи.</p></div><div><h3>Пилот полезен, если</h3><ul><li>агент нашёл всё, что нашли вручную</li><li>исполнители подтверждают замены</li><li>все получают одинаковые числа</li></ul></div></div>
+<nav class="go" aria-label="Ссылки"><a href="../../demo/figures_check.html">Открыть живой показ</a><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/figures_check">Код агента</a><a href="../../index.html">Все агенты</a><a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a></nav>
+</div></section>
+</main>
+<nav id="rail" aria-label="Слайды"></nav>
+<script>
+(() => {
+const D = [{"n":"Численность студентов","v":"6 240","u":"чел.","t":"01.10.2026","d":[[{"v":"6 240","u":"чел.","p":"6 240","pd":"01.10.2026","s":"сошлось","x":"","q":"На 1 октября 2026 года в университете обучается 6 240 студентов.","pl":"абзац 3"},{"v":"5 980","u":"чел.","p":"5 980","pd":"01.10.2025","s":"сошлось","x":"значение на 01.10.2025","q":"Год назад, на 1 октября 2025 года, обучалось 5 980 студентов.","pl":"абзац 3"},{"v":"6 240","u":"чел.","p":"6 240","pd":"01.10.2026","s":"сошлось","x":"","q":"Численность студентов, Итого: 6240","pl":"таблица 1, строка 7"},{"v":"5 980","u":"чел.","p":"5 980","pd":"01.10.2025","s":"сошлось","x":"значение на 01.10.2025","q":"Численность студентов: 5980","pl":"таблица 2, строка 2"},{"v":"6 240","u":"чел.","p":"6 240","pd":"01.10.2026","s":"сошлось","x":"","q":"Численность студентов: 6240","pl":"таблица 2, строка 2"}],[{"v":"6 240","u":"чел.","p":"6 240","pd":"01.10.2026","s":"сошлось","x":"","q":"Контингент студентов по состоянию на 1 октября 2026 года — 6 240 человек, это соответствует п. 3.2 программы развития.","pl":"абзац 3"},{"v":"6 240","u":"чел.","p":"5 980","pd":"01.10.2025","s":"не сходится","x":"на 260 больше, совпадает со значением паспорта на 01.10.2026","q":"На 1 октября 2025 года численность студентов составляла 6 240 человек.","pl":"абзац 4"},{"v":"5 410","u":"чел.","p":"6 240","pd":"01.10.2026","s":"проверить","x":"рядом стоит «очной»: возможно, это другой показатель","q":"По данным приёмной комиссии, численность студентов очной формы — 5 410 человек.","pl":"абзац 5"}],[{"v":"6 240","u":"чел.","p":"6 240","pd":"01.10.2026","s":"сошлось","x":"","q":"Общая численность студентов: 6240","pl":"строка 4"}],[{"v":"5 980","u":"чел.","p":"6 240","pd":"01.10.2026","s":"не сходится","x":"на 260 меньше, совпадает со значением паспорта на 01.10.2025","q":"Сегодня в университете учится 5 980 студентов.","pl":"строка 3"},{"v":"6 240","u":"чел.","p":"6 240","pd":"01.10.2026","s":"сошлось","x":"","q":"Студенттер саны — 6 240 адам.","pl":"строка 8","kk":1}]]},{"n":"Численность преподавателей","v":"412","u":"чел.","t":"01.10.2026","d":[[{"v":"412","u":"чел.","p":"412","pd":"01.10.2026","s":"сошлось","x":"","q":"Численность преподавателей, Итого: 412","pl":"таблица 1, строка 7"},{"v":"398","u":"чел.","p":"412","pd":"01.10.2026","s":"не сходится","x":"на 14 меньше, совпадает со значением паспорта на 01.10.2025","q":"Профессорско-преподавательский состав насчитывает 398 человек, из них 296 преподавателей со степенью.","pl":"абзац 8"},{"v":"398","u":"чел.","p":"398","pd":"01.10.2025","s":"сошлось","x":"значение на 01.10.2025","q":"Численность преподавателей: 398","pl":"таблица 2, строка 3"},{"v":"412","u":"чел.","p":"412","pd":"01.10.2026","s":"сошлось","x":"","q":"Численность преподавателей: 412","pl":"таблица 2, строка 3"}],[{"v":"412","u":"чел.","p":"412","pd":"01.10.2026","s":"сошлось","x":"","q":"Учебный процесс обеспечивают 412 преподавателей, в том числе 296 преподавателей со степенью.","pl":"абзац 8"}],[{"v":"412","u":"чел.","p":"412","pd":"01.10.2026","s":"сошлось","x":"","q":"Численность преподавателей: 412","pl":"строка 7"}],[{"v":"400","u":"чел.","p":"412","pd":"01.10.2026","s":"сошлось","x":"приблизительное число, «более 400»","q":"У нас работает более 400 преподавателей.","pl":"строка 3"},{"v":"412","u":"чел.","p":"412","pd":"01.10.2026","s":"сошлось","x":"","q":"Оқытушылар саны — 412 адам.","pl":"строка 8","kk":1}]]},{"n":"Иностранные студенты","v":"187","u":"чел.","t":"01.10.2026","d":[[{"v":"187","u":"чел.","p":"187","pd":"01.10.2026","s":"сошлось","x":"","q":"Иностранных студентов — 187 из 12 стран.","pl":"абзац 5"}],[{"v":"187","u":"чел.","p":"187","pd":"01.10.2026","s":"сошлось","x":"","q":"Иностранные студенты, чел.: 187","pl":"таблица 1, строка 4"}],[{"v":"178","u":"чел.","p":"187","pd":"01.10.2026","s":"не сходится","x":"на 9 меньше, те же цифры в другом порядке, похоже на опечатку","q":"Численность иностранных студентов: 178","pl":"строка 5"}],[]]},{"n":"Доходы университета","v":"4 850","u":"млн тенге","t":"31.12.2025","d":[[{"v":"4,85","u":"млрд тенге","p":"4 850","pd":"31.12.2025","s":"сошлось","x":"другая единица, млрд тенге","q":"Доходы университета за 2025 год составили 4,85 млрд тенге.","pl":"абзац 15"}],[],[{"v":"4,85","u":"млн тенге","p":"4 850","pd":"31.12.2025","s":"не сходится","x":"отличается ровно в 1 000 раз, проверьте единицу или пропущенный знак","q":"Доходы университета: 4,85","pl":"строка 10"}],[]]},{"n":"Преподаватели со степенью","v":"296","u":"чел.","t":"01.10.2026","d":[[{"v":"296","u":"чел.","p":"296","pd":"01.10.2026","s":"сошлось","x":"","q":"Профессорско-преподавательский состав насчитывает 398 человек, из них 296 преподавателей со степенью.","pl":"абзац 8"}],[{"v":"296","u":"чел.","p":"296","pd":"01.10.2026","s":"сошлось","x":"","q":"Учебный процесс обеспечивают 412 преподавателей, в том числе 296 преподавателей со степенью.","pl":"абзац 8"}],[],[]]},{"n":"Доля преподавателей со степенью","v":"71,8","u":"%","t":"01.10.2026","d":[[{"v":"71,8","u":"%","p":"71,8","pd":"01.10.2026","s":"сошлось","x":"","q":"Доля преподавателей со степенью — 71,8 %.","pl":"абзац 9"}],[{"v":"72","u":"%","p":"71,8","pd":"01.10.2026","s":"сошлось","x":"округлено","q":"Остепенённость составляет 72 %.","pl":"абзац 9"}],[{"v":"71,8","u":"%","p":"71,8","pd":"01.10.2026","s":"сошлось","x":"","q":"Доля преподавателей со степенью: 71,8","pl":"строка 8"}],[]]},{"n":"Доля иностранных студентов","v":"3,0","u":"%","t":"01.10.2026","d":[[],[],[{"v":"3,0","u":"%","p":"3,0","pd":"01.10.2026","s":"сошлось","x":"","q":"Доля иностранных студентов: 3,0","pl":"строка 6"}],[]]},{"n":"Выпускники","v":"1 284","u":"чел.","t":"01.07.2026","d":[[],[{"v":"1 284","u":"чел.","p":"1 284","pd":"01.07.2026","s":"сошлось","x":"","q":"Трудоустроены 1 012 из 1 284 выпускников (82,8 %).","pl":"абзац 6"}],[{"v":"1 284","u":"чел.","p":"1 284","pd":"01.07.2026","s":"сошлось","x":"","q":"Выпускники: 1284","pl":"строка 12"}],[]]},{"n":"Трудоустроенные выпускники","v":"1 012","u":"чел.","t":"31.12.2026","d":[[],[],[],[]]},{"n":"Доля трудоустроенных выпускников","v":"78,8","u":"%","t":"31.12.2026","d":[[],[],[{"v":"78,8","u":"%","p":"78,8","pd":"31.12.2026","s":"сошлось","x":"","q":"Доля трудоустроенных выпускников: 78,8","pl":"строка 13"}],[{"v":"78,8","u":"%","p":"78,8","pd":"31.12.2026","s":"сошлось","x":"","q":"Трудоустройство выпускников — 78,8 %.","pl":"строка 5"}]]},{"n":"Образовательные программы","v":"64","u":"ед.","t":"01.09.2026","d":[[{"v":"64","u":"ед.","p":"64","pd":"01.09.2026","s":"сошлось","x":"в паспорте значение на 01.09.2026","q":"Образовательные программы: 64","pl":"таблица 2, строка 4"}],[{"v":"64","u":"ед.","p":"64","pd":"01.09.2026","s":"сошлось","x":"","q":"Реализуется 64 образовательные программы, из них 9 новых.","pl":"абзац 11"}],[{"v":"64","u":"ед.","p":"64","pd":"01.09.2026","s":"сошлось","x":"","q":"Число образовательных программ: 64","pl":"строка 15"}],[{"v":"64","u":"ед.","p":"64","pd":"01.09.2026","s":"сошлось","x":"","q":"Мы предлагаем 64 образовательные программы.","pl":"строка 4"}]]},{"n":"Публикации в Scopus и Web of Science","v":"138","u":"ед.","t":"31.12.2026","d":[[{"v":"138","u":"ед.","p":"138","pd":"31.12.2026","s":"сошлось","x":"","q":"В 2026 году опубликовано 138 статей в Scopus и Web of Science.","pl":"абзац 14"}],[],[{"v":"138","u":"ед.","p":"138","pd":"31.12.2026","s":"сошлось","x":"","q":"Публикации в Scopus и Web of Science: 138","pl":"строка 9"}],[]]},{"n":"Книжный фонд","v":"412 300","u":"экз.","t":"01.09.2025","d":[[],[{"v":"412 300","u":"экз.","p":"412 300","pd":"01.09.2025","s":"сошлось","x":"","q":"Книжный фонд, экз.: 412300","pl":"таблица 1, строка 2"}],[],[{"v":"412,3","u":"тыс. экз.","p":"412 300","pd":"01.09.2025","s":"сошлось","x":"другая единица, тыс. экз.","q":"Фонд библиотеки — 412,3 тыс. экземпляров.","pl":"строка 5"}]]},{"n":"Места в общежитиях","v":"1 150","u":"мест","t":"01.09.2026","d":[[{"v":"1 150","u":"мест","p":"1 150","pd":"01.09.2026","s":"сошлось","x":"в паспорте значение на 01.09.2026","q":"Места в общежитиях: 1150","pl":"таблица 2, строка 5"}],[{"v":"1 150","u":"мест","p":"1 150","pd":"01.09.2026","s":"сошлось","x":"","q":"Для студентов подготовлено 1 150 мест в общежитиях.","pl":"абзац 11"}],[],[{"v":"1 150","u":"мест","p":"1 150","pd":"01.09.2026","s":"сошлось","x":"","q":"Для иногородних открыто 1 150 мест в общежитиях.","pl":"строка 4"}]]},{"n":"Площадь учебных корпусов","v":"38 600","u":"кв. м","t":"01.09.2026","d":[[],[{"v":"38 650","u":"кв. м","p":"38 600","pd":"01.09.2026","s":"сошлось","x":"в пределах допуска","q":"Площадь учебных корпусов, кв. м: 38650","pl":"таблица 1, строка 3"}],[],[]]},{"n":"Средства на науку","v":"96,4","u":"млн тенге","t":"31.12.2025","d":[[{"v":"96,4","u":"млн тенге","p":"96,4","pd":"31.12.2025","s":"сошлось","x":"","q":"По итогам 2025 года на науку направлено 96,4 млн тенге.","pl":"абзац 15"}],[],[{"v":"96,4","u":"млн тенге","p":"96,4","pd":"31.12.2025","s":"сошлось","x":"","q":"Финансирование науки: 96,4","pl":"строка 11"}],[]]}], DOC = ['Отчёт министерству','Самооценка для аккредитации','Анкета рейтинга','Страница сайта «О нас»'];
+const $ = s => document.querySelector(s), slides = [...document.querySelectorAll('.slide')], rail = $('#rail');
+const wide = matchMedia('(min-width:701px) and (min-height:481px)');
+let at = 0;
+// листание
+const nav = slides.map((s, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', `Слайд ${i + 1} из ${slides.length}: ${s.dataset.t}`); b.onclick = () => go(i); return b; });
+const arrow = (d, label, step) => { const b = document.createElement('button'); b.className = 'ar'; b.setAttribute('aria-label', label); b.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="4"/></svg>`; b.onclick = () => go(at + step); return b; };
+const prev = arrow('M18 10H3M10 2.5 2.8 10l7.2 7.5', 'Предыдущий слайд', -1), next = arrow('M2 10h15M10 2.5l7.2 7.5-7.2 7.5', 'Следующий слайд', 1);
+rail.append(...nav, prev, next);
+function mark(i) { at = i; slides.forEach((s, k) => s.classList.toggle('on', k === i)); nav.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); prev.disabled = !i; next.disabled = i === slides.length - 1; }
+function go(i, keep) { i = Math.max(0, Math.min(slides.length - 1, i)); mark(i); if (!wide.matches) slides[i].scrollIntoView(); else scrollTo(0, 0); if (!keep) try { history.replaceState(null, '', '#' + slides[i].id); } catch (e) {} }
+const fromHash = () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0) go(i, true); };
+window.deck = { count: slides.length, go };
+mark(0); fromHash(); addEventListener('hashchange', fromHash);
+addEventListener('keydown', e => { if (!wide.matches || e.ctrlKey || e.metaKey || e.altKey) return;
+  const to = { ArrowRight: at + 1, ArrowDown: at + 1, PageDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, PageUp: at - 1, Home: 0, End: slides.length - 1 }[e.key];
+  if (to !== undefined) { e.preventDefault(); go(to); } });
+let x0 = null; addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (x0 === null || !wide.matches) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 70) go(at + (d < 0 ? 1 : -1)); x0 = null; }, { passive: true });
+// сравнение: k — показатель, pick — выбранное упоминание в каждом документе, cur — документ на оттиске
+const N = s => s.replace(/ /g, '<i class="s"> </i>').replace(',', '<i class="c">,</i>');
+const len = s => [...s].reduce((a, c) => a + (c === ' ' ? .24 : c === ',' ? .32 : .8), 0);
+const kind = m => m.s === 'не сходится' ? 'l' : m.s === 'проверить' ? 'w' : m.v === m.p ? '' : 't';
+const word = m => ({ l: 'не сходится: ' + m.x, w: 'проверить человеку: ' + m.x, t: 'сошлось: ' + m.x, '': 'сошлось' })[kind(m)];
+const cap1 = s => s[0].toUpperCase() + s.slice(1);
+const rank = m => ({ l: 0, w: 1 })[kind(m)] ?? 2;
+const hit = m => m.q.replace(new RegExp('(?<![\\d,])' + m.v.replace(/ /g, ' ?') + '(?![\\d,]*\\d)'), t => `<mark class="${kind(m)}">${t.replace(' ', '\u00a0')}</mark>`);
+let k = 1, pick = [], cur = 0;
+function choose(i) { k = i; pick = D[k].d.map(ms => ms.length ? ms.indexOf([...ms].sort((a, b) => rank(a) - rank(b))[0]) : -1);
+  const order = [0, 1, 2, 3].filter(j => pick[j] >= 0).sort((a, b) => rank(D[k].d[a][pick[a]]) - rank(D[k].d[b][pick[b]])); cur = order.length ? order[0] : -1; draw(); }
+function draw() { const I = D[k], m = cur < 0 ? null : I.d[cur][pick[cur]], p = m ? m.p : I.v, c = m ? kind(m) : '', same = !m || m.v === p;
+  document.querySelectorAll('#list button').forEach((b, i) => b.setAttribute('aria-pressed', i === k));
+  const L = Math.max(len(p), m ? len(m.v) : 0);
+  $('#plate').innerHTML = `<div class="pls ${same ? 'same' : c}" style="--L:${L.toFixed(2)};--fs:${Math.min(12.8, 46 / (L + .15)).toFixed(2)}rem" role="img" aria-label="В паспорте ${p} ${I.u}${m ? ', в документе ' + m.v + ' ' + m.u : ''}"><span class="d" aria-hidden="true">${m ? N(m.v) : ''}</span><span aria-hidden="true">${N(p)}</span><span class="e" aria-hidden="true">${m ? N(m.v) : ''}</span></div>`;
+  $('#cap').innerHTML = `<p><span class="sq"></span>В паспорте <b>${p} ${I.u}</b> на ${m ? m.pd : I.t}</p>` + (m ? `<p><span class="sq ${same ? '' : c}"></span>${DOC[cur]}: <b>${m.v} ${m.u}</b><br>${cap1(word(m))}</p>` : '<p>В этих документах показатель не встретился</p>');
+  $('#cells').innerHTML = I.d.map((ms, j) => { const a = ms[pick[j]]; return `<div class="${j === cur ? 'on' : ''}"><h3>${DOC[j]}</h3>` + (a ? `<div class="ch">${ms.map((q, n) => `<button class="${kind(q)}" data-j="${j}" data-n="${n}" aria-pressed="${n === pick[j]}" aria-label="${DOC[j]}, ${q.v} ${q.u}, ${q.s}">${N(q.v)}</button>`).join('')}</div><p${a.kk ? ' lang="kk"' : ''}>«${hit(a)}»</p><p class="pl">${cap1(a.pl)}</p>` : '<p style="padding-top:.8rem">Не найден. Это не ошибка: показатель может быть не нужен в этом документе.</p>') + '</div>'; }).join(''); }
+$('#list').innerHTML = '<p>Выберите показатель</p>' + D.map((I, i) => { const bad = I.d.flat().filter(m => kind(m) === 'l').length; return `<button data-i="${i}" aria-pressed="false">${I.n}${bad ? `<b aria-label="не сходится: ${bad}">${bad}</b>` : ''}</button>`; }).join('');
+$('#list').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); };
+$('#cells').onclick = e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.j; pick[cur] = +b.dataset.n; draw(); $(`#cells [data-j="${cur}"][data-n="${pick[cur]}"]`).focus(); };
+choose(1);
+})();
+</script>
+</body>
+</html>

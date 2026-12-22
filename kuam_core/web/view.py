@@ -52,24 +52,12 @@ def cell(value) -> str:
     return number(value) if isinstance(value, int) and abs(value) >= 10000 else cell_text(value)
 
 
-def notable(bars: list[dict], count: int) -> list[dict]:
-    """Для слайда: если столбцы не помещаются, остаются те, что требуют внимания, в исходном порядке."""
-    chosen = sorted(range(len(bars)), key=lambda i: (bars[i]["tone"] not in ("bad", "warn"), i))[:count]
-    return [bars[i] for i in sorted(chosen)]
-
-
-def needed(inputs) -> str:
-    """Для слайда: какие файлы принести. Необязательные перед обязательным заменяют друг друга, поэтому их тоже называем."""
-    last = max((i for i, spec in enumerate(inputs) if spec.required), default=-1)
-    return "; ".join(spec.title for spec in inputs[:last + 1]) or "; либо ".join(spec.title for spec in inputs[:2])
-
-
 class View:
     def __init__(self, agents: dict):
         self.agents = agents
         self.env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]),
                                trim_blocks=True, lstrip_blocks=True)
-        self.env.filters.update(when=when, details=details, cell=cell, notable=notable, needed=needed)
+        self.env.filters.update(when=when, details=details, cell=cell)
         self.env.tests["number"] = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
         self.env.globals.update(SEVERITY=SEVERITY, STATUS=STATUS, DRAFT_STATUS=DRAFT_STATUS, KINDS=DRAFT_KINDS,
                                 DATA=DATA_CLASSES, plural=plural, ROWS=ROWS_ON_PAGE)

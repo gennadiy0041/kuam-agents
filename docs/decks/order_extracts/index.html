@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Выписки из приказов: каждому только его строка</title>
+<meta name="description" content="Агент проверяет приказ и готовит выписки: каждому получателю только его строка, номер и дата. Инициативный проект, показ на вымышленных данных.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400..800&amp;family=Dela+Gothic+One&amp;display=swap">
+<style>
+@font-face{font-family:"Dela запасной";src:local("Arial Black"),local("ArialBlack");size-adjust:107%}
+@font-face{font-family:"Commissioner запасной";src:local("Segoe UI");size-adjust:102%}
+@font-face{font-family:"Commissioner запасной";src:local("Segoe UI Bold");font-weight:700 800;size-adjust:102%}
+:root{--paper:#f4f5f0;--white:#fff;--o:#ff6b2b;--t:#005b63;--d:#04241f;--u:12.8px;
+ --disp:"Dela Gothic One","Dela запасной","Arial Black",sans-serif;--txt:Commissioner,"Commissioner запасной","Segoe UI",Arial,sans-serif;
+ --speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 .97 11 0 0 0 -7.35'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23f)' opacity='.42'/%3E%3C/svg%3E");
+ --tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .25 0 0 0 0 .22 0 .9 0 0 -.38'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)' opacity='.22'/%3E%3C/svg%3E");
+ --dotT:radial-gradient(circle,var(--t) 27%,transparent 31%);
+ --perf:radial-gradient(circle at 50% 0,#0000 calc(var(--u)*.2),#000 calc(var(--u)*.24)) 0 0/calc(var(--u)*.86) 51% repeat-x,radial-gradient(circle at 50% 100%,#0000 calc(var(--u)*.2),#000 calc(var(--u)*.24)) 0 100%/calc(var(--u)*.86) 51% repeat-x}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--t);font:500 calc(var(--u)*1.35)/1.38 var(--txt);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3,.big,.num,.sum,dt{font-family:var(--disp);font-weight:400;text-wrap:balance}
+h2{font-size:calc(var(--u)*2.8);line-height:1.16;letter-spacing:-.01em}
+h3{font-size:calc(var(--u)*1.75);line-height:1.2}
+b,strong{font-weight:750}i,em{font-style:normal}
+a{color:inherit;text-underline-offset:.18em}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--d);outline-offset:3px}
+.slide{position:relative;isolation:isolate;background:var(--paper) var(--tooth);overflow:clip}
+.ht{display:block;color:var(--o);pointer-events:none}
+.paper{background:var(--white) var(--tooth);box-shadow:0 0 0 1.5px var(--t)}
+.strip{background:var(--o) var(--speck);color:var(--d);-webkit-mask:var(--perf);mask:var(--perf);display:flex;align-items:center;gap:calc(var(--u)*1.1);padding:calc(var(--u)*.7) calc(var(--u)*1.6);white-space:nowrap}
+.lines li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;border-top:calc(var(--u)*.16) dotted var(--t)}
+.gap>*{visibility:hidden}
+.gap{background-image:var(--dotT),var(--dotT);background-size:calc(var(--u)*.62) calc(var(--u)*.62);background-position:0 0,calc(var(--u)*.31) calc(var(--u)*.31)}
+.stub{display:none}
+
+/* обложка */
+#cover h1{font-size:calc(var(--u)*7.5);line-height:1.02;letter-spacing:-.015em}
+#cover h1 span{display:block}
+.c-lead{font-size:calc(var(--u)*1.75);line-height:1.36;font-weight:600}
+.c-kk{font-size:calc(var(--u)*1.9);font-weight:800}
+.c-note{font-size:calc(var(--u)*1.25)}
+.big{font-size:calc(var(--u)*2.7);line-height:1.15}
+.num{font-size:calc(var(--u)*1.5)}
+/* задача */
+.p-lead{font-size:calc(var(--u)*1.5)}
+.sum{font-size:calc(var(--u)*4.2);line-height:1;white-space:nowrap}
+.sum strong{font-weight:400;font-size:2.1em;display:inline-block;text-shadow:calc(var(--u)*.42) calc(var(--u)*.3) 0 var(--o);letter-spacing:-.02em}
+/* как работает */
+.h-sheet li+li{margin-top:calc(var(--u)*.9)}.h-sheet li b{display:block}.h-sheet li{font-size:calc(var(--u)*1.45)}
+.h-drum{color:#fff}.disc{background:var(--t) var(--speck)}
+.h-drum .ht{color:var(--d)}
+.h-note{font-size:calc(var(--u)*1.3)}
+/* приказы */
+.ob{align-content:center;display:grid;grid-template-columns:1fr auto;gap:calc(var(--u)*.35) calc(var(--u)*.6);width:100%;padding:calc(var(--u)*.62) calc(var(--u)*.9);font-size:calc(var(--u)*1.3);line-height:1.25;border-top:calc(var(--u)*.16) dotted var(--t)}
+.ob .oc{font-weight:750}
+.cells{grid-column:1/-1;display:flex;gap:calc(var(--u)*.16)}
+.cells i,.key i,.days i{display:block;width:calc(var(--u)*1.18);height:calc(var(--u)*1.15);flex:none}
+i.y{background:var(--o)}
+i.n{box-shadow:inset 0 0 0 1.5px var(--t);background:var(--dotT) 0 0/calc(var(--u)*.4) calc(var(--u)*.4),var(--white)}
+.ob:hover{background:#fff}
+.ob[aria-pressed=true]{background:var(--t) var(--speck);color:#fff}
+.ob[aria-pressed=true] i.n{background:var(--white);box-shadow:none}
+.key{display:flex;align-items:center;gap:calc(var(--u)*.6);font-size:calc(var(--u)*1.2)}.key i.n{margin-left:calc(var(--u)*1)}
+.o-head{padding:calc(var(--u)*.7) calc(var(--u)*1.3) calc(var(--u)*.6)}
+.o-head p{line-height:1.25;font-size:calc(var(--u)*1.25)}.o-head .num{font-size:calc(var(--u)*1.6)}
+.o-sheet{background:var(--white);box-shadow:0 0 0 1.5px var(--t)}
+.o-rows{background:var(--dotT) 0 0/calc(var(--u)*.62) calc(var(--u)*.62),var(--dotT) calc(var(--u)*.31) calc(var(--u)*.31)/calc(var(--u)*.62) calc(var(--u)*.62),var(--white)}
+.row{display:grid;grid-template-columns:1.7em 9.6em 1fr auto;align-items:center;column-gap:.35em;width:100%;font-size:calc(var(--u)*1.25);line-height:1.15;padding:0 calc(var(--u)*.9);-webkit-mask:var(--perf);mask:var(--perf);min-height:calc(var(--u)*1.8)}
+.row span{font-weight:700;white-space:nowrap}.row i{font-size:.96em;white-space:nowrap}
+.row em{font-weight:750;font-size:.94em;white-space:nowrap}
+.held{background:var(--white)}.ready{background:var(--o) var(--speck);color:var(--d)}
+.row[aria-pressed=true]{background:var(--d);color:#fff}
+.row:focus-visible,.ob:focus-visible{outline-offset:-5px;outline-color:var(--o)}
+.ready:focus-visible{outline-color:var(--d)}
+.row[aria-pressed=true]:focus-visible{outline-color:var(--o)}
+.sub{background:var(--white);font-weight:750;font-size:calc(var(--u)*1.2);padding:calc(var(--u)*.3) calc(var(--u)*.9);display:flex;align-items:center}
+.o-sum{display:flex;gap:calc(var(--u)*1.6);font-weight:700;line-height:1.1}
+.o-sum strong{display:block;font:400 calc(var(--u)*5)/1 var(--disp);text-shadow:calc(var(--u)*.28) calc(var(--u)*.2) 0 var(--o)}
+.o-panel{font-size:calc(var(--u)*1.32)}
+.o-panel p+p{margin-top:calc(var(--u)*.65)}
+.ph{font:400 calc(var(--u)*1.7)/1.2 var(--disp)}
+.pw{font-weight:750}
+.o-hint{font-size:calc(var(--u)*1.2)}
+/* противоречие */
+.x{display:flex;justify-content:space-between;align-items:center;mix-blend-mode:multiply}
+.x b{display:block;font:400 calc(var(--u)*2.5)/1.1 var(--disp)}
+.x p{text-wrap:balance;font-size:calc(var(--u)*1.45);line-height:1.28;font-weight:650}
+.x.a{background:var(--o) var(--speck);color:var(--d)}
+.x.b{background:var(--t) var(--speck);color:#fff}
+.x-name{color:#fff;text-align:center;font-weight:650}.x-name b{display:block;font:400 calc(var(--u)*2.3)/1.2 var(--disp)}
+.days{display:flex;gap:calc(var(--u)*.16)}.days i{width:calc(var(--u)*.78);height:calc(var(--u)*1.2);box-shadow:inset 0 0 0 1.5px var(--t)}.days i.y{box-shadow:none}
+#conflict h3{font-size:calc(var(--u)*1.55);margin-bottom:.25em}
+/* выписка */
+.e-src p,.e-src li{line-height:1.36}.e-src ol{counter-reset:n}
+.e-src li{font-size:calc(var(--u)*1.25);counter-increment:n;padding:.16em .4em}.e-src li:before{content:counter(n) ") "}
+.e-src .me{background:var(--o);color:var(--d);font-weight:700}
+.e-out{background:var(--o) var(--speck);color:var(--d)}
+.e-out .big{font-size:calc(var(--u)*2.3)}
+.two{display:flex;justify-content:space-between;gap:1em;font-weight:700}
+.e-out .me{font-weight:750;border-top:calc(var(--u)*.2) dotted var(--d);border-bottom:calc(var(--u)*.2) dotted var(--d);padding:.5em 0}
+.sign{display:flex;align-items:flex-end;gap:.6em}.sign:after{content:"";flex:1;border-bottom:1.5px solid var(--d)}
+.tag{background:var(--t);color:#fff;font-weight:700;line-height:1.25;padding:calc(var(--u)*.6) calc(var(--u)*.9)}
+/* маршруты */
+.s-lead{font-size:calc(var(--u)*1.45)}
+.s-flow{display:grid;grid-template-rows:minmax(0,100%)}
+.s-flow ul{position:relative}.s-flow li{position:absolute;display:flex;align-items:center;line-height:1.15}
+.fs{display:block;width:100%;height:100%;min-height:0;overflow:visible}
+.fs path{fill:none;stroke:var(--o);stroke-width:calc(var(--u)*.44);vector-effect:non-scaling-stroke;mix-blend-mode:multiply}
+.fl li{left:0;right:0;justify-content:space-between;flex-direction:row-reverse;gap:.6em;font-weight:700}
+.fl b{font:400 calc(var(--u)*2)/1 var(--disp)}.fl small{display:block;font-size:calc(var(--u)*1.2);font-weight:500}
+.fr span{text-wrap:balance}.fr li{left:0;gap:calc(var(--u)*1.2);font-weight:700}
+.fr b{font:400 calc(var(--u)*6.4)/1 var(--disp);text-shadow:calc(var(--u)*.34) calc(var(--u)*.26) 0 var(--o)}
+.fs .f1{stroke:var(--t)}.fs .f2{stroke:var(--d)}
+/* человек */
+#human{background:var(--o) var(--speck);color:var(--d)}
+.m-form{color:var(--t)}
+.m-form li{display:flex;align-items:center;justify-content:space-between;gap:1em;border-top:calc(var(--u)*.18) dotted var(--t)}
+.m-form li b{font:400 calc(var(--u)*2.1)/1.1 var(--disp)}
+.m-form li span{font-size:calc(var(--u)*1.25)}
+.ln{border-top:1.5px solid var(--t);padding-top:.3em;min-width:calc(var(--u)*19);text-align:center}
+.seal{border:1.5px dashed var(--t);border-radius:50%;width:calc(var(--u)*7);height:calc(var(--u)*7);display:grid;place-items:center;text-align:center;line-height:1.15}
+.m-not li{padding:.62em 0;border-top:calc(var(--u)*.18) dotted var(--d);font-weight:650}
+/* где работает */
+.a-l{background:var(--o) var(--speck);color:var(--d)}
+.a-r{background:var(--t) var(--speck);color:#fff}
+.a-m{color:#fff}
+#analog h3{font-size:calc(var(--u)*2.5);margin-bottom:.5em}
+#analog .a-l p,#analog .a-r p,#analog .a-m p{font-weight:600;font-size:calc(var(--u)*1.62)}
+.a-note{font-size:calc(var(--u)*1.45)}
+/* начало */
+#start{background:var(--t) var(--speck)}
+#start .g-start{color:var(--d)}
+#start :focus-visible{outline-color:var(--o)}
+dd{font-size:calc(var(--u)*1.45)}dt{font-size:calc(var(--u)*1.75);line-height:1.2;margin-bottom:.3em}
+.n-tabs a{background:var(--o) var(--speck);color:var(--d);text-decoration:none;font-size:calc(var(--u)*1.25);line-height:1.3;font-weight:600;-webkit-mask:var(--perf);mask:var(--perf)}
+.n-tabs b{display:block;font:400 calc(var(--u)*1.7)/1.25 var(--disp);text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.16em}
+.n-tabs a:hover{background:#fff}
+#start .n-tabs a:focus-visible{outline-color:var(--d);outline-offset:-7px}
+
+/* ===== экран: отрывной блок ===== */
+@media print,(min-width:701px) and (orientation:landscape) and (min-height:521px){
+ :root{--u:min(1vw,1.7778vh)}
+ .slide{height:100vh;height:100svh;display:grid;place-items:center}
+ .js body{overflow:hidden;height:100svh}
+ .js .slide{position:fixed;inset:0;visibility:hidden}
+ .js .slide.on{visibility:visible;z-index:1}
+ .js .slide.tear,.js .slide.back{visibility:visible;z-index:3;transform-origin:0 100%;animation:tear .5s cubic-bezier(.5,0,.8,.5) both}
+ .js .slide.back{animation-direction:reverse}
+ .js .slide.under{visibility:visible;z-index:0}
+ .stage{position:relative;width:calc(var(--u)*100);height:calc(var(--u)*56.25)}
+ .stage>*{position:absolute}
+ .js .stub{display:flex;position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(var(--u)*3.9 + (100svh - var(--u)*56.25)/2);align-items:center;gap:calc(var(--u)*1.1);padding:0 calc(var(--u)*5);background:var(--paper);font-size:calc(var(--u)*1.1);color:var(--t)}
+ .stub:before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-.2);height:calc(var(--u)*.4);background:radial-gradient(circle,var(--t) 0 calc(var(--u)*.17),transparent calc(var(--u)*.2)) 0 0/calc(var(--u)*.86) 100%}
+ .stub p:first-child{margin-right:auto}
+ .ticks{display:flex;gap:calc(var(--u)*.2)}.ticks i{width:calc(var(--u)*1.5);height:calc(var(--u)*1.1);background:var(--t)}
+ .ticks .now{background:var(--o);height:calc(var(--u)*1.7);margin-top:calc(var(--u)*-.3)}.ticks .off{background:none;box-shadow:inset 0 0 0 1.5px var(--t)}
+ .cnt{font-weight:750;min-width:4.4em;text-align:right;font-size:calc(var(--u)*1.2)}
+ .stub button{width:calc(var(--u)*3.4);height:calc(var(--u)*2.7);display:grid;place-items:center;background:var(--t);color:#fff;font-weight:800;font-size:calc(var(--u)*1.7);line-height:1}
+ .stub button:hover{background:var(--d)}.stub button:disabled{background:none;color:var(--t);box-shadow:inset 0 0 0 1.5px var(--t);opacity:.45;cursor:default}
+ h2{left:calc(var(--u)*5);top:calc(var(--u)*3.8);width:calc(var(--u)*90)}
+
+ .g-cover{left:calc(var(--u)*46);top:calc(var(--u)*-4);width:calc(var(--u)*62);height:calc(var(--u)*60)}
+ .c-sheet{left:calc(var(--u)*58);top:calc(var(--u)*-5);width:calc(var(--u)*37);height:calc(var(--u)*68);transform:rotate(5deg);padding:calc(var(--u)*7.4) calc(var(--u)*2.4) 0}
+ .c-sheet .cap{font-size:calc(var(--u)*1.3);margin:.3em 0 .8em}
+ .c-sheet .lines li{height:calc(var(--u)*2.45);font-size:calc(var(--u)*1.35);padding:0 .4em}
+ .c-strips{inset:0}
+ .c-strips .strip{position:absolute;font-size:calc(var(--u)*1.5);height:calc(var(--u)*3.6);width:calc(var(--u)*43)}
+ .strip em{margin-left:auto;font-weight:650}
+ .c-strips .s1{left:calc(var(--u)*36);top:calc(var(--u)*17.9);width:calc(var(--u)*50);padding-left:calc(var(--u)*12.6);transform:rotate(-7deg)}
+ .s2{left:calc(var(--u)*46);top:calc(var(--u)*32);transform:rotate(6deg)}
+ .s3{left:calc(var(--u)*42);top:calc(var(--u)*43.4);transform:rotate(-3deg)}
+ #cover h1{left:calc(var(--u)*5);top:calc(var(--u)*4);mix-blend-mode:multiply}
+ .c-lead{left:calc(var(--u)*5);top:calc(var(--u)*29.4);width:calc(var(--u)*36)}
+ .c-kk{left:calc(var(--u)*5);top:calc(var(--u)*38.6)}
+ .c-note{left:calc(var(--u)*5);top:calc(var(--u)*45);width:calc(var(--u)*34)}
+
+ .g-prob{left:calc(var(--u)*4.6);top:calc(var(--u)*18);width:calc(var(--u)*37);height:calc(var(--u)*34);transform:rotate(-1.5deg)}
+ .p-sheet{left:calc(var(--u)*5);top:calc(var(--u)*-3);width:calc(var(--u)*34);height:calc(var(--u)*52.5);transform:rotate(-1.5deg);padding:calc(var(--u)*5.6) calc(var(--u)*2.2) 0}
+ .p-sheet .lines{margin-top:calc(var(--u)*.8)}.p-sheet .lines li{height:calc(var(--u)*2.2);font-size:calc(var(--u)*1.3);padding:0 .4em}
+ #problem h2{left:calc(var(--u)*45);width:calc(var(--u)*52);font-size:calc(var(--u)*2.8)}
+ .p-lead{left:calc(var(--u)*45);top:calc(var(--u)*12.8);width:calc(var(--u)*47)}
+ .p-strip{left:calc(var(--u)*22);top:calc(var(--u)*24.4);width:calc(var(--u)*64);height:calc(var(--u)*4);font-size:calc(var(--u)*1.75);transform:rotate(-1.5deg);padding-left:calc(var(--u)*23)}
+ .p-eq{left:calc(var(--u)*45);top:calc(var(--u)*35);display:flex;align-items:flex-end;gap:calc(var(--u)*2.4);width:calc(var(--u)*50)}
+ .p-eq p:last-child{font-size:calc(var(--u)*1.4);width:calc(var(--u)*17);padding-bottom:.2em}
+
+ .h-sheet{left:calc(var(--u)*5);top:calc(var(--u)*14.5);width:calc(var(--u)*37);height:calc(var(--u)*28);transform:rotate(-1.5deg);padding:calc(var(--u)*2) calc(var(--u)*12) 0 calc(var(--u)*2.2)}
+ .h-sheet h3{margin-bottom:calc(var(--u)*1)}
+ .h-drum{left:calc(var(--u)*33);top:calc(var(--u)*12.6);width:calc(var(--u)*37);height:calc(var(--u)*37);display:grid;place-items:center;text-align:center}
+ .disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;mix-blend-mode:multiply}
+ .h-drum .ht{position:absolute;inset:0;width:100%;height:100%}
+ .h-drum .dt{position:relative;width:calc(var(--u)*24)}.h-drum li{padding:calc(var(--u)*.42) 0;font-weight:600;line-height:1.28}.h-drum h3{margin-bottom:calc(var(--u)*.5);font-size:calc(var(--u)*2.1)}
+ .h-out{left:calc(var(--u)*64);top:calc(var(--u)*13);width:calc(var(--u)*34);height:calc(var(--u)*36)}
+ .h-out h3{position:absolute;left:calc(var(--u)*7);top:0}
+ .h-out .strip{position:absolute;left:0;width:100%;height:calc(var(--u)*5.6);padding-left:calc(var(--u)*7);gap:.4em;font-size:calc(var(--u)*1.35)}
+ .h-out li:nth-child(1){top:calc(var(--u)*4);transform:rotate(-2.5deg)}.h-out li:nth-child(2){top:calc(var(--u)*12);transform:rotate(1.2deg)}.h-out li:nth-child(3){top:calc(var(--u)*19.6);transform:rotate(-.8deg)}.h-out li:nth-child(4){top:calc(var(--u)*28);transform:rotate(3deg)}
+ .h-note{left:calc(var(--u)*5);top:calc(var(--u)*45.2);width:calc(var(--u)*30)}
+
+ .o-pick{left:calc(var(--u)*5);top:calc(var(--u)*9);width:calc(var(--u)*26)}
+ .ob{height:calc(var(--u)*5.7)}
+ .o-pick .key{margin-top:calc(var(--u)*.8);padding-left:calc(var(--u)*.9)}
+ .o-sheet{left:calc(var(--u)*33.5);top:calc(var(--u)*9);width:calc(var(--u)*34)}
+ .o-rows{--h:min(calc(var(--u)*2.9),calc(var(--u)*34.4/var(--n)))}
+ .o-rows li{height:var(--h)}.row{height:100%;min-height:0;transition:transform .25s}
+ .ready{transform:translateX(calc(var(--u)*2.6))}
+ .o-rows li:nth-child(3n+1) .ready{transform:translateX(calc(var(--u)*3.1)) rotate(.35deg)}.o-rows li:nth-child(4n) .ready{transform:translateX(calc(var(--u)*2.3)) rotate(-.3deg)}
+ .o-rows li .ready[aria-pressed=true]{transform:translateX(calc(var(--u)*4))}
+ .o-side{left:calc(var(--u)*74);top:calc(var(--u)*9);width:calc(var(--u)*21.5)}
+ .o-panel{margin-top:calc(var(--u)*2);padding-top:calc(var(--u)*1.4);border-top:calc(var(--u)*.16) dotted var(--t)}
+ .o-hint{margin-top:calc(var(--u)*1.4)}
+
+ .x-wrap{inset:0}
+ .x{position:absolute;left:calc(var(--u)*-6);width:calc(var(--u)*112);top:calc(var(--u)*20);height:calc(var(--u)*8.6);padding:0 calc(var(--u)*11.5)}
+ .x p{width:calc(var(--u)*19)}
+ .x.a{transform:rotate(-11deg)}.x.b{transform:rotate(11deg)}
+ .x-name{position:absolute;left:calc(var(--u)*35);width:calc(var(--u)*30);top:calc(var(--u)*21.9)}
+ .t1{left:calc(var(--u)*5);top:calc(var(--u)*39.4);width:calc(var(--u)*22)}.t2{left:calc(var(--u)*32);top:calc(var(--u)*39.4);width:calc(var(--u)*34)}.t3{left:calc(var(--u)*71);top:calc(var(--u)*39.4);width:calc(var(--u)*24)}
+ .days{margin-bottom:.45em}
+
+ .e-src{left:calc(var(--u)*5);top:calc(var(--u)*11.4);width:calc(var(--u)*43);height:calc(var(--u)*37.6);transform:rotate(-1.4deg);padding:calc(var(--u)*2.2) calc(var(--u)*3.4) 0 calc(var(--u)*2.4);font-size:calc(var(--u)*1.32)}
+ .e-src>*+*{margin-top:calc(var(--u)*.8)}.e-src>.num{margin-top:0}
+ .e-out{left:calc(var(--u)*46.5);top:calc(var(--u)*10.4);width:calc(var(--u)*41);height:calc(var(--u)*39.4);transform:rotate(1.2deg);padding:calc(var(--u)*2.4) calc(var(--u)*6.4) 0 calc(var(--u)*3.6);mix-blend-mode:multiply;font-size:calc(var(--u)*1.4)}
+ .e-out>*+*{margin-top:calc(var(--u)*1.1)}.e-out>.sign{margin-top:calc(var(--u)*2.6)}
+ .tag{width:calc(var(--u)*13.5);font-size:calc(var(--u)*1.25)}
+ .g1{left:calc(var(--u)*81.8);top:calc(var(--u)*30.2)}.g2{left:calc(var(--u)*81.8);top:calc(var(--u)*37)}
+
+ .s-lead{left:calc(var(--u)*5);top:calc(var(--u)*8.4);width:calc(var(--u)*62)}
+ .s-flow{left:calc(var(--u)*5);top:calc(var(--u)*14.4);width:calc(var(--u)*90);height:calc(var(--u)*35.6);grid-template-columns:calc(var(--u)*20) 1fr calc(var(--u)*29);column-gap:calc(var(--u)*1.2)}
+
+ .m-form{left:calc(var(--u)*5);top:calc(var(--u)*11.6);width:calc(var(--u)*51);height:calc(var(--u)*37.4);transform:rotate(-1deg);padding:calc(var(--u)*2) calc(var(--u)*3) 0}
+ .m-form h3{margin-bottom:calc(var(--u)*1)}.m-form li{height:calc(var(--u)*7.9)}
+ .m-not{left:calc(var(--u)*62);top:calc(var(--u)*13.6);width:calc(var(--u)*33);font-size:calc(var(--u)*1.7)}
+ .m-not h3{margin-bottom:.6em;font-size:calc(var(--u)*2)}
+
+ .a-l{left:calc(var(--u)*-20);top:calc(var(--u)*12);width:calc(var(--u)*82);height:calc(var(--u)*28);mix-blend-mode:multiply}
+ .a-l>div{position:absolute;left:calc(var(--u)*25);top:calc(var(--u)*4);width:calc(var(--u)*30)}
+ .a-r{left:calc(var(--u)*38);top:calc(var(--u)*15);width:calc(var(--u)*82);height:calc(var(--u)*28);mix-blend-mode:multiply}
+ .a-r>div{position:absolute;left:calc(var(--u)*28);top:calc(var(--u)*4);width:calc(var(--u)*28)}
+ .a-m{left:calc(var(--u)*41);top:calc(var(--u)*19);width:calc(var(--u)*18)}
+ .a-note{left:calc(var(--u)*5);top:calc(var(--u)*45.4);width:calc(var(--u)*90)}
+
+ .g-start{left:calc(var(--u)*-5);top:0;width:calc(var(--u)*110);height:calc(var(--u)*56)}
+ .n-sheet{left:calc(var(--u)*8);top:calc(var(--u)*3.4);width:calc(var(--u)*84);height:calc(var(--u)*35);padding:calc(var(--u)*2.6) calc(var(--u)*4) 0}
+ .n-sheet h2{width:auto}
+ dl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8) calc(var(--u)*5);margin-top:calc(var(--u)*2)}
+ .n-tabs{left:calc(var(--u)*8);top:calc(var(--u)*38.4);width:calc(var(--u)*84);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.35)}
+ .n-tabs a{height:calc(var(--u)*9.6);padding:calc(var(--u)*1.9) calc(var(--u)*1.6) 0;transform-origin:50% 0}
+ .n-tabs a:nth-child(2){transform:rotate(.7deg)}.n-tabs a:nth-child(3){transform:rotate(-1.1deg) translateY(calc(var(--u)*.3))}.n-tabs a:nth-child(4){transform:rotate(2.2deg) translateY(calc(var(--u)*.5))}
+}
+@media screen and (min-width:701px) and (max-width:1090px) and (orientation:landscape) and (min-height:521px){
+ .c-note,.key,.o-head p,.row,.row i,.row em,.e-src li,.tag,.fl small,.m-form li span,.n-tabs a,.o-hint,.stub,.cnt{font-size:13px}
+}
+@keyframes tear{18%{transform:rotate(-1.2deg)}to{transform:translate(6%,-118%) rotate(-9deg)}}
+
+/* ===== телефон и узкий экран: обычная страница ===== */
+@media screen and (max-width:700px),screen and (orientation:portrait),screen and (max-height:520px){
+ body{counter-reset:s}
+ .slide{counter-increment:s;padding:36px 20px 44px;border-bottom:6px dotted var(--t)}
+ .slide:after{content:counter(s) " из 10";position:absolute;right:20px;bottom:12px;font-weight:750;font-size:14px;background:var(--paper);padding:1px 7px}
+ .stage{max-width:640px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+ h2{font-size:clamp(23px,6.6vw,38px);overflow-wrap:break-word}
+ .paper{padding:20px 18px}
+ .ht{position:absolute;left:0;top:0;width:100%;z-index:-1}
+ #cover h1{font-size:clamp(46px,14.6vw,96px);order:-3;mix-blend-mode:multiply}
+ .c-sheet{display:none}.g-cover{height:66%;top:auto;bottom:0}#cover h1{z-index:1;position:relative}
+ #cover .c-lead,#cover .c-kk,.c-note{background:var(--paper);padding:10px 12px}.c-lead{font-size:20px}
+ .c-strips{order:-2;margin:-22px 0 0}.c-strips .strip{font-size:15px;padding:12px 14px;gap:10px}.c-strips em{display:none}
+ .c-strips .s1{transform:rotate(-3deg)}.c-strips .s2{transform:rotate(2deg) translateX(14px);margin-top:10px}.c-strips .s3{display:none}
+ .g-prob,.g-drum{display:none}
+ #problem h2{order:-1}.p-sheet .lines{margin-top:12px}.p-sheet .lines li{padding:5px 4px}
+ .p-strip{margin:-8px 0;padding:14px;gap:10px;transform:rotate(-1.5deg)}.p-strip em{display:none}
+ .sum{font-size:38px;margin-bottom:14px}
+ .h-drum{padding:30px 22px;text-align:center;order:1;position:relative}.disc{position:absolute;inset:0;z-index:-1}.h-drum li{padding:5px 0}.h-drum h3{margin-bottom:8px}
+ .h-out{order:2}.h-out .strip{margin-top:10px;white-space:normal;display:block;padding:14px 18px}.h-sheet h3{margin-bottom:12px}.h-note{order:3}
+ .key{margin-top:12px;font-size:14px}.ob{padding:10px 8px;font-size:16px}
+ .cells{gap:2px}.cells i{width:calc((100% - 34px)/18);max-width:20px}
+ .row{padding:12px 10px;grid-template-columns:1.6em auto 1fr;font-size:16px}.row i{white-space:normal;text-align:right}.row em{grid-column:2/-1}
+ .ready{transform:translateX(8px);width:calc(100% - 8px)}
+ .o-rows .o-panel{background:var(--d);color:#fff;padding:14px;margin-top:0}
+ .o-side{order:2}.o-sheet{order:3}.o-panel{margin-top:16px}.o-hint{margin-top:14px;font-size:14px}
+ .x-wrap{display:flex;flex-direction:column}.x{display:block;padding:18px}.x p+p{margin-top:8px}.x.a{transform:rotate(-2deg)}.x.b{transform:rotate(2deg);padding-top:26px;order:3}
+ .x-name{background:var(--d);padding:12px;margin:-6px 12px;position:relative;z-index:1;order:2}
+ .days{gap:2px;margin-bottom:10px}.days i{width:calc((100% - 58px)/30)}
+ .e-src>*+*{margin-top:10px}.e-out{padding:20px 18px}.e-out>*+*{margin-top:12px}.e-out .big{font-size:22px}.two{flex-wrap:wrap}
+ .tag{padding:10px 12px}.g2{margin-top:-14px}
+ .s-flow{height:520px;grid-template-columns:86px 1fr 104px;column-gap:6px}.fl b{font-size:20px}.fl li{font-size:15px;gap:4px}.fl small{display:none}
+ .fr li{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;font-size:14px}.fr b{font-size:46px}.fs path{stroke-width:7px}
+ .m-form li{padding:14px 0;flex-wrap:wrap;gap:8px 16px}.m-form li b{font-size:22px}.m-form h3{margin-bottom:12px}.ln{min-width:0;flex:1 1 150px}
+ .m-not h3{margin-bottom:10px}
+ .a-l,.a-r,.a-m{padding:22px 18px}.a-m{background:var(--d);order:1}.a-r{order:2}.a-note{order:3;margin-top:22px}
+ #analog .stage{gap:0}#analog h2{margin-bottom:22px}
+ .g-start{height:100%}
+ dl{display:grid;gap:18px;margin-top:18px}
+ .n-tabs{display:grid;gap:4px;margin-top:-18px}.n-tabs a{padding:16px 18px;font-size:16px}.n-tabs b{font-size:20px}
+ #start:after{color:#fff;background:var(--t)}#human:after{background:var(--o)}
+}
+@media screen and (min-width:701px) and (orientation:portrait){:root{--u:14px}}
+@media print{
+ @page{size:1280px 720px;margin:0}
+ :root{--u:12.8px;--speck:none;--tooth:none}
+ .js body{overflow:visible;height:auto}
+ .slide,.js .slide,.js .slide.on{position:relative;inset:auto;visibility:visible;height:720px;width:1280px;break-after:page;break-inside:avoid}
+ .slide:last-of-type{break-after:auto}
+ .js .stub{display:none}.paper{break-inside:avoid}
+ .strip,.row,.n-tabs a{-webkit-mask:none;mask:none}.row{border-bottom:1.5px dotted var(--t)}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<main id="deck">
+
+<section class="slide" id="cover" aria-label="Обложка"><div class="stage">
+  <svg class="ht g-cover" viewBox="0 0 62 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray="0 1.768"><path d="M0.0 -0.88V62" stroke-width="0.08"/><path d="M0.88 0V62" stroke-width="0.12"/><path d="M1.77 -0.88V62" stroke-width="0.15"/><path d="M2.65 0V62" stroke-width="0.17"/><path d="M3.54 -0.88V62" stroke-width="0.20"/><path d="M4.42 0V62" stroke-width="0.22"/><path d="M5.3 -0.88V62" stroke-width="0.24"/><path d="M6.19 0V62" stroke-width="0.26"/><path d="M7.07 -0.88V62" stroke-width="0.28"/><path d="M7.95 0V62" stroke-width="0.30"/><path d="M8.84 -0.88V62" stroke-width="0.32"/><path d="M9.72 0V62" stroke-width="0.34"/><path d="M10.61 -0.88V62" stroke-width="0.36"/><path d="M11.49 0V62" stroke-width="0.38"/><path d="M12.37 -0.88V62" stroke-width="0.40"/><path d="M13.26 0V62" stroke-width="0.41"/><path d="M14.14 -0.88V62" stroke-width="0.43"/><path d="M15.03 0V62" stroke-width="0.45"/><path d="M15.91 -0.88V62" stroke-width="0.47"/><path d="M16.79 0V62" stroke-width="0.48"/><path d="M17.68 -0.88V62" stroke-width="0.50"/><path d="M18.56 0V62" stroke-width="0.52"/><path d="M19.45 -0.88V62" stroke-width="0.53"/><path d="M20.33 0V62" stroke-width="0.55"/><path d="M21.21 -0.88V62" stroke-width="0.57"/><path d="M22.1 0V62" stroke-width="0.58"/><path d="M22.98 -0.88V62" stroke-width="0.60"/><path d="M23.86 0V62" stroke-width="0.62"/><path d="M24.75 -0.88V62" stroke-width="0.63"/><path d="M25.63 0V62" stroke-width="0.65"/><path d="M26.52 -0.88V62" stroke-width="0.66"/><path d="M27.4 0V62" stroke-width="0.68"/><path d="M28.28 -0.88V62" stroke-width="0.69"/><path d="M29.17 0V62" stroke-width="0.71"/><path d="M30.05 -0.88V62" stroke-width="0.72"/><path d="M30.94 0V62" stroke-width="0.74"/><path d="M31.82 -0.88V62" stroke-width="0.75"/><path d="M32.7 0V62" stroke-width="0.77"/><path d="M33.59 -0.88V62" stroke-width="0.78"/><path d="M34.47 0V62" stroke-width="0.80"/><path d="M35.36 -0.88V62" stroke-width="0.81"/><path d="M36.24 0V62" stroke-width="0.83"/><path d="M37.12 -0.88V62" stroke-width="0.84"/><path d="M38.01 0V62" stroke-width="0.86"/><path d="M38.89 -0.88V62" stroke-width="0.87"/><path d="M39.77 0V62" stroke-width="0.89"/><path d="M40.66 -0.88V62" stroke-width="0.90"/><path d="M41.54 0V62" stroke-width="0.91"/><path d="M42.43 -0.88V62" stroke-width="0.93"/><path d="M43.31 0V62" stroke-width="0.94"/><path d="M44.19 -0.88V62" stroke-width="0.96"/><path d="M45.08 0V62" stroke-width="0.97"/><path d="M45.96 -0.88V62" stroke-width="0.98"/><path d="M46.85 0V62" stroke-width="1.00"/><path d="M47.73 -0.88V62" stroke-width="1.01"/><path d="M48.61 0V62" stroke-width="1.03"/><path d="M49.5 -0.88V62" stroke-width="1.04"/><path d="M50.38 0V62" stroke-width="1.05"/><path d="M51.27 -0.88V62" stroke-width="1.07"/><path d="M52.15 0V62" stroke-width="1.08"/><path d="M53.03 -0.88V62" stroke-width="1.09"/><path d="M53.92 0V62" stroke-width="1.11"/><path d="M54.8 -0.88V62" stroke-width="1.12"/><path d="M55.68 0V62" stroke-width="1.13"/><path d="M56.57 -0.88V62" stroke-width="1.15"/><path d="M57.45 0V62" stroke-width="1.16"/><path d="M58.34 -0.88V62" stroke-width="1.17"/><path d="M59.22 0V62" stroke-width="1.19"/><path d="M60.1 -0.88V62" stroke-width="1.20"/><path d="M60.99 0V62" stroke-width="1.21"/><path d="M61.87 -0.88V62" stroke-width="1.23"/><path d="M62.76 0V62" stroke-width="1.24"/></g></svg>
+  <div class="c-sheet paper" aria-hidden="true">
+    <p class="big">ПРИКАЗ</p><p class="num">№ 12-с от 11.01.2027</p>
+    <p class="cap">О переводе студентов на вакантные образовательные гранты</p>
+    <ol class="lines"><li class=""><b>1</b><span>Образцов О. О.</span><i>ПО-23-1</i></li><li class=""><b>2</b><span>Примерова Э. Э.</span><i>ПО-24-1</i></li><li class=""><b>3</b><span>Эскизов А. А.</span><i>ИС-24-1</i></li><li class="gap"></li><li class=""><b>5</b><span>Шаблонов М. М.</span><i>ЭК-24-1</i></li><li class=""><b>6</b><span>Черновикова О. О.</span><i>ПР-24-1</i></li><li class=""><b>7</b><span>Бланков Э. Э.</span><i>ПО-24-7</i></li><li class="gap"></li><li class=""><b>9</b><span>Тестбаев П. П.</span><i>ПО-23-1</i></li><li class=""><b>10</b><span>Пробникова М. М.</span><i>ПО-24-1</i></li><li class="gap"></li><li class=""><b>12</b><span>Учебнова Э. Э.</span><i>ЭК-23-1</i></li><li class=""><b>13</b><span>Образцова М. М.</span><i>ЭК-24-1</i></li><li class=""><b>14</b><span>Примеров О. О.</span><i>ПР-24-1</i></li><li class=""><b>15</b><span>Эскизова Э. Э.</span><i>ПП-23-1</i></li><li class=""><b>16</b><span>Макетов А. А.</span><i>НО-24-1</i></li><li class=""><b>17</b><span>Шаблонова П. П.</span><i>ПО-23-1</i></li><li class=""><b>18</b><span>Черновиков М. М.</span><i>ПО-24-1</i></li></ol>
+  </div>
+  <div class="c-strips" aria-hidden="true"><div class="strip s1"><b>4</b><span>Макетова П. П.</span><i>ЭК-23-1</i><em>№ 12-с от 11.01.2027</em></div><div class="strip s2"><b>8</b><span>Формулярова А. А.</span><i>НО-24-1</i><em>№ 12-с от 11.01.2027</em></div><div class="strip s3"><b>11</b><span>Условнов О. О.</span><i>ИС-24-1</i><em>№ 12-с от 11.01.2027</em></div></div>
+  <h1><span>Выписки</span> <span>из</span> <span>приказов</span></h1>
+  <p class="c-lead">Агент проверяет приказ и готовит выписки: каждому только его строка, номер и дата.</p>
+  <p class="c-kk" lang="kk">Бұйрықтардан үзінді көшірмелер</p>
+  <p class="c-note">Инициативный проект, не официальная страница университета. Данные вымышлены.</p>
+</div></section>
+
+<section class="slide" id="problem" aria-label="С чем сталкивается подразделение"><div class="stage">
+  <svg class="ht g-prob" viewBox="0 0 37 34" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray="0 1.556"><path d="M-0.78 0.0H39" stroke-width="0.06"/><path d="M0 0.78H39" stroke-width="0.08"/><path d="M-0.78 1.56H39" stroke-width="0.10"/><path d="M0 2.33H39" stroke-width="0.12"/><path d="M-0.78 3.11H39" stroke-width="0.15"/><path d="M0 3.89H39" stroke-width="0.17"/><path d="M-0.78 4.67H39" stroke-width="0.19"/><path d="M0 5.44H39" stroke-width="0.21"/><path d="M-0.78 6.22H39" stroke-width="0.23"/><path d="M0 7.0H39" stroke-width="0.25"/><path d="M-0.78 7.78H39" stroke-width="0.27"/><path d="M0 8.56H39" stroke-width="0.29"/><path d="M-0.78 9.33H39" stroke-width="0.32"/><path d="M0 10.11H39" stroke-width="0.34"/><path d="M-0.78 10.89H39" stroke-width="0.36"/><path d="M0 11.67H39" stroke-width="0.38"/><path d="M-0.78 12.45H39" stroke-width="0.40"/><path d="M0 13.22H39" stroke-width="0.42"/><path d="M-0.78 14.0H39" stroke-width="0.44"/><path d="M0 14.78H39" stroke-width="0.47"/><path d="M-0.78 15.56H39" stroke-width="0.49"/><path d="M0 16.33H39" stroke-width="0.51"/><path d="M-0.78 17.11H39" stroke-width="0.53"/><path d="M0 17.89H39" stroke-width="0.55"/><path d="M-0.78 18.67H39" stroke-width="0.57"/><path d="M0 19.45H39" stroke-width="0.59"/><path d="M-0.78 20.22H39" stroke-width="0.62"/><path d="M0 21.0H39" stroke-width="0.64"/><path d="M-0.78 21.78H39" stroke-width="0.66"/><path d="M0 22.56H39" stroke-width="0.68"/><path d="M-0.78 23.33H39" stroke-width="0.70"/><path d="M0 24.11H39" stroke-width="0.72"/><path d="M-0.78 24.89H39" stroke-width="0.74"/><path d="M0 25.67H39" stroke-width="0.76"/><path d="M-0.78 26.45H39" stroke-width="0.79"/><path d="M0 27.22H39" stroke-width="0.81"/><path d="M-0.78 28.0H39" stroke-width="0.83"/><path d="M0 28.78H39" stroke-width="0.85"/><path d="M-0.78 29.56H39" stroke-width="0.87"/><path d="M0 30.33H39" stroke-width="0.89"/><path d="M-0.78 31.11H39" stroke-width="0.91"/><path d="M0 31.89H39" stroke-width="0.94"/><path d="M-0.78 32.67H39" stroke-width="0.96"/><path d="M0 33.45H39" stroke-width="0.98"/><path d="M-0.78 34.22H39" stroke-width="1.00"/></g></svg>
+  <div class="p-sheet paper">
+    <p class="big">ПРИКАЗ</p><p class="num">№ 12-с от 11.01.2027</p>
+    <ol class="lines"><li class=""><b>1</b><span>Образцов О. О.</span><i>ПО-23-1</i></li><li class=""><b>2</b><span>Примерова Э. Э.</span><i>ПО-24-1</i></li><li class=""><b>3</b><span>Эскизов А. А.</span><i>ИС-24-1</i></li><li class=""><b>4</b><span>Макетова П. П.</span><i>ЭК-23-1</i></li><li class=""><b>5</b><span>Шаблонов М. М.</span><i>ЭК-24-1</i></li><li class=""><b>6</b><span>Черновикова О. О.</span><i>ПР-24-1</i></li><li class=""><b>7</b><span>Бланков Э. Э.</span><i>ПО-24-7</i></li><li class=""><b>8</b><span>Формулярова А. А.</span><i>НО-24-1</i></li><li class="gap"><b>9</b><span>Тестбаев П. П.</span><i>ПО-23-1</i></li><li class=""><b>10</b><span>Пробникова М. М.</span><i>ПО-24-1</i></li><li class=""><b>11</b><span>Условнов О. О.</span><i>ИС-24-1</i></li><li class=""><b>12</b><span>Учебнова Э. Э.</span><i>ЭК-23-1</i></li><li class=""><b>13</b><span>Образцова М. М.</span><i>ЭК-24-1</i></li><li class=""><b>14</b><span>Примеров О. О.</span><i>ПР-24-1</i></li><li class=""><b>15</b><span>Эскизова Э. Э.</span><i>ПП-23-1</i></li><li class=""><b>16</b><span>Макетов А. А.</span><i>НО-24-1</i></li><li class=""><b>17</b><span>Шаблонова П. П.</span><i>ПО-23-1</i></li><li class=""><b>18</b><span>Черновиков М. М.</span><i>ПО-24-1</i></li></ol>
+  </div>
+  <h2>В приказе 18 человек, а&nbsp;каждому нужна одна строка</h2>
+  <p class="p-lead">Выписка — это одна строка приказа с его номером и датой. Когда выписки набирают вручную, номер, дату и ФИО переносят и сверяют для каждого получателя.</p>
+  <div class="strip p-strip"><b>9</b><span>Тестбаев П. П.</span><i>ПО-23-1</i><em>№ 12-с от 11.01.2027</em></div>
+  <div class="p-eq"><p class="sum"><span>18 × 3 =</span> <strong>54</strong></p>
+  <p>раза перенести и сверить номер, дату или ФИО по одному этому приказу</p></div>
+</div></section>
+
+<section class="slide" id="how" aria-label="Как работает"><div class="stage">
+  <h2>Приказ сначала проходит проверку и только потом делится на выписки</h2>
+  <div class="h-sheet paper"><h3>Что положить</h3>
+    <ul><li><b>Приказы</b> в Word, каждый отдельным файлом</li><li><b>Справочник групп</b> в Excel, по желанию</li><li><b>Свой бланк</b> выписки, если он есть</li></ul></div>
+  <div class="h-out"><h3>Что получить</h3>
+    <ul><li class="strip"><b>Пакет выписок</b> для подписи</li><li class="strip"><b>Реестр</b> выдачи и отложенных строк</li><li class="strip"><b>Сводку</b> без ФИО</li><li class="strip"><b>Черновики писем</b> факультетам</li></ul></div>
+  <div class="h-drum"><div class="disc"><svg class="ht g-drum" viewBox="0 0 40 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray="0 1.414"><path d="M0 0.71H42" stroke-width="0.04"/><path d="M-0.71 1.41H42" stroke-width="0.04"/><path d="M0 2.12H42" stroke-width="0.05"/><path d="M-0.71 2.83H42" stroke-width="0.05"/><path d="M0 3.54H42" stroke-width="0.06"/><path d="M-0.71 4.24H42" stroke-width="0.06"/><path d="M0 4.95H42" stroke-width="0.07"/><path d="M-0.71 5.66H42" stroke-width="0.07"/><path d="M0 6.36H42" stroke-width="0.08"/><path d="M-0.71 7.07H42" stroke-width="0.09"/><path d="M0 7.78H42" stroke-width="0.10"/><path d="M-0.71 8.49H42" stroke-width="0.11"/><path d="M0 9.19H42" stroke-width="0.12"/><path d="M-0.71 9.9H42" stroke-width="0.12"/><path d="M0 10.61H42" stroke-width="0.13"/><path d="M-0.71 11.31H42" stroke-width="0.14"/><path d="M0 12.02H42" stroke-width="0.16"/><path d="M-0.71 12.73H42" stroke-width="0.17"/><path d="M0 13.44H42" stroke-width="0.18"/><path d="M-0.71 14.14H42" stroke-width="0.19"/><path d="M0 14.85H42" stroke-width="0.20"/><path d="M-0.71 15.56H42" stroke-width="0.21"/><path d="M0 16.26H42" stroke-width="0.23"/><path d="M-0.71 16.97H42" stroke-width="0.24"/><path d="M0 17.68H42" stroke-width="0.25"/><path d="M-0.71 18.38H42" stroke-width="0.27"/><path d="M0 19.09H42" stroke-width="0.28"/><path d="M-0.71 19.8H42" stroke-width="0.30"/><path d="M0 20.51H42" stroke-width="0.31"/><path d="M-0.71 21.21H42" stroke-width="0.33"/><path d="M0 21.92H42" stroke-width="0.34"/><path d="M-0.71 22.63H42" stroke-width="0.36"/><path d="M0 23.33H42" stroke-width="0.37"/><path d="M-0.71 24.04H42" stroke-width="0.39"/><path d="M0 24.75H42" stroke-width="0.41"/><path d="M-0.71 25.46H42" stroke-width="0.42"/><path d="M0 26.16H42" stroke-width="0.44"/><path d="M-0.71 26.87H42" stroke-width="0.46"/><path d="M0 27.58H42" stroke-width="0.48"/><path d="M-0.71 28.28H42" stroke-width="0.49"/><path d="M0 28.99H42" stroke-width="0.51"/><path d="M-0.71 29.7H42" stroke-width="0.53"/><path d="M0 30.41H42" stroke-width="0.55"/><path d="M-0.71 31.11H42" stroke-width="0.57"/><path d="M0 31.82H42" stroke-width="0.59"/><path d="M-0.71 32.53H42" stroke-width="0.61"/><path d="M0 33.23H42" stroke-width="0.63"/><path d="M-0.71 33.94H42" stroke-width="0.65"/><path d="M0 34.65H42" stroke-width="0.67"/><path d="M-0.71 35.36H42" stroke-width="0.69"/><path d="M0 36.06H42" stroke-width="0.71"/><path d="M-0.71 36.77H42" stroke-width="0.73"/><path d="M0 37.48H42" stroke-width="0.75"/><path d="M-0.71 38.18H42" stroke-width="0.77"/><path d="M0 38.89H42" stroke-width="0.80"/><path d="M-0.71 39.6H42" stroke-width="0.82"/><path d="M0 40.31H42" stroke-width="0.84"/></g></svg></div><div class="dt"><h3>Что проверит</h3>
+    <ul><li>номер, дату, подпись, основание</li><li>число людей в тексте и в списке</li><li>повторы и пустые графы</li><li>противоположные действия в разных приказах</li><li>группу по справочнику</li></ul></div></div>
+  <p class="h-note">Искусственный интеллект не используется: строку приказа агент переносит дословно.</p>
+</div></section>
+
+<section class="slide" id="orders" aria-label="Агент в деле: шесть приказов"><div class="stage">
+  <h2>40 строк из 60 готовы, 20 ждут уточнения приказа</h2>
+  <div class="o-pick" role="group" aria-label="Выберите приказ"><button type="button" class="ob" data-k="12-с" aria-pressed="true"><span class="on"><b>№ 12-с</b> гранты</span><span class="oc">15 из 18</span><span class="cells" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="n"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="n"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span></button><button type="button" class="ob" data-k="15-с" aria-pressed="false"><span class="on"><b>№ 15-с</b> перевод</span><span class="oc">6 из 13</span><span class="cells" aria-hidden="true"><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span></button><button type="button" class="ob" data-k="17-с" aria-pressed="false"><span class="on"><b>№ 17-с</b> отчисление</span><span class="oc">4 из 5</span><span class="cells" aria-hidden="true"><i class="y"></i><i class="n"></i><i class="y"></i><i class="y"></i><i class="y"></i></span></button><button type="button" class="ob" data-k="18-с" aria-pressed="false"><span class="on"><b>№ 18-с</b> академический отпуск</span><span class="oc">5 из 8</span><span class="cells" aria-hidden="true"><i class="y"></i><i class="n"></i><i class="y"></i><i class="y"></i><i class="n"></i><i class="n"></i><i class="y"></i><i class="y"></i></span></button><button type="button" class="ob" data-k="ст" aria-pressed="false"><span class="on"><b>Без номера</b> стипендия</span><span class="oc">0 из 6</span><span class="cells" aria-hidden="true"><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i></span></button><button type="button" class="ob" data-k="21-к" aria-pressed="false"><span class="on"><b>№ 21-к</b> курсы</span><span class="oc">10 из 10</span><span class="cells" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i></span></button>
+    <p class="key"><i class="y"></i> выписка готова <i class="n"></i> строка отложена</p></div>
+  <div class="o-sheet"><div class="o-head"><p class="num" id="o-name">№ 12-с от 11.01.2027</p><p id="o-title">О переводе студентов на вакантные образовательные гранты</p></div>
+    <ol class="o-rows" id="o-rows" style="--n:18"><li><button type="button" class="row ready" data-j="0" aria-pressed="false"><b>1</b><span>Образцов О. О.</span><i>ПО-23-1</i></button></li><li><button type="button" class="row ready" data-j="1" aria-pressed="false"><b>2</b><span>Примерова Э. Э.</span><i>ПО-24-1</i></button></li><li><button type="button" class="row held" data-j="2" aria-pressed="true"><b>3</b><span>Эскизов А. А.</span><i>ИС-24-1</i><em>противоречие</em></button></li><li><button type="button" class="row ready" data-j="3" aria-pressed="false"><b>4</b><span>Макетова П. П.</span><i>ЭК-23-1</i></button></li><li><button type="button" class="row ready" data-j="4" aria-pressed="false"><b>5</b><span>Шаблонов М. М.</span><i>ЭК-24-1</i></button></li><li><button type="button" class="row ready" data-j="5" aria-pressed="false"><b>6</b><span>Черновикова О. О.</span><i>ПР-24-1</i></button></li><li><button type="button" class="row held" data-j="6" aria-pressed="false"><b>7</b><span>Бланков Э. Э.</span><i>ПО-24-7</i><em>нет в справочнике</em></button></li><li><button type="button" class="row ready" data-j="7" aria-pressed="false"><b>8</b><span>Формулярова А. А.</span><i>НО-24-1</i></button></li><li><button type="button" class="row ready" data-j="8" aria-pressed="false"><b>9</b><span>Тестбаев П. П.</span><i>ПО-23-1</i></button></li><li><button type="button" class="row ready" data-j="9" aria-pressed="false"><b>10</b><span>Пробникова М. М.</span><i>ПО-24-1</i></button></li><li><button type="button" class="row ready" data-j="10" aria-pressed="false"><b>11</b><span>Условнов О. О.</span><i>ИС-24-1</i></button></li><li><button type="button" class="row held" data-j="11" aria-pressed="false"><b>12</b><span>Учебнова Э. Э.</span><i>ЭК-23-1</i><em>основание позже</em></button></li><li><button type="button" class="row ready" data-j="12" aria-pressed="false"><b>13</b><span>Образцова М. М.</span><i>ЭК-24-1</i></button></li><li><button type="button" class="row ready" data-j="13" aria-pressed="false"><b>14</b><span>Примеров О. О.</span><i>ПР-24-1</i></button></li><li><button type="button" class="row ready" data-j="14" aria-pressed="false"><b>15</b><span>Эскизова Э. Э.</span><i>ПП-23-1</i></button></li><li><button type="button" class="row ready" data-j="15" aria-pressed="false"><b>16</b><span>Макетов А. А.</span><i>НО-24-1</i></button></li><li><button type="button" class="row ready" data-j="16" aria-pressed="false"><b>17</b><span>Шаблонова П. П.</span><i>ПО-23-1</i></button></li><li><button type="button" class="row ready" data-j="17" aria-pressed="false"><b>18</b><span>Черновиков М. М.</span><i>ПО-24-1</i></button></li></ol></div>
+  <div class="o-side"><p class="o-sum"><span><strong id="o-ok">15</strong> готово</span> <span><strong id="o-held">3</strong> отложено</span></p>
+    <div class="o-panel" id="o-panel" aria-live="polite"><p class="ph">Противоположные действия</p><p class="pw">Эскизов А. А.</p><p>Перевод на грант: приказ № 12-с от 11.01.2027. Отчисление: приказ № 17-с от 15.01.2027. Человек один и тот же.</p><p><strong>Что сделать:</strong> решить, какое действие верно.</p></div>
+    <p class="o-hint">Нажмите на приказ или на строку</p></div>
+</div></section>
+
+<section class="slide" id="conflict" aria-label="Один пример от строки до письма"><div class="stage">
+  <h2>Один приказ дал студенту грант, другой его отчислил</h2>
+  <div class="x-wrap">
+    <div class="x a"><p><b>№ 12-с</b>от 11.01.2027</p><p>перевести на вакантный грант с&nbsp;18.01.2027</p></div>
+    <div class="x b"><p><b>№ 17-с</b>от 15.01.2027</p><p>отчислить по собственному желанию с&nbsp;18.01.2027</p></div>
+    <p class="x-name"><b>Эскизов А. А.</b>группа ИС-24-1</p>
+  </div>
+  <div class="t1"><h3>Где нашёл</h3><p>Приказ № 12-с: №&nbsp;3 в&nbsp;списке, таблица&nbsp;1, строка&nbsp;4.<br>Приказ № 17-с: №&nbsp;2 в&nbsp;списке, абзац&nbsp;8.</p></div>
+  <div class="t2"><h3>Как посчитал</h3><p class="days" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></p><p>15.01 − 11.01 = <b>4 дня</b>. Агент сравнивает приказы, между которыми не больше 30 дней. Этот срок утверждает вуз.</p></div>
+  <div class="t3"><h3>Что сделал</h3><p>Отложил обе строки и подготовил письмо исполнителям: «Просим решить, какое действие верно».</p></div>
+</div></section>
+
+<section class="slide" id="extract" aria-label="Готовая выписка"><div class="stage">
+  <h2>В выписке нет фамилий других студентов</h2>
+  <div class="e-src paper"><p class="big">ПРИКАЗ</p><p class="num">№ 17-с от 15.01.2027</p>
+    <p>1. Отчислить по собственному желанию с 18.01.2027 следующих студентов:</p>
+    <ol><li>Макетова Максима Максимовича, группа ПП-23-1, 3 курс;</li><li>Эскизова Артёма Артёмовича, группа ИС-24-1, 2 курс;</li><li class="me">Условнову Полину Павловну, группа ПР-24-1, 2 курс;</li><li>Бланкова Павла Павловича, группа НО-24-1, 2 курс;</li><li>Учебнову Анну Артёмовну, группа ЭК-24-1, 2 курс.</li></ol>
+    <p class="src-base">Основание: заявления Макетова М. М., Эскизова А. А., Условновой П. П., Бланкова П. П., Учебновой А. А.</p></div>
+  <div class="e-out"><p class="big">ВЫПИСКА ИЗ ПРИКАЗА</p><p class="two"><span>15 января 2027 года</span><span>№ 17-с</span></p>
+    <p><b>Об отчислении студентов</b></p>
+    <p>1. Отчислить по собственному желанию с 18.01.2027 следующих студентов:</p>
+    <p class="me">3. Условнову Полину Павловну, группа ПР-24-1, 2 курс;</p>
+    <p class="base">Основание: указано в приказе</p>
+    <p>Подлинник подписал: Ректор И.&nbsp;И.&nbsp;Подлинников</p>
+    <p class="sign"><span>Выписка верна:</span></p></div>
+  <p class="tag g1">Строка перенесена дословно, даже падеж</p>
+  <p class="tag g2">Чужие фамилии из основания убраны</p>
+</div></section>
+
+<section class="slide" id="send" aria-label="Кому уходят выписки"><div class="stage">
+  <h2>40 выписок расходятся по трём факультетам</h2>
+  <p class="s-lead">Получателя агент находит по справочнику групп или по графе приказа. Каждому факультету готов черновик письма, отправляет его сотрудник.</p>
+  <div class="s-flow"><ul class="fl"><li style="top:0.00%;height:26.25%" class=""><b>15</b><span>№ 12-с<small>гранты</small></span></li><li style="top:30.45%;height:10.50%" class=""><b>6</b><span>№ 15-с<small>перевод</small></span></li><li style="top:45.15%;height:7.00%" class=""><b>4</b><span>№ 17-с<small>отчисление</small></span></li><li style="top:56.35%;height:8.75%" class=""><b>5</b><span>№ 18-с<small>академический отпуск</small></span></li><li style="top:69.30%;height:9.00%" class="zero"><b>0</b><span>Без номера<small>стипендия, ждёт номера</small></span></li><li style="top:82.50%;height:17.50%" class=""><b>10</b><span>№ 21-к<small>курсы</small></span></li></ul><svg class="fs" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Сколько выписок получает каждый факультет. Факультет цифровых технологий: 14 (№ 12-с — 7, № 15-с — 2, № 18-с — 2, № 21-к — 3); Факультет экономики и права: 13 (№ 12-с — 5, № 15-с — 2, № 17-с — 2, № 18-с — 1, № 21-к — 3); Педагогический факультет: 13 (№ 12-с — 3, № 15-с — 2, № 17-с — 2, № 18-с — 2, № 21-к — 4)"><g><path class="f0" d="M0 0.88C46 0.88 54 0.88 100 0.88"/><path class="f0" d="M0 2.62C46 2.62 54 2.62 100 2.62"/><path class="f0" d="M0 4.38C46 4.38 54 4.38 100 4.38"/><path class="f0" d="M0 6.12C46 6.12 54 6.12 100 6.12"/><path class="f0" d="M0 7.88C46 7.88 54 7.88 100 7.88"/><path class="f0" d="M0 9.62C46 9.62 54 9.62 100 9.62"/><path class="f0" d="M0 11.38C46 11.38 54 11.38 100 11.38"/><path class="f0" d="M0 31.32C46 31.32 54 13.12 100 13.12"/><path class="f0" d="M0 33.08C46 33.08 54 14.88 100 14.88"/><path class="f0" d="M0 57.22C46 57.22 54 16.62 100 16.62"/><path class="f0" d="M0 58.97C46 58.97 54 18.38 100 18.38"/><path class="f0" d="M0 83.38C46 83.38 54 20.12 100 20.12"/><path class="f0" d="M0 85.12C46 85.12 54 21.88 100 21.88"/><path class="f0" d="M0 86.88C46 86.88 54 23.62 100 23.62"/><path class="f1" d="M0 13.12C46 13.12 54 40.38 100 40.38"/><path class="f1" d="M0 14.88C46 14.88 54 42.12 100 42.12"/><path class="f1" d="M0 16.62C46 16.62 54 43.88 100 43.88"/><path class="f1" d="M0 18.38C46 18.38 54 45.62 100 45.62"/><path class="f1" d="M0 20.12C46 20.12 54 47.38 100 47.38"/><path class="f1" d="M0 34.83C46 34.83 54 49.12 100 49.12"/><path class="f1" d="M0 36.58C46 36.58 54 50.88 100 50.88"/><path class="f1" d="M0 46.02C46 46.02 54 52.62 100 52.62"/><path class="f1" d="M0 47.77C46 47.77 54 54.38 100 54.38"/><path class="f1" d="M0 60.72C46 60.72 54 56.12 100 56.12"/><path class="f1" d="M0 88.62C46 88.62 54 57.88 100 57.88"/><path class="f1" d="M0 90.38C46 90.38 54 59.62 100 59.62"/><path class="f1" d="M0 92.12C46 92.12 54 61.38 100 61.38"/><path class="f2" d="M0 21.88C46 21.88 54 78.12 100 78.12"/><path class="f2" d="M0 23.62C46 23.62 54 79.88 100 79.88"/><path class="f2" d="M0 25.38C46 25.38 54 81.62 100 81.62"/><path class="f2" d="M0 38.33C46 38.33 54 83.38 100 83.38"/><path class="f2" d="M0 40.08C46 40.08 54 85.12 100 85.12"/><path class="f2" d="M0 49.52C46 49.52 54 86.88 100 86.88"/><path class="f2" d="M0 51.27C46 51.27 54 88.62 100 88.62"/><path class="f2" d="M0 62.47C46 62.47 54 90.38 100 90.38"/><path class="f2" d="M0 64.22C46 64.22 54 92.12 100 92.12"/><path class="f2" d="M0 93.88C46 93.88 54 93.88 100 93.88"/><path class="f2" d="M0 95.62C46 95.62 54 95.62 100 95.62"/><path class="f2" d="M0 97.38C46 97.38 54 97.38 100 97.38"/><path class="f2" d="M0 99.12C46 99.12 54 99.12 100 99.12"/></g></svg><ul class="fr"><li style="top:0.00%;height:24.50%"><b>14</b><span>Факультет цифровых технологий</span></li><li style="top:39.50%;height:22.75%"><b>13</b><span>Факультет экономики и права</span></li><li style="top:77.25%;height:22.75%"><b>13</b><span>Педагогический факультет</span></li></ul></div>
+</div></section>
+
+<section class="slide" id="human" aria-label="Что решает человек"><div class="stage">
+  <h2>Документом выписку делает сотрудник, а не агент</h2>
+  <div class="m-form paper"><h3>Что делает сотрудник</h3>
+    <ol><li><b>Сверяет</b><span>с подлинником приказа</span></li><li><b>Подписывает</b><span class="ln">должность, подпись, фамилия</span></li><li><b>Ставит печать</b><span class="seal">место печати</span></li><li><b>Выдаёт</b><span class="ln">дата и подпись в реестре</span></li></ol></div>
+  <div class="m-not"><h3>Чего агент не делает</h3>
+    <ul><li>Не исправляет приказ: это решает его исполнитель</li><li>Не подбирает похожую группу, если нужной нет в справочнике</li><li>Не видит живую подпись, печать и ЭЦП (электронную подпись)</li><li>Не читает сканы и PDF</li></ul></div>
+</div></section>
+
+<section class="slide" id="analog" aria-label="Где похожее уже работает"><div class="stage">
+  <h2>В Костанайском университете похожий сервис уже работает</h2>
+  <div class="a-l"><div><h3>Сервис вуза</h3><p>Костанайский региональный университет имени <span lang="kk">Ахмет Байтұрсынұлы</span>, «Формирование выписок из приказов». Им пользуется Офис регистратора.</p></div></div>
+  <div class="a-r"><div><h3>Этот агент</h3><p>Перед выпиской проверяет сам приказ и объясняет, почему строка отложена. О&nbsp;такой проверке на странице вуза не сказано.</p></div></div>
+  <div class="a-m"><h3>Общее</h3><p>Выписки из приказов о&nbsp;переводе и&nbsp;грантах</p></div>
+  <p class="a-note"><b>Измеренный эффект не опубликован,</b> поэтому цифр экономии здесь нет. <a href="https://ksu.edu.kz/ru/ai-sana/">Страница вуза: ksu.edu.kz/ru/ai-sana</a></p>
+</div></section>
+
+<section class="slide" id="start" aria-label="С чего начать"><div class="stage">
+  <svg class="ht g-start" viewBox="0 0 110 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-dasharray="0 1.838"><path d="M-0.92 0.0H112" stroke-width="0.10"/><path d="M0 0.92H112" stroke-width="0.11"/><path d="M-0.92 1.84H112" stroke-width="0.11"/><path d="M0 2.76H112" stroke-width="0.12"/><path d="M-0.92 3.68H112" stroke-width="0.13"/><path d="M0 4.6H112" stroke-width="0.14"/><path d="M-0.92 5.52H112" stroke-width="0.16"/><path d="M0 6.43H112" stroke-width="0.17"/><path d="M-0.92 7.35H112" stroke-width="0.18"/><path d="M0 8.27H112" stroke-width="0.19"/><path d="M-0.92 9.19H112" stroke-width="0.20"/><path d="M0 10.11H112" stroke-width="0.22"/><path d="M-0.92 11.03H112" stroke-width="0.23"/><path d="M0 11.95H112" stroke-width="0.24"/><path d="M-0.92 12.87H112" stroke-width="0.25"/><path d="M0 13.79H112" stroke-width="0.27"/><path d="M-0.92 14.71H112" stroke-width="0.28"/><path d="M0 15.63H112" stroke-width="0.29"/><path d="M-0.92 16.55H112" stroke-width="0.31"/><path d="M0 17.47H112" stroke-width="0.32"/><path d="M-0.92 18.38H112" stroke-width="0.34"/><path d="M0 19.3H112" stroke-width="0.35"/><path d="M-0.92 20.22H112" stroke-width="0.36"/><path d="M0 21.14H112" stroke-width="0.38"/><path d="M-0.92 22.06H112" stroke-width="0.39"/><path d="M0 22.98H112" stroke-width="0.41"/><path d="M-0.92 23.9H112" stroke-width="0.42"/><path d="M0 24.82H112" stroke-width="0.44"/><path d="M-0.92 25.74H112" stroke-width="0.45"/><path d="M0 26.66H112" stroke-width="0.47"/><path d="M-0.92 27.58H112" stroke-width="0.48"/><path d="M0 28.5H112" stroke-width="0.50"/><path d="M-0.92 29.42H112" stroke-width="0.51"/><path d="M0 30.33H112" stroke-width="0.53"/><path d="M-0.92 31.25H112" stroke-width="0.55"/><path d="M0 32.17H112" stroke-width="0.56"/><path d="M-0.92 33.09H112" stroke-width="0.58"/><path d="M0 34.01H112" stroke-width="0.59"/><path d="M-0.92 34.93H112" stroke-width="0.61"/><path d="M0 35.85H112" stroke-width="0.63"/><path d="M-0.92 36.77H112" stroke-width="0.64"/><path d="M0 37.69H112" stroke-width="0.66"/><path d="M-0.92 38.61H112" stroke-width="0.68"/><path d="M0 39.53H112" stroke-width="0.69"/><path d="M-0.92 40.45H112" stroke-width="0.71"/><path d="M0 41.37H112" stroke-width="0.72"/><path d="M-0.92 42.28H112" stroke-width="0.74"/><path d="M0 43.2H112" stroke-width="0.76"/><path d="M-0.92 44.12H112" stroke-width="0.78"/><path d="M0 45.04H112" stroke-width="0.79"/><path d="M-0.92 45.96H112" stroke-width="0.81"/><path d="M0 46.88H112" stroke-width="0.83"/><path d="M-0.92 47.8H112" stroke-width="0.84"/><path d="M0 48.72H112" stroke-width="0.86"/><path d="M-0.92 49.64H112" stroke-width="0.88"/><path d="M0 50.56H112" stroke-width="0.89"/><path d="M-0.92 51.48H112" stroke-width="0.91"/><path d="M0 52.4H112" stroke-width="0.93"/><path d="M-0.92 53.32H112" stroke-width="0.95"/><path d="M0 54.24H112" stroke-width="0.96"/><path d="M-0.92 55.15H112" stroke-width="0.98"/><path d="M0 56.07H112" stroke-width="1.00"/></g></svg>
+  <div class="n-sheet paper">
+    <h2>Начать можно с одного вида приказов, на 4–6 недель</h2>
+    <dl><div><dt>Какой файл нужен</dt><dd>Подписанные приказы этого вида в Word и&nbsp;справочник групп в&nbsp;Excel.</dd></div>
+    <div><dt>Кто ведёт</dt><dd>Канцелярия вместе с офисом регистратора. Файлы с&nbsp;ФИО скачивает только уполномоченный сотрудник.</dd></div>
+    <div><dt>Что утвердить заранее</dt><dd>Вид выписки и причины, по которым строку откладывают.</dd></div>
+    <div><dt>По чему поймём, что полезно</dt><dd>Сколько выписок приняли без правки и сколько отложенных строк правда нужно было уточнить.</dd></div></dl>
+  </div>
+  <nav class="n-tabs" aria-label="Ссылки"><a href="../../demo/order_extracts.html"><b>Живой показ</b>шесть приказов и результат</a><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/order_extracts"><b>Код агента</b>и описание на GitHub</a><a href="../../index.html"><b>Все агенты</b>общая страница проекта</a><a href="https://github.com/gennadiy0041/kuam-agents/issues"><b>Задать вопрос</b>раздел вопросов на GitHub</a></nav>
+</div></section>
+
+</main>
+<div class="stub" id="stub"><p>Люди, номера и приказы вымышлены</p>
+  <div class="ticks" aria-hidden="true"></div>
+  <p class="cnt" id="cnt" aria-live="polite">1 из 10</p>
+  <button type="button" id="prev" aria-label="Предыдущий слайд">←</button><button type="button" id="next" aria-label="Следующий слайд">→</button></div>
+<script id="data" type="application/json">[{"k":"12-с","name":"№ 12-с от 11.01.2027","title":"О переводе студентов на вакантные образовательные гранты","kk":false,"ok":15,"held":3,"li":"<li><button type=\"button\" class=\"row ready\" data-j=\"0\" aria-pressed=\"false\"><b>1<\/b><span>Образцов О. О.<\/span><i>ПО-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"1\" aria-pressed=\"false\"><b>2<\/b><span>Примерова Э. Э.<\/span><i>ПО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"2\" aria-pressed=\"false\"><b>3<\/b><span>Эскизов А. А.<\/span><i>ИС-24-1<\/i><em>противоречие<\/em><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"3\" aria-pressed=\"false\"><b>4<\/b><span>Макетова П. П.<\/span><i>ЭК-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"4\" aria-pressed=\"false\"><b>5<\/b><span>Шаблонов М. М.<\/span><i>ЭК-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"5\" aria-pressed=\"false\"><b>6<\/b><span>Черновикова О. О.<\/span><i>ПР-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"6\" aria-pressed=\"false\"><b>7<\/b><span>Бланков Э. Э.<\/span><i>ПО-24-7<\/i><em>нет в справочнике<\/em><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"7\" aria-pressed=\"false\"><b>8<\/b><span>Формулярова А. А.<\/span><i>НО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"8\" aria-pressed=\"false\"><b>9<\/b><span>Тестбаев П. П.<\/span><i>ПО-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"9\" aria-pressed=\"false\"><b>10<\/b><span>Пробникова М. М.<\/span><i>ПО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"10\" aria-pressed=\"false\"><b>11<\/b><span>Условнов О. О.<\/span><i>ИС-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"11\" aria-pressed=\"false\"><b>12<\/b><span>Учебнова Э. Э.<\/span><i>ЭК-23-1<\/i><em>основание позже<\/em><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"12\" aria-pressed=\"false\"><b>13<\/b><span>Образцова М. М.<\/span><i>ЭК-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"13\" aria-pressed=\"false\"><b>14<\/b><span>Примеров О. О.<\/span><i>ПР-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"14\" aria-pressed=\"false\"><b>15<\/b><span>Эскизова Э. Э.<\/span><i>ПП-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"15\" aria-pressed=\"false\"><b>16<\/b><span>Макетов А. А.<\/span><i>НО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"16\" aria-pressed=\"false\"><b>17<\/b><span>Шаблонова П. П.<\/span><i>ПО-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"17\" aria-pressed=\"false\"><b>18<\/b><span>Черновиков М. М.<\/span><i>ПО-24-1<\/i><\/button><\/li>","p":["<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Образцов О. О.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 1.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 1.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Примерова Э. Э.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 2.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 2.<\/p>","<p class=\"ph\">Противоположные действия<\/p><p class=\"pw\">Эскизов А. А.<\/p><p>Перевод на грант: приказ № 12-с от 11.01.2027. Отчисление: приказ № 17-с от 15.01.2027. Человек один и тот же.<\/p><p><strong>Что сделать:<\/strong> решить, какое действие верно.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Макетова П. П.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 4.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 3.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Шаблонов М. М.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 5.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 4.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Черновикова О. О.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 6.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 5.<\/p>","<p class=\"ph\">Группы нет в справочнике<\/p><p class=\"pw\">Бланков Э. Э.<\/p><p>Группы «ПО-24-7» нет в файле «Справочник групп». Похожую агент не подбирает: выписка ушла бы не туда.<\/p><p><strong>Что сделать:<\/strong> исправить группу в приказе или дополнить справочник.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Формулярова А. А.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 8.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 6.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Тестбаев П. П.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 9.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 7.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Пробникова М. М.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 10.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 8.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Условнов О. О.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 11.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 9.<\/p>","<p class=\"ph\">Основание позже приказа<\/p><p class=\"pw\">Учебнова Э. Э.<\/p><p>Приказ подписан 11.01.2027, а заявление датировано 13.01.2027.<\/p><p><strong>Что сделать:<\/strong> сверить даты документов.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Образцова М. М.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 13.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 10.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Примеров О. О.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 14.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 11.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Эскизова Э. Э.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 15.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 12.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Макетов А. А.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 16.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 13.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Шаблонова П. П.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 17.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 14.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Черновиков М. М.<\/p><p>№ 12-с от 11.01.2027, пункт 1, строка 18.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 15.<\/p>"],"s":2},{"k":"15-с","name":"№ 15-с от 13.01.2027","title":"О переводе студентов","kk":false,"ok":6,"held":7,"li":"<li class=\"sub\">Пункт 1. В тексте 8 студентов, в списке 7 строк<\/li><li><button type=\"button\" class=\"row held\" data-j=\"0\" aria-pressed=\"false\"><b>1<\/b><span>Формуляров Э. Э.<\/span><i>ПО-24-1 → ИС-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"1\" aria-pressed=\"false\"><b>2<\/b><span>Тестбаева А. А.<\/span><i>ЭК-24-1 → ПР-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"2\" aria-pressed=\"false\"><b>3<\/b><span>Пробников П. П.<\/span><i>ПО-24-1 → ИС-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"3\" aria-pressed=\"false\"><b>4<\/b><span>Условнова М. М.<\/span><i>ПР-24-1 → ЭК-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"4\" aria-pressed=\"false\"><b>5<\/b><span>Учебнов О. О.<\/span><i>НО-24-1 → ПР-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"5\" aria-pressed=\"false\"><b>6<\/b><span>Образцов П. П.<\/span><i>ИС-24-1 → ПО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"6\" aria-pressed=\"false\"><b>7<\/b><span>Примерова М. М.<\/span><i>ЭК-24-1 → ПР-24-1<\/i><\/button><\/li><li class=\"sub\">Пункт 2. Перевести на дистанционное обучение<\/li><li><button type=\"button\" class=\"row ready\" data-j=\"7\" aria-pressed=\"false\"><b>1<\/b><span>Эскизов О. О.<\/span><i>ПО-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"8\" aria-pressed=\"false\"><b>2<\/b><span>Макетова Э. Э.<\/span><i>ЭК-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"9\" aria-pressed=\"false\"><b>3<\/b><span>Шаблонов А. А.<\/span><i>ПП-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"10\" aria-pressed=\"false\"><b>4<\/b><span>Черновикова П. П.<\/span><i>ЭК-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"11\" aria-pressed=\"false\"><b>5<\/b><span>Бланков М. М.<\/span><i>НО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"12\" aria-pressed=\"false\"><b>6<\/b><span>Формулярова О. О.<\/span><i>ПО-23-1<\/i><\/button><\/li>","p":["<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Формуляров Э. Э.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Тестбаева А. А.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Пробников П. П.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Условнова М. М.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Учебнов О. О.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Образцов П. П.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Число людей не сходится<\/p><p class=\"pw\">Примерова М. М.<\/p><p>В пункте 1 сказано про 8 студентов, а в списке 7 строк. Неизвестно, кого не хватает или в числе ошибка, поэтому отложены все семь.<\/p><p><strong>Что сделать:<\/strong> сверить список с основанием и исправить число или список.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Эскизов О. О.<\/p><p>№ 15-с от 13.01.2027, пункт 2, строка 1.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 16.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Макетова Э. Э.<\/p><p>№ 15-с от 13.01.2027, пункт 2, строка 2.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 17.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Шаблонов А. А.<\/p><p>№ 15-с от 13.01.2027, пункт 2, строка 3.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 18.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Черновикова П. П.<\/p><p>№ 15-с от 13.01.2027, пункт 2, строка 4.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 19.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Бланков М. М.<\/p><p>№ 15-с от 13.01.2027, пункт 2, строка 5.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 20.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Формулярова О. О.<\/p><p>№ 15-с от 13.01.2027, пункт 2, строка 6.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 21.<\/p>"],"s":0},{"k":"17-с","name":"№ 17-с от 15.01.2027","title":"Об отчислении студентов","kk":false,"ok":4,"held":1,"li":"<li><button type=\"button\" class=\"row ready\" data-j=\"0\" aria-pressed=\"false\"><b>1<\/b><span>Макетова М. М.<\/span><i>ПП-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"1\" aria-pressed=\"false\"><b>2<\/b><span>Эскизова А. А.<\/span><i>ИС-24-1<\/i><em>противоречие<\/em><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"2\" aria-pressed=\"false\"><b>3<\/b><span>Условнову П. П.<\/span><i>ПР-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"3\" aria-pressed=\"false\"><b>4<\/b><span>Бланкова П. П.<\/span><i>НО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"4\" aria-pressed=\"false\"><b>5<\/b><span>Учебнову А. А.<\/span><i>ЭК-24-1<\/i><\/button><\/li>","p":["<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Макетова М. М.<\/p><p>№ 17-с от 15.01.2027, пункт 1, строка 1.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 22.<\/p>","<p class=\"ph\">Противоположные действия<\/p><p class=\"pw\">Эскизова А. А.<\/p><p>Перевод на грант: приказ № 12-с от 11.01.2027. Отчисление: приказ № 17-с от 15.01.2027. Человек один и тот же.<\/p><p><strong>Что сделать:<\/strong> решить, какое действие верно.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Условнову П. П.<\/p><p>№ 17-с от 15.01.2027, пункт 1, строка 3.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 23.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Бланкова П. П.<\/p><p>№ 17-с от 15.01.2027, пункт 1, строка 4.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 24.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Учебнову А. А.<\/p><p>№ 17-с от 15.01.2027, пункт 1, строка 5.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 25.<\/p>"],"s":1},{"k":"18-с","name":"№ 18-с от 18.01.2027","title":"Академиялық демалыс беру туралы","kk":true,"ok":5,"held":3,"li":"<li><button type=\"button\" class=\"row ready\" data-j=\"0\" aria-pressed=\"false\"><b>1<\/b><span>Тестбаев А. Ү.<\/span><i>ПО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"1\" aria-pressed=\"false\"><b>2<\/b><span>Сынақова А. М.<\/span><i>ЭК-24-1<\/i><em>указана дважды<\/em><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"2\" aria-pressed=\"false\"><b>3<\/b><span>Үлгібаев Н. С.<\/span><i>ПП-23-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"3\" aria-pressed=\"false\"><b>4<\/b><span>Мысалова Д. Т.<\/span><i>НО-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"4\" aria-pressed=\"false\"><b>5<\/b><span>Тестбаева Ә. Ү.<\/span><i>ИС-24-1<\/i><em>пустая графа<\/em><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"5\" aria-pressed=\"false\"><b>6<\/b><span>Сынақова А. М.<\/span><i>ЭК-24-1<\/i><em>указана дважды<\/em><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"6\" aria-pressed=\"false\"><b>7<\/b><span>Мысалов Е. Т.<\/span><i>ПР-24-1<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"7\" aria-pressed=\"false\"><b>8<\/b><span>Үлгібаева Ж. С.<\/span><i>ПО-23-1<\/i><\/button><\/li>","p":["<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Тестбаев А. Ү.<\/p><p>№ 18-с от 18.01.2027, пункт 1, строка 1.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 26.<\/p>","<p class=\"ph\">Человек указан дважды<\/p><p class=\"pw\">Сынақова А. М.<\/p><p>Одно и то же ФИО стоит под номерами 2 и 6, даты начала отпуска разные.<\/p><p><strong>Что сделать:<\/strong> оставить одну строку или подтвердить, что это разные люди.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Үлгібаев Н. С.<\/p><p>№ 18-с от 18.01.2027, пункт 1, строка 3.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 27.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Мысалова Д. Т.<\/p><p>№ 18-с от 18.01.2027, пункт 1, строка 4.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 28.<\/p>","<p class=\"ph\">Пустая графа<\/p><p class=\"pw\">Тестбаева Ә. Ү.<\/p><p>Не указана дата начала отпуска. У остальных в списке она есть.<\/p><p><strong>Что сделать:<\/strong> дополнить строку приказа.<\/p>","<p class=\"ph\">Человек указан дважды<\/p><p class=\"pw\">Сынақова А. М.<\/p><p>Одно и то же ФИО стоит под номерами 2 и 6, даты начала отпуска разные.<\/p><p><strong>Что сделать:<\/strong> оставить одну строку или подтвердить, что это разные люди.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Мысалов Е. Т.<\/p><p>№ 18-с от 18.01.2027, пункт 1, строка 7.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 29.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Үлгібаева Ж. С.<\/p><p>№ 18-с от 18.01.2027, пункт 1, строка 8.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 30.<\/p>"],"s":1},{"k":"ст","name":"«Повышенная стипендия»","title":"О назначении повышенной стипендии","kk":false,"ok":0,"held":6,"li":"<li><button type=\"button\" class=\"row held\" data-j=\"0\" aria-pressed=\"false\"><b>1<\/b><span>Черновиков А. А.<\/span><i>ПО-23-1<\/i><em>нет номера и даты<\/em><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"1\" aria-pressed=\"false\"><b>2<\/b><span>Бланкова П. П.<\/span><i>ИС-24-1<\/i><em>нет номера и даты<\/em><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"2\" aria-pressed=\"false\"><b>3<\/b><span>Формуляров М. М.<\/span><i>ЭК-23-1<\/i><em>нет номера и даты<\/em><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"3\" aria-pressed=\"false\"><b>4<\/b><span>Тестбаева О. О.<\/span><i>ПР-24-1<\/i><em>нет номера и даты<\/em><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"4\" aria-pressed=\"false\"><b>5<\/b><span>Пробников Э. Э.<\/span><i>ПП-23-1<\/i><em>нет номера и даты<\/em><\/button><\/li><li><button type=\"button\" class=\"row held\" data-j=\"5\" aria-pressed=\"false\"><b>6<\/b><span>Условнова А. А.<\/span><i>НО-24-1<\/i><em>нет номера и даты<\/em><\/button><\/li>","p":["<p class=\"ph\">Нет номера и даты приказа<\/p><p class=\"pw\">Черновиков А. А.<\/p><p>В шапке нет «№» с цифрами и полной даты. Без них выписку выдать нельзя.<\/p><p><strong>Что сделать:<\/strong> проверить регистрацию приказа, внести номер и дату подписания.<\/p>","<p class=\"ph\">Нет номера и даты приказа<\/p><p class=\"pw\">Бланкова П. П.<\/p><p>В шапке нет «№» с цифрами и полной даты. Без них выписку выдать нельзя.<\/p><p><strong>Что сделать:<\/strong> проверить регистрацию приказа, внести номер и дату подписания.<\/p>","<p class=\"ph\">Нет номера и даты приказа<\/p><p class=\"pw\">Формуляров М. М.<\/p><p>В шапке нет «№» с цифрами и полной даты. Без них выписку выдать нельзя.<\/p><p><strong>Что сделать:<\/strong> проверить регистрацию приказа, внести номер и дату подписания.<\/p>","<p class=\"ph\">Нет номера и даты приказа<\/p><p class=\"pw\">Тестбаева О. О.<\/p><p>В шапке нет «№» с цифрами и полной даты. Без них выписку выдать нельзя.<\/p><p><strong>Что сделать:<\/strong> проверить регистрацию приказа, внести номер и дату подписания.<\/p>","<p class=\"ph\">Нет номера и даты приказа<\/p><p class=\"pw\">Пробников Э. Э.<\/p><p>В шапке нет «№» с цифрами и полной даты. Без них выписку выдать нельзя.<\/p><p><strong>Что сделать:<\/strong> проверить регистрацию приказа, внести номер и дату подписания.<\/p>","<p class=\"ph\">Нет номера и даты приказа<\/p><p class=\"pw\">Условнова А. А.<\/p><p>В шапке нет «№» с цифрами и полной даты. Без них выписку выдать нельзя.<\/p><p><strong>Что сделать:<\/strong> проверить регистрацию приказа, внести номер и дату подписания.<\/p>"],"s":0},{"k":"21-к","name":"№ 21-к от 14.01.2027","title":"О направлении на курсы повышения квалификации","kk":false,"ok":10,"held":0,"li":"<li><button type=\"button\" class=\"row ready\" data-j=\"0\" aria-pressed=\"false\"><b>1<\/b><span>Примеров Э. Э.<\/span><i>Цифровых технологий<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"1\" aria-pressed=\"false\"><b>2<\/b><span>Эскизова А. А.<\/span><i>Цифровых технологий<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"2\" aria-pressed=\"false\"><b>3<\/b><span>Макетов П. П.<\/span><i>Экономики и права<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"3\" aria-pressed=\"false\"><b>4<\/b><span>Шаблонова М. М.<\/span><i>Экономики и права<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"4\" aria-pressed=\"false\"><b>5<\/b><span>Черновиков О. О.<\/span><i>Педагогический факультет<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"5\" aria-pressed=\"false\"><b>6<\/b><span>Бланкова Э. Э.<\/span><i>Педагогический факультет<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"6\" aria-pressed=\"false\"><b>7<\/b><span>Формуляров А. А.<\/span><i>Цифровых технологий<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"7\" aria-pressed=\"false\"><b>8<\/b><span>Тестбаева П. П.<\/span><i>Экономики и права<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"8\" aria-pressed=\"false\"><b>9<\/b><span>Пробников М. М.<\/span><i>Педагогический факультет<\/i><\/button><\/li><li><button type=\"button\" class=\"row ready\" data-j=\"9\" aria-pressed=\"false\"><b>10<\/b><span>Условнова О. О.<\/span><i>Педагогический факультет<\/i><\/button><\/li>","p":["<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Примеров Э. Э.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 1.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 31.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Эскизова А. А.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 2.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 32.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Макетов П. П.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 3.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 33.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Шаблонова М. М.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 4.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 34.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Черновиков О. О.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 5.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 35.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Бланкова Э. Э.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 6.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 36.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Формуляров А. А.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 7.<\/p><p><strong>Кому:<\/strong> Факультет цифровых технологий.<\/p><p>В общем пакете это выписка № 37.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Тестбаева П. П.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 8.<\/p><p><strong>Кому:<\/strong> Факультет экономики и права.<\/p><p>В общем пакете это выписка № 38.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Пробников М. М.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 9.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 39.<\/p>","<p class=\"ph\">Выписка готова<\/p><p class=\"pw\">Условнова О. О.<\/p><p>№ 21-к от 14.01.2027, пункт 1, строка 10.<\/p><p><strong>Кому:<\/strong> Педагогический факультет.<\/p><p>В общем пакете это выписка № 40.<\/p>"],"s":0}]</script>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')),cur=0,$=function(i){return document.getElementById(i)};
+  var flow=matchMedia('(max-width:700px),(orientation:portrait),(max-height:520px)'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+  var ticks=document.querySelector('.ticks');slides.forEach(function(){ticks.appendChild(document.createElement('i'))});
+  function paint(){slides.forEach(function(s,i){s.classList.toggle('on',i===cur);ticks.children[i].className=i<cur?'off':i===cur?'now':''});
+    $('cnt').textContent=(cur+1)+' из '+slides.length;$('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1}
+  function go(i,soft){i=Math.max(0,Math.min(slides.length-1,i|0));var old=slides[cur],fwd=i>cur,same=i===cur;cur=i;
+    slides.forEach(function(s){s.classList.remove('tear','back','under')});
+    if(soft&&!same&&!calm.matches&&!flow.matches){var m=fwd?old:slides[i],c=fwd?'tear':'back';m.classList.add(c);
+      if(!fwd)old.classList.add('under');
+      setTimeout(function(){m.classList.remove(c);old.classList.remove('under')},520)}
+    paint();if(flow.matches)slides[i].scrollIntoView({behavior:'auto',block:'start'});else scrollTo(0,0);
+    try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}}
+  window.deck={count:slides.length,go:function(i){go(i,false)}};
+  $('prev').onclick=function(){go(cur-1,true)};$('next').onclick=function(){go(cur+1,true)};
+  addEventListener('keydown',function(e){if(flow.matches||e.altKey||e.ctrlKey||e.metaKey)return;
+    var k={ArrowRight:cur+1,ArrowDown:cur+1,PageDown:cur+1,ArrowLeft:cur-1,ArrowUp:cur-1,PageUp:cur-1,Home:0,End:slides.length-1}[e.key];
+    if(k===undefined)return;e.preventDefault();if(k>=0&&k<slides.length)go(k,true)});
+  function fromHash(first){var i=slides.findIndex(function(s){return '#'+s.id===location.hash});if(i>=0)go(i,false);else if(first)paint()}
+  addEventListener('hashchange',function(){fromHash(false)});fromHash(true);
+
+  /* приказы показа */
+  var D=JSON.parse($('data').textContent),list=$('o-rows'),panel=$('o-panel'),side=document.querySelector('.o-side'),hint=document.querySelector('.o-hint'),o=D[0];
+  function pick(j,quiet){
+    [].forEach.call(list.querySelectorAll('.row'),function(b){var hit=+b.dataset.j===j;b.setAttribute('aria-pressed',hit);
+      if(hit){if(!quiet&&flow.matches)b.parentNode.appendChild(panel);else side.insertBefore(panel,hint)}});
+    panel.innerHTML=o.p[j]}
+  function show(k){o=D.filter(function(d){return d.k===k})[0];
+    [].forEach.call(document.querySelectorAll('.ob'),function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});
+    side.insertBefore(panel,hint);$('o-name').textContent=o.k==='ст'?'Без номера и даты':o.name;$('o-title').textContent=o.title;$('o-title').lang=o.kk?'kk':'ru';
+    $('o-ok').textContent=o.ok;$('o-held').textContent=o.held;list.innerHTML=o.li;list.style.setProperty('--n',list.children.length);pick(o.s,true)}
+  document.querySelector('.o-pick').addEventListener('click',function(e){var b=e.target.closest('.ob');if(b)show(b.dataset.k)});
+  list.addEventListener('click',function(e){var b=e.target.closest('.row');if(b)pick(+b.dataset.j)});
+})();
+
+</script>
+</body>
+</html>

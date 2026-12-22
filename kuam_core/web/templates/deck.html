@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ demo }}/static/deck.css">
 </head>
 <body>
+{% macro page(a) %}{% if a.manifest.key in decks %}decks/{{ a.manifest.key }}/index.html{% else %}{{ demo }}/{{ a.manifest.key }}.html{% endif %}{% endmacro %}
 {% macro source(url, text) %}<a href="{{ url }}" rel="noopener noreferrer">{{ text }}</a>{% endmacro %}
 <main id="deck">
 
@@ -19,11 +20,11 @@
     <h1>{{ plural(agents | length, 'ИИ-агент', 'ИИ-агента', 'ИИ-агентов') }} для&nbsp;КУАМ</h1>
     <p class="big">Проверяют документы, сроки и данные до того, как это сделает комиссия. Готовят черновик, а решает сотрудник.</p>
     <p class="note">Инициативный проект. Это не официальная страница университета, все данные в показе вымышлены.</p>
-    <p class="go"><a class="button" href="{{ demo }}/index.html">Открыть демонстрацию</a> <a href="{{ repo }}">Код на GitHub</a></p>
+    <p class="go"><a class="button" href="{{ demo }}/index.html">Открыть живой показ</a> <a href="{{ repo }}">Код на GitHub</a></p>
   </div>
   <ol class="register">
     {% for a in agents %}
-    <li><a href="#{{ a.manifest.key }}"><b>{{ a.manifest.order }}</b><span>{{ a.manifest.name_ru }}</span><i>{{ a.manifest.tagline }}</i></a></li>
+    <li><a href="{{ page(a) }}"><b>{{ a.manifest.order }}</b><span>{{ a.manifest.name_ru }}</span></a></li>
     {% endfor %}
   </ol>
 </section>
@@ -60,52 +61,33 @@
   <p class="aside">Агент замечает новый файл сам и работает без нажатия кнопок. Расчёты выполняются правилами и не зависят от языковой модели, поэтому результат одинаков при каждом запуске.</p>
 </section>
 
-{% for a in agents %}
-{% set m = a.manifest %}{% set r = results[m.key] %}
-<section class="slide agent" id="{{ m.key }}">
-  <div class="text">
-    <h2><span>{{ m.order }}</span> {{ m.name_ru }}</h2>
-    <p class="kk" lang="kk">{{ m.name_kk }}</p>
-    <p class="lead">{{ m.tagline }}.</p>
-    <p class="problem">{{ m.problem }}</p>
-    <dl>
-      <dt>Ведёт</dt><dd>{{ m.owner }}</dd>
-      <dt>Нужно дать</dt><dd>{{ m.inputs | needed }}</dd>
-      <dt class="gold">Решает человек</dt><dd>{{ m.human_decision }}</dd>
-      <dt>Похожее решение</dt><dd>{{ source(m.analog_url, m.analog) }}</dd>
-    </dl>
-  </div>
-  <div class="screen">
-    <p class="bar">Результат показа на вымышленных данных</p>
-    <p class="sum">{{ r.summary }}</p>
-    <ul class="metrics">{% for x in r.metrics[:4] %}<li class="{{ x.tone }}"><b{% if x.value | length > 9 %} class="long"{% endif %}>{{ x.value }}</b><span>{{ x.label }}</span></li>{% endfor %}</ul>
-    {% if r.charts %}
-    {% set c = r.charts[0] %}
-    <div class="chart"><h3>{{ c.title }}</h3><ul>
-      {% for b in c.bars | notable(6) %}<li class="{{ b.tone }}"><span>{{ b.label }}</span><i><u style="width:{{ '%.1f' % ([0, [100, 100 * b.value / (c.maximum or 1)] | min] | max) }}%"></u></i><b>{{ b.text or (b.value | cell) }}</b></li>{% endfor %}
-    </ul></div>
-    {% endif %}
-    {% if r.findings %}
-    <ul class="found">{% for f in r.findings[:(1 if r.charts else 3)] %}<li class="{{ f.severity }}"><b>{{ f.title }}</b><span>{{ f.evidence | truncate(150, False, '…') }}</span></li>{% endfor %}</ul>
-    {% endif %}
-    {% if r.drafts %}<p class="decision"><span>Ждёт решения</span> {{ r.drafts[0].title }}</p>{% endif %}
-    <p class="open"><a href="{{ demo }}/{{ m.key }}.html">Открыть результат целиком</a></p>
-  </div>
+{% for part in agents | batch(8) %}
+<section class="slide" id="catalog{{ loop.index }}">
+  <h2>{{ "У каждого агента своя презентация" if loop.first else "Документы, расписание, экзамены и отчёты" }}</h2>
+  <ul class="covers">
+    {% for a in part %}
+    <li id="{{ a.manifest.key }}"><a href="{{ page(a) }}">
+      {% if a.manifest.key in decks %}<img src="decks/{{ a.manifest.key }}/cover.webp" width="640" height="360" alt="" loading="lazy">{% endif %}
+      <b><i>{{ a.manifest.order }}</i> {{ a.manifest.name_ru }}</b><span>{{ a.manifest.tagline }}</span></a></li>
+    {% endfor %}
+  </ul>
 </section>
 {% endfor %}
 
-<section class="slide" id="analogs">
-  <h2>У кого похожие решения уже работают</h2>
+{% for part in agents | batch(8) %}
+<section class="slide" id="analogs{{ '' if loop.first else loop.index }}">
+  <h2>{{ "У кого похожие решения уже работают" if loop.first else "Похожие решения: ещё восемь примеров" }}</h2>
   <div class="wide"><table>
-    <thead><tr><th scope="col">Наш агент</th><th scope="col">Университет</th><th scope="col">Что опубликовано о результате</th></tr></thead>
+    <thead><tr><th scope="col">Наш агент</th><th scope="col">Где работает похожее</th><th scope="col">Что опубликовано о результате</th></tr></thead>
     <tbody>
-    {% for a in agents %}
+    {% for a in part %}
     <tr><td>{{ a.manifest.name_ru }}</td><td>{{ source(a.manifest.analog_url, a.manifest.analog) }}</td><td>{{ a.manifest.analog_result or "Не опубликован" }}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
-  <p class="aside">Цифры сообщают сами университеты. Наши агенты написаны заново под форматы и правила казахстанского вуза, чужой код не использован.</p>
+  {% if loop.first %}<p class="aside">Цифры сообщают сами университеты. Наши агенты написаны заново под форматы и правила казахстанского вуза, чужой код не использован.</p>{% endif %}
 </section>
+{% endfor %}
 
 <section class="slide" id="safe">
   <h2>Данные остаются в университете</h2>

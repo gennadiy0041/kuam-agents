@@ -16,7 +16,7 @@
     <span>Агенты <b>КУАМ</b></span>
   </a>
   {% if static %}
-  <nav aria-label="Разделы"><a href="../index.html">Презентация</a><a href="{{ u('home') }}">Демонстрация</a></nav>
+  <nav aria-label="Разделы"><a href="../index.html">Все агенты</a><a href="{{ u('home') }}">Живой показ</a>{% if deck %}<a href="../decks/{{ deck }}/index.html">Презентация агента</a>{% endif %}</nav>
   <p class="who">Показ на вымышленных данных</p>
   {% elif user %}
   <nav aria-label="Разделы">

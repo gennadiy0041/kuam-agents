@@ -181,6 +181,7 @@ def save_docx(path: Path, title: str, sections: list[tuple[str, list]], footer: 
             for column, mm in zip(t.columns, widths):
                 column.width = Mm(mm)
             for n, (row, values) in enumerate(zip(t.rows, texts)):
+                row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))         # строка не рвётся между страницами
                 for cell, text, mm in zip(row.cells, values, widths):
                     cell.width = Mm(mm)
                     r = cell.paragraphs[0].add_run(text)

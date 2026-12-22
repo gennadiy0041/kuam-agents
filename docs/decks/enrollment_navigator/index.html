@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Навигатор зачисления: какой шаг не закрыт у заявки</title>
+<meta name="description" content="Навигатор зачисления показывает, какой шаг не закрыт у каждой заявки, составляет список на день и готовит сообщение на казахском и русском. Инициативный проект, данные вымышлены.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{--r:#d6202c;--b:#0066b8;--g:#00803a;--ink:#14171c;--sub:#535c66;--rail:#b3bbc3;--yel:#ffd21f}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Golos Text","Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.4}
+a{color:inherit;text-underline-offset:.16em;text-decoration-thickness:.07em}
+ul,ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+p,li,dd{text-wrap:pretty}
+h1,h2{font-weight:800;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
+mark{background:#ffeaa0;color:inherit;padding:0 .12em}
+.sub{color:var(--sub)}
+.k{font-weight:700}
+.lk span{color:var(--sub);display:block}
+.lk span[lang],.sub span[lang]{display:inline}
+.wk{font-weight:800;display:block}
+
+/* ---------- телефон: одна вертикальная линия через все слайды ---------- */
+.map,.deckbar,.wo,col{display:none}
+.slide{position:relative;padding:34px 20px 40px 66px;background:#fff}
+.slide::before{content:"";position:absolute;left:18px;top:0;bottom:0;width:22px;
+  background:linear-gradient(90deg,var(--r) 0 6px,#fff 6px 8px,var(--b) 8px 14px,#fff 14px 16px,var(--g) 16px 22px)}
+.slide.red::before{left:23px;width:12px;background:var(--r)}
+.slide.mix::before{left:23px;width:12px;background:linear-gradient(var(--r) 0 58%,var(--b) 58% 76%,var(--g) 76%)}
+.slide.green::before{left:23px;width:12px;background:var(--g)}
+.slide>.stage>*{position:relative;margin-bottom:16px}
+.pg{font-size:14px;color:var(--sub);margin-bottom:10px!important}
+h1{font-size:40px}h2{font-size:27px}
+h1::before,h2::before,.stop::before{content:"";position:absolute;left:-51px;top:.08em;width:28px;height:28px;border:5px solid var(--ink);border-radius:50%;background:#fff}
+.stop::before{left:-47px;top:4px;width:20px;height:20px;border-width:4px}
+.kk{font-size:20px;font-weight:600}
+.stop{font-weight:700;font-size:20px}
+.big{font-weight:800;line-height:1;letter-spacing:-.03em;display:block}
+.flowbar{display:block;height:14px;background:var(--r);width:calc(var(--n)/300*100%);margin:6px 0 4px;min-width:4px}
+.flowbar.o{background:var(--rail)}
+.ticks{border-left:5px solid var(--ink)}
+.ticks li{padding:6px 0 6px 22px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:calc(50% - 2.5px);width:14px;height:5px;background:var(--ink)}
+.colh{font-size:23px;font-weight:800}
+.cut .big{font-size:44px}
+.inband{display:none}
+.fact .big{font-size:32px;margin-bottom:4px}
+.msg{border:6px solid var(--ink);background:#fff;padding:16px}
+.msg .txt{font-size:19px;line-height:1.42;margin:10px 0}
+.trainplate{display:inline-block;background:var(--ink);color:#fff;font-weight:700;padding:3px 12px;border-radius:7px}
+.st{display:grid;grid-template-columns:2.2em 1fr;align-items:center;width:100%;min-height:46px;text-align:left;border-bottom:1px solid #d9dee3;padding:4px 0;position:relative}
+.st .ring{display:none}
+.st .n{font-weight:800;font-size:22px}
+.st::after{content:"";position:absolute;left:-47px;top:50%;width:20px;height:20px;margin-top:-10px;border:4px solid var(--ink);border-radius:50%;background:#fff}
+.st[aria-pressed=true]{font-weight:700}
+.st[aria-pressed=true]::after{background:var(--yel)}
+.lvl{display:none}
+.panel{border-top:8px solid var(--c);padding:12px 0 18px;--c:var(--b)}
+.panel .cnt{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--c);display:block}
+.panel .lang{font-weight:700;margin-top:14px}
+.panel .stt{color:var(--sub);font-size:15px;margin-top:6px}
+.board{background:var(--ink);color:#fff;padding:14px 16px}
+.board caption{text-align:left;color:#c3cad1;font-size:15px;padding-bottom:6px}
+.board table,.board tbody,.board caption{display:block}
+.board table{width:100%;border-collapse:collapse}
+.board thead{display:none}
+.board tr{display:block;border-top:1px solid #444c56;padding:9px 0}
+.board td{display:block}
+.board td:first-child{font-weight:700}
+.board .hum td:first-child,.board .hum td:last-child{color:var(--yel)}
+.board td:last-child{font-weight:600}
+.no::before{content:"";position:absolute;left:-52px;top:-1px;width:30px;height:30px;border-radius:50%;border:5px solid var(--ink);
+  background:linear-gradient(135deg,#fff 40%,var(--r) 40% 60%,#fff 60%)}
+.plus{font-size:104px;font-weight:900;letter-spacing:-.05em;line-height:.95;color:var(--g)}
+dl dt{font-weight:700}dl dd{margin-bottom:12px}
+.lk a{font-size:26px;font-weight:800;letter-spacing:-.01em;display:inline-block;min-height:34px}
+
+/* ---------- экран: схема 1600×900, поезд едет вправо ---------- */
+@media print,(min-width:701px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  :root{--u:min(100vw/1600,100svh/900)}
+  body{font-size:max(15px,calc(22*var(--u)));line-height:1.32}
+  .slide{width:100%;height:100svh;padding:0;overflow:hidden}
+  .slide::before,h1::before,h2::before,.stop::before,.no::before,.st::after{display:none}
+  .pg,.flowbar{display:none}
+  .stage{position:absolute;left:50%;top:50%;width:calc(1600*var(--u));height:calc(900*var(--u));transform:translate(-50%,-50%)}
+  .slide>.stage>*{position:absolute;margin:0}
+  .map{display:block;inset:0;width:100%;height:100%;overflow:visible}
+  .p{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u))}
+  .c{text-align:center;transform:translateX(-50%)}
+  h1{font-size:calc(124*var(--u));line-height:1}
+  h2{font-size:calc(var(--fs,54)*var(--u))}
+  .kk{font-size:calc(40*var(--u))}
+  .lead{font-size:calc(32*var(--u));line-height:1.28;text-wrap:balance}
+  .t24{font-size:max(15px,calc(24*var(--u)))}
+  .t20{font-size:max(14px,calc(20*var(--u)))}
+  .stop{font-size:calc(var(--fs,36)*var(--u));line-height:1.15}
+  .ask{font-size:calc(31*var(--u));font-weight:800;line-height:1.15;letter-spacing:-.01em}
+  .colh{letter-spacing:-.015em}
+  .ticks{border-left-width:calc(8*var(--u));padding-top:calc(24*var(--u))}
+  .ticks li{height:calc(68*var(--u));padding:0 0 0 calc(34*var(--u));display:flex;align-items:center}
+  .ticks li::before{width:calc(20*var(--u));height:calc(8*var(--u));top:calc(50% - 4*var(--u))}
+
+  .cut .big{font-size:calc(80*var(--u))}
+  .cut.out .big{font-size:calc(46*var(--u));color:var(--sub);margin-bottom:calc(6*var(--u))}
+  .inband{display:block;color:#fff;font-weight:700;white-space:nowrap;font-size:max(13px,calc(21*var(--u)));line-height:1}
+
+  .fact .big{font-size:calc(38*var(--u));margin-bottom:calc(82*var(--u));white-space:nowrap}
+  .msg{border-width:calc(9*var(--u));padding:calc(30*var(--u)) calc(32*var(--u));height:calc(var(--h)*var(--u));display:flex;flex-direction:column}
+  .msg .txt{font-size:calc(31*var(--u));line-height:1.36;margin:calc(20*var(--u)) 0 auto}
+  .trainplate{border-radius:calc(12*var(--u));padding:calc(9*var(--u)) 0;text-align:center;font-size:calc(23*var(--u))}
+
+  .slide>.stage>.ways{inset:0;pointer-events:none}
+  .ways>*{pointer-events:auto}
+  .st{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;border:0;padding:0;min-height:0;
+    left:calc((var(--x) - var(--w)/2)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u))}
+  .st .n{font-size:calc(36*var(--u));line-height:1;height:calc(36*var(--u))}
+  .st .nm{font-size:max(13px,calc(18.5*var(--u)));line-height:1.18;font-weight:500}
+  .st .ring{display:block;flex:none;width:calc(38*var(--u));height:calc(38*var(--u));border:calc(7*var(--u)) solid var(--ink);border-radius:50%;background:#fff;transition:transform .2s,background .2s}
+  .st.main .ring{margin:calc(20*var(--u)) 0}
+  .st.mid .ring{margin:calc(5*var(--u)) 0 calc(6*var(--u))}
+  .st.up .ring{order:3;margin-top:calc(14*var(--u))}
+  .st.up .nm{height:calc(24*var(--u));white-space:nowrap}
+  .st.down .ring{order:-1;margin-bottom:calc(6*var(--u))}
+  .st:hover .ring{transform:scale(1.14)}
+  .st[aria-pressed=true]{font-weight:400}
+  .st[aria-pressed=true] .ring{background:var(--yel);transform:scale(1.28)}
+  .st[aria-pressed=true] .nm{font-weight:800}
+  .lvl{display:block;color:var(--sub);font-size:max(13px,calc(17.5*var(--u)));line-height:1}
+  .panel{position:absolute;left:calc(90*var(--u));top:calc(560*var(--u));width:calc(1420*var(--u));height:calc(262*var(--u));border-top-width:calc(12*var(--u));
+    padding:calc(18*var(--u)) 0 0;display:grid;grid-template-columns:330fr 520fr 520fr;column-gap:calc(25*var(--u));align-items:start}
+  .panel .cnt{font-size:calc(112*var(--u));line-height:.95}
+  .panel .lang{margin:0 0 calc(5*var(--u))}
+  .panel .msgt{font-size:max(14px,calc(21*var(--u)));line-height:1.34}
+  .panel .stt{font-size:max(13px,calc(18*var(--u)));margin-top:calc(8*var(--u));line-height:1.28}
+  .panel .one{grid-column:span 2}
+  .panel .one .msgt{font-size:calc(30*var(--u))}
+
+  .board{padding:calc(16*var(--u)) calc(28*var(--u)) calc(10*var(--u))}
+  .board caption{font-size:max(13px,calc(18*var(--u)));padding-bottom:calc(6*var(--u))}
+  .wo{display:inline}
+  .board table{display:table;table-layout:fixed}.board tbody{display:table-row-group}.board caption{display:table-caption}.board col{display:table-column}
+  .board thead{display:table-header-group}
+  .board tr{display:table-row;padding:0}
+  .board th,.board td{display:table-cell;text-align:left;vertical-align:middle;padding:0 calc(14*var(--u)) 0 0;height:calc(51*var(--u));font-size:max(13px,calc(20*var(--u)));border-top:1px solid #444c56}
+  .board th{height:calc(34*var(--u));font-weight:500;color:#c3cad1;font-size:max(13px,calc(18*var(--u)));border:0}
+
+  .plus{font-size:calc(200*var(--u));line-height:.8}
+  dl{display:grid;grid-template-columns:calc(140*var(--u)) 1fr;row-gap:calc(16*var(--u));align-content:start}
+  dl dt,dl dd{margin:0;border-top:calc(4*var(--u)) solid var(--ink);padding-top:calc(10*var(--u))}
+  .wk{font-size:calc(30*var(--u));margin-bottom:calc(3*var(--u))}
+  .lk a{font-size:calc(var(--fs,46)*var(--u));letter-spacing:-.015em;line-height:1.1;min-height:0}
+  .lk span{margin-top:calc(4*var(--u))}
+}
+
+@media screen and (min-width:701px) and (min-aspect-ratio:1/1) and (min-height:521px){
+  .js .deck{position:fixed;inset:0;overflow:clip}
+  .js .track{display:flex;height:100%;will-change:transform}
+  .js .track.ride{transition:transform .75s cubic-bezier(.45,.05,.2,1)}
+  .js .slide{flex:0 0 100%}
+  .js .deckbar{display:flex;position:fixed;z-index:5;left:50%;bottom:calc(50svh - 442*var(--u));transform:translateX(-50%);
+    width:calc(1420*var(--u));height:calc(48*var(--u));align-items:center;gap:calc(18*var(--u))}
+  .deckbar .ar{width:calc(48*var(--u));height:calc(48*var(--u));border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}
+  .deckbar .ar[disabled]{background:#fff;color:#8b949d;box-shadow:inset 0 0 0 2px #c9d0d6;cursor:default}
+  .deckbar .ar svg{width:46%;height:46%}
+  .deckbar ol{flex:1;display:flex;justify-content:space-between;position:relative}
+  .deckbar ol::before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(5*var(--u));margin-top:calc(-2.5*var(--u));background:#c9d0d6}
+  .deckbar li{position:relative}
+  .deckbar li button{width:calc(58*var(--u));height:calc(48*var(--u));display:grid;place-items:center}
+  .deckbar li i{display:block;width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:#fff;border:calc(5*var(--u)) solid #8b949d}
+  .deckbar li.past i{border-color:var(--ink)}
+  .deckbar li[aria-current] i{width:calc(54*var(--u));height:calc(26*var(--u));border-radius:calc(8*var(--u));background:var(--ink);border-color:var(--ink)}
+  .deckbar .no10{flex:none;width:calc(92*var(--u));text-align:right;font-weight:700;font-size:max(13px,calc(20*var(--u)));font-variant-numeric:tabular-nums;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@page{size:A4 landscape;margin:0}
+@media print{
+  :root{--u:calc(100vw/1600)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .deck,.track{position:static!important;display:block!important;transform:none!important}
+  html,body{width:100%;overflow:visible}
+  .slide{width:100%;height:70vw;break-after:page;break-inside:avoid}
+  .stage{left:0;top:6.8vw;transform:none}
+  .slide:last-child{break-after:auto}
+  .deckbar{display:none!important}
+}
+</style>
+</head>
+<body>
+<main class="deck"><div class="track">
+<section class="slide" id="start" aria-label="Обложка"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 664L696 664Q730 664 754 640L950 444Q974 420 1008 420L1096 420Q1130 420 1154 444L1350 640Q1374 664 1408 664L2800 664" stroke="var(--r)" stroke-width="30" fill="none"/>
+    <path d="M-1200 700L766 700Q800 700 824 676L916 584Q940 560 974 560L1136 560Q1170 560 1194 584L1286 676Q1310 700 1344 700L2800 700" stroke="var(--b)" stroke-width="30" fill="none"/>
+    <path d="M-1200 736L2800 736" stroke="var(--g)" stroke-width="30" fill="none"/>
+    <rect x="971" y="413" width="38" height="14" rx="4" fill="#fff"/><rect x="981" y="553" width="38" height="14" rx="4" fill="#fff"/><rect x="937" y="553" width="38" height="14" rx="4" fill="#fff"/><rect x="971" y="729" width="38" height="14" rx="4" fill="#fff"/><rect x="927" y="729" width="38" height="14" rx="4" fill="#fff"/><rect x="883" y="729" width="38" height="14" rx="4" fill="#fff"/>
+    <circle cx="1050" cy="420" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="1050" cy="560" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="1050" cy="736" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/>
+    <rect x="1447" y="638" width="46" height="124" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h1 class="p" style="--x:100;--y:84;--w:900">Навигатор зачисления</h1>
+  <p class="p kk" lang="kk" style="--x:104;--y:350;--w:800">Оқуға қабылдау навигаторы</p>
+  <p class="p lead" style="--x:104;--y:424;--w:600">Показывает, какой шаг не закрыт у заявки, и готовит сообщение на двух языках</p>
+  <p class="p c stop" style="--x:1050;--y:342;--w:300">Документы</p>
+  <p class="p c stop" style="--x:1050;--y:482;--w:300">Договор</p>
+  <p class="p c stop" style="--x:1050;--y:660;--w:300">Оплата</p>
+  <p class="p c stop" style="--x:1470;--y:586;--w:240;--fs:32">Зачисление</p>
+  <p class="p t20 sub" style="--x:104;--y:784;--w:1000">Инициативный проект, не официальная страница университета. Данные вымышлены.</p>
+</div></section>
+
+<section class="slide" id="problem"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 664L86 664Q120 664 144 640L356 428Q380 404 414 404L2800 404" stroke="var(--r)" stroke-width="30" fill="none"/>
+    <path d="M-1200 700L136 700Q170 700 194 676L294 576Q318 552 352 552L2800 552" stroke="var(--b)" stroke-width="30" fill="none"/>
+    <path d="M-1200 736L210.5 736Q236 736 254 718L254 718Q272 700 297.5 700L2800 700" stroke="var(--g)" stroke-width="30" fill="none"/>
+    <rect x="1031" y="397" width="38" height="14" rx="4" fill="#fff"/><rect x="1031" y="545" width="38" height="14" rx="4" fill="#fff"/><rect x="987" y="545" width="38" height="14" rx="4" fill="#fff"/><rect x="943" y="545" width="38" height="14" rx="4" fill="#fff"/><rect x="1031" y="693" width="38" height="14" rx="4" fill="#fff"/><rect x="987" y="693" width="38" height="14" rx="4" fill="#fff"/>
+    <path d="M1108 404V700M1132 404V700" stroke="#14171c" stroke-width="6" stroke-dasharray="13 10" fill="none"/>
+    <circle cx="1120" cy="404" r="21" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="1120" cy="552" r="21" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="1120" cy="700" r="21" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:64;--w:1400">Между заявкой и зачислением несколько шагов, а&nbsp;сведения о&nbsp;них лежат в&nbsp;разных выгрузках</h2>
+  <p class="p stop" style="--x:460;--y:338;--w:400">Документы</p>
+  <p class="p t24 sub" style="--x:460;--y:426;--w:400">Что уже сдано?</p>
+  <p class="p stop" style="--x:460;--y:486;--w:400">Договор</p>
+  <p class="p t24 sub" style="--x:460;--y:574;--w:400">Подписан ли?</p>
+  <p class="p stop" style="--x:460;--y:634;--w:400">Оплата</p>
+  <p class="p t24 sub" style="--x:460;--y:722;--w:400">Поступила ли?</p>
+  <p class="p ask" style="--x:1176;--y:436;--w:390">Кому помочь сегодня, пока срок не&nbsp;прошёл?</p>
+  <p class="p" style="--x:1176;--y:584;--w:370">Оператору трудно увидеть все шаги сразу</p>
+  <p class="p" style="--x:1176;--y:734;--w:380">Сколько заявок ждёт у&nbsp;вас, покажет первая выгрузка</p>
+</div></section>
+
+<section class="slide" id="how"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 404L2800 404" stroke="var(--r)" stroke-width="30" fill="none"/>
+    <path d="M-1200 552L16 552Q50 552 74 528L138 464Q162 440 196 440L2800 440" stroke="var(--b)" stroke-width="30" fill="none"/>
+    <path d="M-1200 700L26 700Q60 700 84 676L260 500Q284 476 318 476L2800 476" stroke="var(--g)" stroke-width="30" fill="none"/>
+    <rect x="377" y="378" width="46" height="124" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/><rect x="777" y="378" width="46" height="124" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/><rect x="1177" y="378" width="46" height="124" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:64;--w:1420">Две таблицы на&nbsp;входе, список на&nbsp;день и&nbsp;готовые сообщения на&nbsp;выходе</h2>
+  <h3 class="p colh stop" style="--x:374;--y:306;--w:380;--fs:46">Положить</h3>
+  <ul class="p ticks" style="--x:396;--y:502;--w:350"><li>Заявки, одна строка на заявку</li><li>Выполненные шаги: «да» или «нет»</li><li>По желанию: журнал, кому уже писали</li><li>ФИО, ИИН и телефоны удалите</li></ul>
+  <h3 class="p colh stop" style="--x:774;--y:306;--w:380;--fs:46">Проверить</h3>
+  <ul class="p ticks" style="--x:796;--y:502;--w:350"><li>Первый незакрытый шаг</li><li>Срок и дни ожидания</li><li>Не писали ли недавно, не просили ли не писать</li><li>Ошибки в самой выгрузке</li></ul>
+  <h3 class="p colh stop" style="--x:1174;--y:306;--w:380;--fs:46">Получить</h3>
+  <ul class="p ticks" style="--x:1196;--y:502;--w:350"><li>Список «Кому помочь сегодня»</li><li>Черновики на&nbsp;казахском и&nbsp;русском</li><li>Сводку для руководства</li><li>Строки, которые нужно исправить</li></ul>
+</div></section>
+
+<section class="slide" id="today"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" role="img" aria-label="Сужающаяся линия: 300 заявок в выгрузке, 209 не завершены, 100 нужна помощь сегодня, 30 в списке на день. Толщина линии равна числу заявок.">
+    <path d="M-1200 404L150 404" stroke="var(--r)" stroke-width="30" fill="none"/><path d="M-1200 440L150 440" stroke="var(--b)" stroke-width="30" fill="none"/><path d="M-1200 476L150 476" stroke="var(--g)" stroke-width="30" fill="none"/>
+    <path fill="var(--r)" d="M150 320H500V417.6H150zM500 356.4H880V454H500zM880 400H1230V459.2H880zM1230 428H2800V452H1230z"/>
+    <path fill="var(--b)" d="M150 417.6H500V452H150zM500 454H880V488.4H500zM880 459.2H1230V470.4H880z"/>
+    <path fill="var(--g)" d="M150 452H500V487.2H150zM500 488.4H880V523.6H500zM880 470.4H1230V480H880z"/>
+    <path fill="var(--rail)" d="M150 487.2H500V560H150zM463.6 540H536.4V640H463.6zM836.4 500H923.6V640H836.4zM1202 470H1258V640H1202z"/>
+    <path fill="var(--ink)" d="M448 640H552V652H448zM820 640H940V652H820zM1186 640H1274V652H1186z"/>
+    <rect x="127" y="304" width="46" height="272" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/><rect x="477" y="304" width="46" height="272" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/><rect x="857" y="340" width="46" height="200" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/><rect x="1207" y="384" width="46" height="112" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:46;--w:1420;--fs:48">Из&nbsp;300 заявок агент выбрал 30, с&nbsp;которых стоит начать&nbsp;день</h2>
+  <p class="p cut" style="--x:126;--y:180;--w:330"><span class="big">300</span>заявок в выгрузке<span class="flowbar" style="--n:300"></span></p>
+  <p class="p cut out" style="--x:448;--y:666;--w:330"><span class="big">91</span>вне списка: 73&nbsp;зачислены, 10&nbsp;отказались, 6&nbsp;просили не&nbsp;писать, у&nbsp;2 данные под вопросом<span class="flowbar o" style="--n:91"></span></p>
+  <p class="p cut" style="--x:476;--y:180;--w:330"><span class="big">209</span>ещё не зачислены<span class="flowbar" style="--n:209"></span></p>
+  <p class="p inband" style="--x:545;--y:394;--w:280">заявление и документы 122</p>
+  <p class="p inband" style="--x:545;--y:461;--w:280">договор 43</p>
+  <p class="p inband" style="--x:545;--y:496;--w:280">оплата 35, всё закрыто 9</p>
+  <p class="p cut out" style="--x:820;--y:666;--w:320"><span class="big">109</span>подождут: шаги закрыты, писали недавно или напоминать рано<span class="flowbar o" style="--n:109"></span></p>
+  <p class="p cut" style="--x:856;--y:216;--w:330"><span class="big">100</span>стоит помочь сегодня<span class="flowbar" style="--n:100"></span></p>
+  <p class="p cut out" style="--x:1186;--y:666;--w:320"><span class="big">70</span>остались в очереди<span class="flowbar o" style="--n:70"></span></p>
+  <p class="p cut" style="--x:1206;--y:260;--w:330"><span class="big">30</span>в списке на&nbsp;день<span class="flowbar" style="--n:30"></span></p>
+  <p class="p" style="--x:1300;--y:474;--w:260">Длину списка задаёте вы: сколько успеют операторы</p>
+</div></section>
+
+<section class="slide red" id="case"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 440L2800 440" stroke="var(--r)" stroke-width="24" fill="none"/>
+    <circle cx="118" cy="440" r="19" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="368" cy="440" r="19" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="618" cy="440" r="19" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="868" cy="440" r="19" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:84;--w:960;--fs:60">Заявка A-1221 ждёт аттестат 19&nbsp;дней, до&nbsp;срока осталось 5</h2>
+  <p class="p fact" style="--x:94;--y:348;--w:226"><span class="big">Строка 224</span>«Заявки.xlsx»: первый незакрытый шаг «Аттестат или диплом»</p>
+  <p class="p fact" style="--x:344;--y:348;--w:226"><span class="big">5 дней</span>до срока: 15.08&nbsp;−&nbsp;10.08. Порог&nbsp;5, срок близко</p>
+  <p class="p fact" style="--x:594;--y:348;--w:226"><span class="big">19 дней</span>нет движения. Порог&nbsp;14, пора спросить, что мешает</p>
+  <p class="p fact" style="--x:844;--y:348;--w:210"><span class="big">Можно</span>писать: напоминаний меньше&nbsp;3, пауза не&nbsp;меньше 3&nbsp;дней</p>
+  <p class="p trainplate" style="--x:948;--y:416;--w:112">A-1221</p>
+  <p class="p sub" style="--x:94;--y:742;--w:900">Дата показа 10.08.2027. Срок шага взят из списка вуза, пороги предложены, их утверждает вуз.</p>
+  <div class="p msg" style="--x:1090;--y:84;--w:430;--h:716">
+    <p class="k t24">Черновик для оператора</p>
+    <p class="txt">Здравствуйте, <mark>[имя]</mark>! Для зачисления не хватает оригинала аттестата или диплома. Принесите его в приёмную комиссию не позднее 15.08.2027. Если нужна помощь, ответьте на это сообщение.</p>
+    <p class="k">Проверить текст, вписать имя, отправить</p>
+  </div>
+</div></section>
+
+<section class="slide mix" id="stations"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" role="img" aria-label="Схема шагов зачисления. Толщина линии перед станцией равна числу заявок, которые там ждут.">
+    <path d="M-1200 440L-8 440Q26 440 50 416L81.9 384.1Q96 370 96 350L96 330" stroke="var(--r)" stroke-width="24" fill="none"/>
+    <g opacity=".3"><path d="M96 330L1080 330" stroke="var(--r)" stroke-width="11" fill="none"/><path d="M260 330L346 244Q370 220 404 220L666 220Q700 220 724 244L810 330" stroke="var(--r)" stroke-width="11" fill="none"/><path d="M260 330L346 416Q370 440 404 440L666 440Q700 440 724 416L810 330" stroke="var(--r)" stroke-width="11" fill="none"/><path d="M1080 330L1230 330" stroke="var(--b)" stroke-width="11" fill="none"/><path d="M1230 330L1510 330" stroke="var(--g)" stroke-width="11" fill="none"/></g>
+    <path d="M96 330H200" stroke="var(--r)" stroke-width="3"/><path d="M376 220H500" stroke="var(--r)" stroke-width="54"/><path d="M500 220H690" stroke="var(--r)" stroke-width="48"/><path d="M330 330H590" stroke="var(--r)" stroke-width="9"/><path d="M376 440H590" stroke="var(--r)" stroke-width="1.5"/><path d="M806 330H930" stroke="var(--r)" stroke-width="30"/><path d="M930 330H1080" stroke="var(--r)" stroke-width="37.5"/><path d="M1080 330H1230" stroke="var(--b)" stroke-width="64.5"/><path d="M1230 330H1380" stroke="var(--g)" stroke-width="52.5"/><path d="M1380 330H1510" stroke="var(--g)" stroke-width="13.5"/>
+    <path d="M1510 330L2800 330" stroke="var(--g)" stroke-width="24" fill="none"/>
+    <rect x="73" y="304" width="46" height="52" rx="23" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:48;--w:1070;--fs:44">Чаще всего ждут договора: 43&nbsp;заявки из&nbsp;209</h2>
+  <p class="p sub" style="--x:1200;--y:44;--w:320">Нажмите на станцию. <span class="wo">Чем толще линия, тем больше заявок ждёт</span></p>
+  <p class="p lvl" style="--x:372;--y:258;--w:140">бакалавриат</p>
+  <p class="p lvl" style="--x:372;--y:344;--w:140">магистратура</p>
+  <p class="p lvl" style="--x:372;--y:454;--w:140">докторантура</p>
+  <div class="ways"><button class="st main" type="button" aria-pressed="false" style="--x:200;--y:255;--w:140"><span class="n">2</span><span class="ring"></span><span class="nm">Заявление</span></button><button class="st up" type="button" aria-pressed="false" style="--x:500;--y:127;--w:192"><span class="n">36</span><span class="ring"></span><span class="nm">Аттестат или диплом</span></button><button class="st mid" type="button" aria-pressed="false" style="--x:600;--y:270;--w:190"><span class="n">6</span><span class="ring"></span><span class="nm">Диплом о высшем образовании</span></button><button class="st up" type="button" aria-pressed="false" style="--x:690;--y:127;--w:180"><span class="n">32</span><span class="ring"></span><span class="nm">Сертификат ЕНТ</span></button><button class="st down" type="button" aria-pressed="false" style="--x:600;--y:421;--w:230"><span class="n">1</span><span class="ring"></span><span class="nm">Сертификат об иностранном языке</span></button><button class="st main" type="button" aria-pressed="false" style="--x:930;--y:255;--w:140"><span class="n">20</span><span class="ring"></span><span class="nm">Медицинская справка 075/у</span></button><button class="st main" type="button" aria-pressed="false" style="--x:1080;--y:255;--w:140"><span class="n">25</span><span class="ring"></span><span class="nm">Фотографии 3×4</span></button><button class="st main" type="button" aria-pressed="true" style="--x:1230;--y:255;--w:140"><span class="n">43</span><span class="ring"></span><span class="nm">Договор</span></button><button class="st main" type="button" aria-pressed="false" style="--x:1380;--y:255;--w:140"><span class="n">35</span><span class="ring"></span><span class="nm">Оплата</span></button><button class="st main" type="button" aria-pressed="false" style="--x:1510;--y:255;--w:120"><span class="n">9</span><span class="ring"></span><span class="nm">Все шаги закрыты</span></button><div class="panel" aria-live="polite"><div><span class="cnt">43</span><p>заявки ждут на станции</p><p class="k t24">Договор</p></div><div><p class="lang">На русском</p><p class="msgt">Здравствуйте, <mark>[имя]</mark>! Ваши документы приняты. Осталось подписать договор об обучении. Сделайте это в приёмной комиссии не позднее <mark>[срок]</mark>. Если нужна помощь, ответьте на это сообщение.</p><p class="stt">Типовой текст: на сегодня такого черновика нет</p></div><div><p class="lang" lang="kk">Қазақша</p><p class="msgt" lang="kk">Сәлеметсіз бе, <mark>[есімі]</mark>! Құжаттарыңыз қабылданды. Енді оқу шартына қол қою керек. Оған <mark>[мерзімі]</mark> күнінен кешіктірмей қабылдау комиссиясында қол қойыңыз. Көмек керек болса, осы хабарламаға жауап жазыңыз.</p><p class="stt">Типовой текст: на сегодня такого черновика нет</p></div></div></div>
+</div></section>
+
+<section class="slide green" id="human"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 330L16 330Q50 330 50 364L50 646Q50 680 84 680L2800 680" stroke="var(--g)" stroke-width="24" fill="none"/>
+    <circle cx="140" cy="680" r="26" fill="#fff" stroke="#14171c" stroke-width="8"/><path d="M125 695L155 665" stroke="var(--r)" stroke-width="9"/><circle cx="500" cy="680" r="26" fill="#fff" stroke="#14171c" stroke-width="8"/><path d="M485 695L515 665" stroke="var(--r)" stroke-width="9"/><circle cx="860" cy="680" r="26" fill="#fff" stroke="#14171c" stroke-width="8"/><path d="M845 695L875 665" stroke="var(--r)" stroke-width="9"/><circle cx="1220" cy="680" r="26" fill="#fff" stroke="#14171c" stroke-width="8"/><path d="M1205 695L1235 665" stroke="var(--r)" stroke-width="9"/>
+  </svg>
+  <h2 class="p" style="--x:110;--y:52;--w:1400;--fs:50">Из&nbsp;30 заявок 27 ждут проверки и&nbsp;отправки, по&nbsp;трём нужно решение человека</h2>
+  <div class="p board" style="--x:110;--y:178;--w:1400">
+    <table><caption>Список «Кому помочь сегодня», первые шесть строк из 30. Жёлтым отмечены решения человека</caption>
+    <colgroup><col style="width:7.5%"><col style="width:17.5%"><col style="width:48%"><col style="width:27%"></colgroup>
+    <thead><tr><th scope="col">Заявка</th><th scope="col">Не закрыт шаг</th><th scope="col">Почему сегодня</th><th scope="col">Что сделать</th></tr></thead>
+    <tbody><tr class=hum><td>A-1002</td><td>Заявление</td><td>срок прошёл 3 дня назад, ждёт 5 дней</td><td>Решить, можно ли принять позже</td></tr><tr><td>A-1060</td><td>Аттестат или диплом</td><td>до срока 5 дней, нет движения 19 дней</td><td>Проверить текст и отправить</td></tr><tr><td>A-1165</td><td>Сертификат ЕНТ</td><td>до срока 5 дней, нет движения 19 дней</td><td>Проверить текст и отправить</td></tr><tr><td>A-1221</td><td>Аттестат или диплом</td><td>до срока 5 дней, нет движения 19 дней</td><td>Проверить текст и отправить</td></tr><tr class=hum><td>A-1286</td><td>Сертификат ЕНТ</td><td>до срока 5 дней, нет движения 19 дней, напоминали 3 раза</td><td>Решить, звонить ли</td></tr><tr class=hum><td>A-1003</td><td>Сертификат ЕНТ</td><td>до срока 5 дней, нет движения 16 дней, напоминали 3 раза</td><td>Решить, звонить ли</td></tr></tbody></table>
+  </div>
+  <p class="p k t24" style="--x:110;--y:608;--w:600">Чего агент не&nbsp;делает</p>
+  <p class="p no" style="--x:114;--y:722;--w:310">Не отправляет сообщения: это делает оператор</p>
+  <p class="p no" style="--x:474;--y:722;--w:310">Не решает, кого принять: это решает вуз</p>
+  <p class="p no" style="--x:834;--y:722;--w:310">Не оценивает шансы поступающих</p>
+  <p class="p no" style="--x:1194;--y:722;--w:320">Не принимает файлы с&nbsp;ФИО, ИИН и&nbsp;телефонами</p>
+</div></section>
+
+<section class="slide green" id="analog"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" role="img" aria-label="Линия делится на две: там, где поступающим писал помощник, доля начавших учёбу выше на 3,3 процентного пункта. Рисунок без масштаба.">
+    <path d="M300 680H1420" stroke="var(--rail)" stroke-width="24" fill="none"/><path d="M1420 648V712" stroke="var(--ink)" stroke-width="12"/>
+    <path d="M-1200 680L296 680Q330 680 354 656L556 454Q580 430 614 430L2800 430" stroke="var(--g)" stroke-width="24" fill="none"/>
+    <path d="M1130 456V654M1112 474L1130 456L1148 474M1112 636L1130 654L1148 636" stroke="var(--ink)" stroke-width="7" fill="none"/>
+    <circle cx="300" cy="680" r="22" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:64;--w:1250">В&nbsp;американском вузе с&nbsp;похожим помощником учёбу начали чаще</h2>
+  <p class="p t24" style="--x:90;--y:206;--w:1000">Университет штата Джорджия, помощник поступающих Pounce. Эксперимент со&nbsp;случайным отбором среди тех, кто уже выбрал этот вуз.</p>
+  <p class="p k t24" style="--x:600;--y:374;--w:500">Помощник писал поступающим</p>
+  <p class="p plus" style="--x:592;--y:474;--w:520">+3,3</p>
+  <p class="p lead" style="--x:1172;--y:492;--w:360">процентного пункта к&nbsp;доле начавших учёбу</p>
+  <p class="p k t24 sub" style="--x:600;--y:706;--w:400">Помощника не было</p>
+  <p class="p" style="--x:90;--y:766;--w:1000"><span class="wo">Рисунок без масштаба. </span>Переносить этот прирост на&nbsp;свой вуз нельзя, его нужно измерить.</p>
+  <p class="p" style="--x:1172;--y:766;--w:360"><a href="https://www.brookings.edu/articles/freezing-summer-melt-in-its-tracks-increasing-college-enrollment-with-ai/" target="_blank" rel="noopener">Статья Института Брукингса</a></p>
+</div></section>
+
+<section class="slide green" id="pilot"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 430L396 430Q430 430 454 454L536 536Q560 560 594 560L816 560Q850 560 874 584L926 636Q950 660 984 660L2800 660" stroke="var(--g)" stroke-width="24" fill="none"/>
+    <circle cx="118" cy="430" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="598" cy="560" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="1018" cy="660" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="1318" cy="660" r="20" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:64;--w:700;--fs:72">Начните с&nbsp;двух таблиц и&nbsp;шести недель</h2>
+  <dl class="p t24" style="--x:880;--y:78;--w:630">
+    <dt>Файлы</dt><dd>Заявки и выполненные шаги. Образец можно взять на странице показа</dd>
+    <dt>Ведут</dt><dd>Call-центр и приёмная комиссия</dd>
+    <dt>Польза</dt><dd>Считаем, сколько заявок из списка закрыли шаг до срока и сколько текстов ушло без правок</dd>
+  </dl>
+  <p class="p" style="--x:94;--y:476;--w:320"><span class="wk">Неделя 1</span>Вуз утверждает шаги, сроки, пороги и тексты. Казахский вычитывает носитель языка</p>
+  <p class="p" style="--x:574;--y:606;--w:290"><span class="wk">Неделя 2</span>Пробный запуск на выгрузке без ФИО, ИИН и телефонов</p>
+  <p class="p" style="--x:994;--y:704;--w:290"><span class="wk">Недели 3–5</span>Операторы каждый день идут по списку</p>
+  <p class="p" style="--x:1294;--y:704;--w:250"><span class="wk">Неделя 6</span>Подводим итог, решаем, что дальше</p>
+</div></section>
+
+<section class="slide green" id="links"><div class="stage">
+  <svg class="map" viewBox="0 0 1600 900" aria-hidden="true">
+    <path d="M-1200 660L786 660Q820 660 820 626L820 112" stroke="var(--g)" stroke-width="24" fill="none"/>
+    <path d="M770 106H870" stroke="var(--ink)" stroke-width="16"/>
+    <circle cx="820" cy="196" r="22" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="820" cy="336" r="22" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="820" cy="456" r="22" fill="#fff" stroke="#14171c" stroke-width="8"/><circle cx="820" cy="576" r="22" fill="#fff" stroke="#14171c" stroke-width="8"/>
+  </svg>
+  <h2 class="p" style="--x:90;--y:84;--w:640;--fs:66">Посмотрите агента в&nbsp;деле на&nbsp;300 вымышленных заявках</h2>
+  <p class="p lk" style="--x:890;--y:148;--w:630;--fs:72"><a href="../../demo/enrollment_navigator.html">Живой показ</a><span>Список на день, заявки по шагам, черновики и файлы</span></p>
+  <p class="p lk" style="--x:890;--y:306;--w:630"><a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/enrollment_navigator">Код агента</a><span>Правила, пороги и тексты сообщений</span></p>
+  <p class="p lk" style="--x:890;--y:426;--w:630"><a href="../../index.html">Все агенты</a><span>Остальные помощники для вуза</span></p>
+  <p class="p lk" style="--x:890;--y:546;--w:630"><a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос</a><span>Или предложить правку</span></p>
+  <p class="p sub" style="--x:90;--y:730;--w:900">Навигатор зачисления, <span lang="kk">Оқуға қабылдау навигаторы</span>. Инициативный проект, не официальная страница университета. Данные вымышлены.</p>
+</div></section>
+
+</div></main>
+<nav class="deckbar" aria-label="Слайды">
+  <button class="ar" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M15 3L6 12l9 9"/></svg></button>
+  <ol></ol>
+  <button class="ar" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M9 3l9 9-9 9"/></svg></button>
+  <span class="no10" aria-live="polite"></span>
+</nav>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  document.documentElement.classList.add('js');
+  const slides = $$('.slide'), track = $('.track'), list = $('.deckbar ol');
+  const wide = matchMedia('(min-width:701px) and (min-aspect-ratio:1/1) and (min-height:521px)');
+  let now = 0;
+  slides.forEach((s, i) => {
+    const pg = document.createElement('p'); pg.className = 'pg'; pg.textContent = `${i + 1} из ${slides.length}`; $('.stage', s).prepend(pg);
+    const li = document.createElement('li'), b = document.createElement('button'), t = i ? $('h2', s).textContent.replace(/\s+/g, ' ') : 'Обложка';
+    b.innerHTML = '<i></i>'; b.title = t; b.setAttribute('aria-label', `Слайд ${i + 1}: ${t}`); b.onclick = () => go(i, true); li.append(b); list.append(li);
+  });
+  function place() {
+    const w = wide.matches;
+    track.style.transform = w ? `translateX(${-now * 100}%)` : '';
+    slides.forEach((s, i) => { s.inert = w && i !== now; });
+    [...list.children].forEach((li, i) => { li.className = i < now ? 'past' : ''; if (i === now) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+    $('.no10').textContent = `${now + 1} из ${slides.length}`;
+    $('#prev').disabled = !now; $('#next').disabled = now === slides.length - 1;
+  }
+  function go(i, ride = false) {
+    now = Math.max(0, Math.min(slides.length - 1, i));
+    track.classList.toggle('ride', ride); place();
+    history.replaceState(null, '', '#' + slides[now].id);
+    if (wide.matches) scrollTo(0, 0); else slides[now].scrollIntoView();
+  }
+  window.deck = { count: slides.length, go };
+  $('#prev').onclick = () => go(now - 1, true); $('#next').onclick = () => go(now + 1, true);
+  addEventListener('keydown', e => {
+    if (!wide.matches || e.ctrlKey || e.metaKey || e.altKey) return;
+    const to = { ArrowRight: now + 1, ArrowDown: now + 1, PageDown: now + 1, ArrowLeft: now - 1, ArrowUp: now - 1, PageUp: now - 1, Home: 0, End: slides.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); go(to, true); }
+  });
+  let x0 = 0;
+  addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (wide.matches && Math.abs(d) > 60) go(now + (d < 0 ? 1 : -1), true); }, { passive: true });
+  const fromHash = () => slides.findIndex(s => '#' + s.id === location.hash);
+  addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0) go(i); });
+  wide.addEventListener('change', place);
+  const first = fromHash(); if (first > 0) go(first); else place();
+
+  // Станции: число заявок и сообщение взяты из результата показа
+  const S = [{"name": "Заявление", "n": 2, "c": "r", "ru": "Здравствуйте, [имя]! Мы ещё не получили ваше заявление о приёме. Подайте его в приёмную комиссию не позднее [срок]. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдау туралы өтінішіңіз бізге әлі түскен жоқ. Оны [мерзімі] күнінен кешіктірмей қабылдау комиссиясына тапсырыңыз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 0}, {"name": "Аттестат или диплом", "n": 36, "c": "r", "ru": "Здравствуйте, [имя]! Для зачисления не хватает оригинала аттестата или диплома. Принесите его в приёмную комиссию не позднее 15.08.2027. Если нужна помощь, ответьте на это сообщение.", "dru": 6, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдану үшін аттестаттың немесе дипломның түпнұсқасы керек. Оны 15.08.2027 күнінен кешіктірмей қабылдау комиссиясына әкеліңіз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 6}, {"name": "Диплом о высшем образовании", "n": 6, "c": "r", "ru": "Здравствуйте, [имя]! Для зачисления не хватает оригинала диплома о высшем образовании. Принесите его в приёмную комиссию не позднее [срок]. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдану үшін жоғары білім туралы дипломның түпнұсқасы керек. Оны 15.08.2027 күнінен кешіктірмей қабылдау комиссиясына әкеліңіз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 4}, {"name": "Сертификат ЕНТ", "n": 32, "c": "r", "ru": "Здравствуйте, [имя]! Для зачисления не хватает сертификата ЕНТ. Передайте его в приёмную комиссию не позднее 15.08.2027. Если нужна помощь, ответьте на это сообщение.", "dru": 4, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдану үшін ҰБТ сертификаты керек. Оны 15.08.2027 күнінен кешіктірмей қабылдау комиссиясына тапсырыңыз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 7}, {"name": "Сертификат об иностранном языке", "n": 1, "c": "r", "ru": "Здравствуйте, [имя]! Для зачисления не хватает сертификата о владении иностранным языком. Передайте его в приёмную комиссию не позднее [срок]. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдану үшін шет тілін меңгергеніңізді растайтын сертификат керек. Оны [мерзімі] күнінен кешіктірмей қабылдау комиссиясына тапсырыңыз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 0}, {"name": "Медицинская справка 075/у", "n": 20, "c": "r", "ru": "Здравствуйте, [имя]! Для зачисления не хватает медицинской справки по форме 075/у. Принесите её в приёмную комиссию не позднее [срок]. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдану үшін 075/е нысаны бойынша медициналық анықтама керек. Оны [мерзімі] күнінен кешіктірмей қабылдау комиссиясына әкеліңіз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 0}, {"name": "Фотографии 3×4", "n": 25, "c": "r", "ru": "Здравствуйте, [имя]! Для зачисления не хватает 6 фотографий 3×4 см. Принесите их в приёмную комиссию не позднее [срок]. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Оқуға қабылдану үшін 3×4 см көлеміндегі 6 фотосурет керек. Оларды [мерзімі] күнінен кешіктірмей қабылдау комиссиясына әкеліңіз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 0}, {"name": "Договор", "n": 43, "c": "b", "ru": "Здравствуйте, [имя]! Ваши документы приняты. Осталось подписать договор об обучении. Сделайте это в приёмной комиссии не позднее [срок]. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Құжаттарыңыз қабылданды. Енді оқу шартына қол қою керек. Оған [мерзімі] күнінен кешіктірмей қабылдау комиссиясында қол қойыңыз. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 0}, {"name": "Оплата", "n": 35, "c": "g", "ru": "Здравствуйте, [имя]! Договор подписан, остался последний шаг: оплата. Внесите её не позднее [срок]. Реквизиты указаны в договоре. Если нужна помощь, ответьте на это сообщение.", "dru": 0, "kk": "Сәлеметсіз бе, [есімі]! Шартқа қол қойылды, енді оқу ақысын төлеу қалды. Төлемді [мерзімі] күнінен кешіктірмей жасаңыз. Деректемелер шартта көрсетілген. Көмек керек болса, осы хабарламаға жауап жазыңыз.", "dkk": 0}, {"name": "Все шаги закрыты", "n": 9, "c": "g"}], panel = $('.panel'), st = $$('.st');
+  const word = n => n % 10 === 1 && n % 100 !== 11 ? 'заявка ждёт' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'заявки ждут' : 'заявок ждут';
+  const fill = t => t.replace(/\[.+?\]/g, '<mark>$&</mark>');
+  const state = n => n ? `Черновик готов сегодня, заявок: ${n}` : 'Типовой текст: на сегодня такого черновика нет';
+  const col = (title, lang, text, n) => `<div><p class="lang" lang="${lang}">${title}</p><p class="msgt" lang="${lang}">${fill(text)}</p><p class="stt">${state(n)}</p></div>`;
+  st.forEach((b, i) => { b.onclick = () => {
+    const s = S[i];
+    st.forEach(x => x.setAttribute('aria-pressed', x === b));
+    panel.style.setProperty('--c', `var(--${s.c})`);
+    panel.innerHTML = `<div><span class="cnt">${s.n}</span><p>${s.ru ? word(s.n) + ' на станции' : 'заявок ждут решения вуза'}</p><p class="k t24">${s.name}</p></div>` +
+      (s.ru ? col('На русском', 'ru', s.ru, s.dru) + col('Қазақша', 'kk', s.kk, s.dkk)
+        : '<div class="one"><p class="lang">Сообщение не нужно</p><p class="msgt">Шаги отмечены, а статус «зачислен» не стоит. Приёмная комиссия проверяет, включена ли заявка в приказ о зачислении.</p></div>');
+    if (!wide.matches) b.after(panel);
+  }; });
+  if (!wide.matches) $('.st[aria-pressed=true]').after(panel);
+})();
+</script>
+</body>
+</html>

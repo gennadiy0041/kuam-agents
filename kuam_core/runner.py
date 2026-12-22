@@ -21,6 +21,7 @@ from pathlib import Path
 from .ai import AI
 from .contract import DATA_CLASSES, Agent, Context, InputError, Param, Result
 from .norms import Norms
+from .privacy import hide
 from .store import Store, now
 from .tables import other_sheets, to_decimal, to_text
 
@@ -56,6 +57,14 @@ def safe_name(name: str) -> str:
     base = re.sub(r'[\x00-\x1f<>:"/\\|?*]+', "_", Path(str(name).replace("\\", "/")).name).strip(" .")
     stem, suffix = Path(base).stem[:100], Path(base).suffix[:10]
     return (stem or "файл") + suffix
+
+
+def upload_name(name: str) -> str:
+    """Имя файла видят все, кто открывает запуск: «Отчисление Серикбаева.docx» сохраняем как «Отчисление [ФИО].docx»."""
+    path = Path(safe_name(name))
+    plain = path.stem.replace("_", " ")
+    hidden = hide(plain, lone=True)
+    return path.name if hidden == plain else safe_name(hidden + path.suffix)
 
 
 def check_params(specs: tuple[Param, ...], values: dict[str, str]) -> dict[str, str]:
@@ -312,9 +321,10 @@ def _arrived(path: Path) -> float:
 def _unique(folder: Path, key: str, name: str) -> Path:
     target = folder / key
     target.mkdir(exist_ok=True)
-    path, n = target / safe_name(name), 2
+    path, n = target / upload_name(name), 2
+    first = path
     while path.exists():
-        path, n = target / f"{Path(safe_name(name)).stem} ({n}){Path(name).suffix}", n + 1
+        path, n = target / f"{first.stem} ({n}){first.suffix}", n + 1
     return path
 
 

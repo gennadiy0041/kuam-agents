@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контроль поручений ректората: ИИ-агент для канцелярии</title>
+<meta name="description" content="Агент превращает протокол совещания в реестр поручений со сроками и готовит сводку на одну страницу. Показ на вымышленных данных.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* Швейцарский бланк: 12 колонок, линейки, один гротеск. Красный — только прошедший срок. */
+:root{--ink:#0b0b0b;--red:#e2001a;--mute:#666;--hair:#c4c4c4;--u:min(1vw,1.7778vh);--m:calc(var(--u)*4);--thick:calc(var(--u)*.35);
+ --body:max(14px,calc(var(--u)*1.32));--small:max(13px,calc(var(--u)*1.1));--h:calc(var(--u)*4.3)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff;color:var(--ink);font:400 var(--body)/1.4 "Golos Text","Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+ol,ul{list-style:none}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:.09em}
+a:hover{text-decoration-thickness:.18em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2,b,strong{font-weight:900}
+h1,h2{letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:var(--h);line-height:1.02}
+.nw{white-space:nowrap}
+.small{font-size:var(--small);line-height:1.4}
+.slide{position:relative;height:100vh;height:100svh;padding:calc(var(--u)*3.2) var(--m) calc(var(--u)*5);display:grid;grid-template-columns:repeat(12,1fr);column-gap:calc(var(--u)*1.5);align-content:space-between;scroll-snap-align:start}
+.slide>*{grid-column:1/-1}
+.folio{position:absolute;right:var(--m);bottom:calc(var(--u)*1.6);font-size:var(--small);font-weight:700}
+.js .folio{display:none}
+
+/* Листание */
+.bar{position:fixed;z-index:5;left:var(--m);right:var(--m);bottom:0;height:calc(var(--u)*3.9);display:none;align-items:center;gap:calc(var(--u)*.6);font-size:var(--small);font-weight:700}
+.js .bar{display:flex}
+.bar span:first-child{margin-right:auto}
+.bar output{min-width:4em;text-align:right}
+.bar button{width:max(36px,calc(var(--u)*3));height:max(36px,calc(var(--u)*3));display:grid;place-items:center}
+.bar button:disabled{opacity:.25;cursor:default}
+.bar svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2.4}
+.on-red .bar{color:#fff}
+
+/* 1. Обложка */
+.cover h1{grid-column:1/9;font-size:calc(var(--u)*11.6);line-height:.89;margin-left:-.05em;letter-spacing:-.045em}
+.cover .side{grid-column:9/-1;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(var(--u)*1.3)}
+.cover .lead{text-wrap:balance;font-size:calc(var(--u)*1.95);line-height:1.25;font-weight:600}
+.cover .kk{font-size:calc(var(--u)*1.5);font-weight:600}
+.cover .small{padding-bottom:calc(var(--u)*.8)}
+.jan ol{display:grid;grid-template-columns:repeat(31,1fr);border-top:var(--thick) solid;padding-top:calc(var(--u)*.9)}
+.jan li{font-size:calc(var(--u)*1.9);line-height:1.2;color:var(--mute);letter-spacing:-.04em;position:relative}
+.jan .due{font-weight:900;color:var(--ink)}
+.jan .late{font-weight:900;color:var(--red)}
+.jan .now::before{content:"";position:absolute;left:-.36em;top:calc(var(--u)*-.9);bottom:0;width:var(--thick);background:var(--ink)}
+.jan figcaption{margin-top:calc(var(--u)*.8)}
+
+/* 2. Как записаны сроки */
+.words h2{grid-column:1/9}
+.words .side{grid-column:9/-1;align-self:end}
+.phrases{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:calc(var(--u)*1.5)}
+.phrases li{border-top:1px solid;height:calc(var(--u)*7.6);padding-top:calc(var(--u)*.7);display:grid;grid-template-columns:calc(var(--u)*3.2) 1fr;font-size:calc(var(--u)*2.15);line-height:1.12;font-weight:700;letter-spacing:-.02em}
+.phrases b{font-size:var(--small);line-height:1.7;letter-spacing:0}
+.phrases .blank span{font-weight:400;color:var(--mute);border-bottom:var(--thick) solid var(--ink);align-self:start;padding-bottom:calc(var(--u)*1.9)}
+
+/* 3. Как работает */
+.how h2{grid-column:1/12}
+.map .cap{display:block;position:relative;height:1.7em;font-size:var(--small);font-weight:700}
+.map .cap i{position:absolute;left:var(--x);font-style:normal}
+.map svg{display:block;width:100%;height:calc(var(--u)*17)}
+.map rect{fill:var(--ink)}.map .late{fill:var(--red)}
+.map .gap{fill:#fff;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.map .hair{stroke:var(--hair);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
+.map figcaption{margin-top:calc(var(--u)*.7);font-size:var(--small)}
+.how .c1{grid-column:1/5}.how .c2{grid-column:5/9}.how .c3{grid-column:9/-1}
+.how h3{font-size:calc(var(--u)*2.1);font-weight:900;letter-spacing:-.02em;line-height:1.1;border-top:var(--thick) solid;padding:calc(var(--u)*.7) 0 calc(var(--u)*.6)}
+.how li{padding:.2em 0}
+
+/* 4. Разбор фразы */
+.hint{display:none}.js .hint{display:block}
+.pick{display:none;grid-template-columns:repeat(12,1fr);column-gap:calc(var(--u)*1.5);margin-top:calc(var(--u)*-.1)}
+.js .pick{display:grid}
+.pick button{text-align:left;font-weight:500;font-size:calc(var(--u)*2.3);line-height:1;letter-spacing:-.03em;border-top:1px solid var(--ink);padding:calc(var(--u)*.9) 0 calc(var(--u)*.4);min-height:calc(var(--u)*4)}
+.pick button:hover{font-weight:900}
+.pick [aria-pressed=true]{font-weight:900;box-shadow:inset 0 calc(var(--u)*.4) 0 var(--ink)}
+.pick .late{color:var(--red)}
+.pick sup{font-size:.6em;margin-left:.1em;line-height:0}
+.phrase{font-size:calc(var(--u)*3);line-height:1.38;font-weight:600;letter-spacing:-.025em;min-height:calc(var(--u)*12.42);text-wrap:pretty}
+.phrase .cut{color:var(--mute);font-weight:400}
+mark,.key{color:inherit;background:linear-gradient(var(--ink),var(--ink)) 0 100%/100% 2px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark.what,.key.what{background-size:100% .15em}
+.key.what{background-size:100% 4px;padding-bottom:3px}
+mark.when,.key.when{background-size:100% 100%;color:#fff;padding:0 .18em}
+.late mark.when{background-image:linear-gradient(var(--red),var(--red))}
+.row{display:grid;grid-template-columns:repeat(12,1fr);column-gap:calc(var(--u)*1.5);border-top:var(--thick) solid;border-bottom:1px solid;height:calc(var(--u)*12.8)}
+.row div{grid-column:span 3;padding:calc(var(--u)*.8) 0}
+.row dt{font-size:var(--small);font-weight:700;margin-bottom:calc(var(--u)*.8)}
+.row dd{font-size:calc(var(--u)*1.6);line-height:1.25;font-weight:700}
+.row dd.date{font-size:calc(var(--u)*7.4);line-height:.92;font-weight:900;letter-spacing:-.055em;margin-left:-.04em}
+.row dd.late{color:var(--red)}
+.row dd.gap{outline:2px dashed;outline-offset:.2em;justify-self:start}
+.row dd.date.gap{width:1.1em;text-align:center;outline-offset:0;margin-left:0}
+.row dd.how{font-size:var(--body);font-weight:400;line-height:1.27}
+.ask{font-size:calc(var(--u)*1.5);line-height:1.3;min-height:calc(var(--u)*3.9);font-weight:700}
+
+/* 5. Расчёт */
+.calc h2{grid-column:1/12}
+.week{display:grid;grid-template-columns:repeat(8,1fr);border-top:var(--thick) solid}
+.week li{border-left:1px solid var(--hair);padding:calc(var(--u)*.8) 0 0 calc(var(--u)*.7)}
+.week li:first-child{border-left:0;padding-left:0}
+.week b{display:block;font-size:calc(var(--u)*8.3);line-height:.95;letter-spacing:-.06em;margin:calc(var(--u)*.6) 0}
+.week .off b{font-weight:400;color:var(--mute)}
+.week span{font-size:var(--body);font-weight:600;line-height:1.25;display:block}
+.week .off span{font-weight:400}
+.week .due{background:var(--ink);color:#fff;padding-bottom:calc(var(--u)*1.2)}
+.field{border-top:1px solid;padding-top:calc(var(--u)*.7)}
+.field h3{font-size:var(--small);font-weight:700;margin-bottom:calc(var(--u)*.7)}
+.calc .c1{grid-column:1/5}.calc .c2{grid-column:5/8}.calc .c3{grid-column:8/-1}
+.calc .c1 p:first-of-type{font-size:calc(var(--u)*1.6);line-height:1.3;font-weight:700}
+.calc .field p+p{margin-top:.6em}
+
+/* 6. Лента */
+.time{align-content:start}
+.time h2{font-size:calc(var(--u)*4)}
+.tape{position:relative;height:calc(var(--u)*39.4);margin-top:calc(var(--u)*1.5)}
+.tape li{position:absolute;left:var(--x);top:calc(var(--u)*(3.4 + var(--r)*2.58));bottom:calc(var(--u)*2.6);border-left:1px solid;padding-left:calc(var(--u)*.55);white-space:nowrap;line-height:1;font-size:var(--body)}
+.tape li b{font-weight:600}
+.tape .soon,.tape .soon b{font-weight:900}
+.tape .end{left:auto;right:calc(100% - var(--x));border-left:0;border-right:1px solid;padding:0 calc(var(--u)*.55) 0 0;display:flex;flex-direction:row-reverse;gap:.35em;align-items:flex-start}
+.tape .late{left:auto;right:calc(100% - var(--x));top:calc(var(--u)*var(--top));width:calc(var(--u)*17);border-left:0;border-right:var(--thick) solid var(--red);padding:0 calc(var(--u)*.7) 0 0;text-align:right;white-space:normal;color:var(--red)}
+.tape .late b{display:block;font-weight:900;font-size:calc(var(--u)*8);line-height:.8;letter-spacing:-.06em}
+.tape .late span{display:block;margin-top:calc(var(--u)*1);font-weight:800;line-height:1.2;text-wrap:balance}
+.tape .now{top:0;border-left:0;padding:0;z-index:1}
+.tape .now::before{content:"";position:absolute;left:calc(var(--u)*-.2);top:0;bottom:0;width:calc(var(--u)*.4);background:var(--ink)}
+.tape .now b{display:block;background:var(--ink);color:#fff;font-weight:800;padding:calc(var(--u)*.45) calc(var(--u)*.8) calc(var(--u)*.55)}
+.axis{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*2.6);border-top:var(--thick) solid;font-size:var(--small)}
+.axis i{position:absolute;left:var(--x);top:calc(var(--u)*.5);font-style:normal;font-weight:600;white-space:nowrap}
+.axis i:last-child{transform:translateX(-100%);left:100%}
+.dial{position:absolute;right:0;top:0;width:calc(var(--u)*19.5)}
+.dial strong{display:block;font-size:calc(var(--u)*11);line-height:.76;letter-spacing:-.06em;padding-top:calc(var(--u)*.3)}
+.dial p{font-weight:700;line-height:1.25;margin-top:calc(var(--u)*1)}
+.dial label{display:none;font-size:var(--small);margin-top:calc(var(--u)*.5);line-height:1.35}
+.js .dial label{display:block}
+input[type=range]{display:block;width:100%;height:26px;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--ink),var(--ink)) 0 50%/100% 2px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:24px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:10px;height:24px;background:var(--ink);border:0;border-radius:0}
+.time .foot{margin-top:calc(var(--u)*.6)}
+
+/* 7. Срок прошёл */
+.past{background:var(--red);color:#fff}
+.past h2{grid-column:1/12}
+.past article{grid-column:span 6;border-top:var(--thick) solid}
+.past .num{display:block;font-size:calc(var(--u)*27);line-height:.78;font-weight:900;letter-spacing:-.035em;margin:calc(var(--u)*1.2) 0 calc(var(--u)*2) -.05em}
+.past h3{font-size:calc(var(--u)*2);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.past article p{margin-top:calc(var(--u)*.6)}
+.past .letter{border-top:1px solid;padding-top:calc(var(--u)*.7);font-weight:600}
+
+/* 8. Кто решает */
+.who2 h2{grid-column:1/11}
+.split{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.split::before{content:"";position:absolute;left:calc(50% - var(--u)*.2);top:0;bottom:0;width:calc(var(--u)*.4);background:var(--ink)}
+.split>*{padding:calc(var(--u)*.85) calc(var(--u)*2);font-size:calc(var(--u)*1.75);line-height:1.2;border-bottom:1px solid var(--hair)}
+.split>:nth-child(odd){text-align:right}
+.split>:nth-child(even){font-weight:800}
+.split h3{font-size:calc(var(--u)*5);line-height:.9;font-weight:900!important;letter-spacing:-.045em;padding-top:0;padding-bottom:calc(var(--u)*1.3);border-bottom-color:var(--ink)}
+.who2 .c1{grid-column:1/7;text-align:right;padding-right:calc(var(--u)*1.25)}
+.who2 .c2{grid-column:7/-1;padding-left:calc(var(--u)*1.25)}
+
+/* 9. Похожий пример */
+.like h2{grid-column:1/-1}
+.like .cols{grid-column:1/9}
+.cols li{font-size:calc(var(--u)*6.6);line-height:1;font-weight:900;letter-spacing:-.05em;border-top:1px solid;padding:calc(var(--u)*.6) 0 calc(var(--u)*1)}
+.cols li:last-child{border-bottom:1px solid}
+.like .side{grid-column:9/-1;display:flex;flex-direction:column;justify-content:space-between;border-top:1px solid;border-bottom:1px solid;padding:calc(var(--u)*.9) 0 calc(var(--u)*1.1)}
+.like .big{font-size:calc(var(--u)*2.1);line-height:1.15;font-weight:900;letter-spacing:-.02em}
+
+/* 10. С чего начать */
+.begin h2{grid-column:1/11}
+.begin .span46{grid-column:1/7;align-self:center}
+.span46 b{display:block;font-size:calc(var(--u)*22);line-height:.8;letter-spacing:-.025em;margin-left:-.04em}
+.span46 span{display:block;font-size:calc(var(--u)*2.1);font-weight:800;margin-top:calc(var(--u)*1.7);letter-spacing:-.02em}
+.begin .plan{grid-column:7/-1}
+.plan div{display:grid;grid-template-columns:calc(var(--u)*12) 1fr;border-top:1px solid;padding:calc(var(--u)*.7) 0 calc(var(--u)*.85)}
+.plan dt{font-weight:800}
+.links{display:grid;grid-template-columns:repeat(4,1fr);column-gap:calc(var(--u)*1.5)}
+.links a{display:block;border-top:var(--thick) solid;padding:calc(var(--u)*.8) 0;font-size:calc(var(--u)*1.75);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.links span{display:inline-block;width:100%;font-size:var(--small);font-weight:400;letter-spacing:0;margin-top:.3em}
+
+@media screen and (min-width:701px){
+ html{scroll-snap-type:y mandatory;scrollbar-width:none}
+ html::-webkit-scrollbar{display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .go mark{animation:line .45s calc(var(--i)*.4s) ease-out both}
+ .go mark.when{animation-name:fill}
+ .go .row dd{animation:show .4s calc(.2s + var(--i)*.4s) both}
+ .js .time.on .tape [data-left]{animation:rise .7s calc(var(--r)*.05s) ease-out both}
+ @keyframes line{from{background-size:0 2px}}
+ @keyframes fill{from{background-size:0 100%;color:var(--ink)}}
+ @keyframes show{from{opacity:0}}
+ @keyframes rise{from{clip-path:inset(100% -60vw 0 -60vw)}to{clip-path:inset(0 -60vw 0 -60vw)}}
+}
+
+@media screen and (min-width:701px) and (max-width:1000px){.tape li,.week span{font-size:13px}.tape li{letter-spacing:-.02em}}
+
+/* Телефон: обычная страница */
+@media screen and (max-width:700px){
+ :root{--u:2.5vw;--m:20px;--body:17px;--small:14px;--h:34px;--thick:5px}
+ .slide{display:block;height:auto;padding:36px 20px 60px;border-bottom:1px solid}
+ .slide>*+*{margin-top:26px}
+ .js .folio,.folio{display:block;margin:0!important;bottom:20px;right:20px}
+ .js .bar{display:none}
+ h2{line-height:1.05;text-wrap:wrap}
+ .cover h1{font-size:15.6vw;line-height:.92}
+ .cover .side>*+*{margin-top:16px}
+ .cover .lead{font-size:21px}.cover .kk{font-size:18px}
+ .jan ol{grid-template-columns:repeat(7,1fr);row-gap:8px;padding-top:12px}
+ .jan li{font-size:26px}.jan li:first-child{grid-column-start:5}
+ .jan .now::before{top:2px;bottom:2px;left:-9px}
+ .jan figcaption{margin-top:14px}
+ .phrases{display:block}
+ .phrases li{height:auto;padding:10px 0 14px;font-size:21px;grid-template-columns:36px 1fr}
+ .phrases .blank span{padding-bottom:16px}
+ .map svg{height:180px}.map figcaption{margin-top:12px}
+ .how h3{font-size:24px;padding:10px 0 6px}
+ .js .pick{grid-template-columns:repeat(6,1fr);gap:6px 10px;margin-top:14px}
+ .pick button{min-height:48px;font-size:24px;padding-top:12px}
+ .pick [aria-pressed=true]{box-shadow:inset 0 5px 0 var(--ink)}
+ .phrase{font-size:23px;min-height:0}
+ .row{display:block;height:auto}
+ .row div{padding:12px 0 14px}.row div+div{border-top:1px solid var(--hair)}
+ .row dt{margin-bottom:8px}
+ .row dd{font-size:19px}.row dd.date{font-size:76px}
+ .ask{font-size:18px;min-height:0}
+ .week{grid-template-columns:repeat(4,1fr)}
+ .week li,.week li:first-child{padding:8px 0 12px 8px;border-bottom:1px solid var(--hair)}
+ .week b{font-size:15vw;margin:6px 0}.week span{font-size:14px}
+ .calc .c1 p:first-of-type{font-size:19px}
+ .field{padding-top:10px}
+ .time h2{font-size:var(--h)}
+ .tape{height:auto;display:flex;flex-direction:column}
+ .tape li,.tape .end{position:static;display:grid;grid-template-columns:64px 1fr;border:0;border-top:1px solid var(--hair);padding:10px 0;white-space:normal;line-height:1.3;gap:0}
+ .tape .late{width:auto;text-align:left;border:0;border-top:1px solid var(--red);grid-template-columns:96px 1fr;align-items:center;padding:12px 0}
+ .tape .late b{font-size:68px}.tape .late span{margin:0}
+ .tape .now{display:block;padding:0;border:0}.tape .now::before{display:none}
+ .tape .now b{padding:10px 12px}
+ .axis{display:none}
+ .dial{position:static;width:auto;border-top:5px solid;padding-top:16px}
+ .dial strong{font-size:110px;padding:0}
+ .dial p{margin-top:16px}.dial label{margin-top:10px}
+ input[type=range]{height:40px}
+ .past .num{font-size:50vw;margin:14px 0 22px -.05em}
+ .past h3{font-size:22px}.past .letter{padding-top:12px}
+ .split>*{padding:12px;font-size:16px;overflow-wrap:break-word}
+ .split>:nth-child(odd){padding-left:0}.split>:nth-child(even){padding-right:0}
+ .split h3{font-size:29px;padding-bottom:14px}
+ .split::before{width:4px;left:calc(50% - 2px)}
+ .who2 .c1{text-align:left;padding:0}.who2 .c2{padding:0}
+ .cols li{font-size:10.6vw;padding:8px 0 12px}
+ .like .side>*+*{margin-top:18px}.like .side{padding:14px 0}
+ .like .big{font-size:23px}
+ .span46 b{font-size:44vw}.span46 span{font-size:22px;margin-top:20px}
+ .plan div{grid-template-columns:1fr;padding:12px 0 14px}
+ .links{display:block}.links a{border-top-width:1px;padding:14px 0;font-size:20px}
+}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ :root{--u:2.97mm;--body:11.5pt;--small:9.5pt}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .slide{width:297mm;height:209.9mm;break-after:page;break-inside:avoid;overflow:hidden}
+ .slide:last-of-type{break-after:auto}
+ .js .bar,.js .pick,.js .hint,.js .dial label{display:none}
+ .js .folio{display:block}
+}
+</style>
+</head>
+<body>
+<main>
+
+<section class="slide cover" id="oblozhka" aria-label="Обложка">
+ <h1>Контроль<br>поручений<br>ректората</h1>
+ <div class="side">
+  <p class="lead">ИИ-агент превращает протокол совещания в реестр поручений со сроками и готовит сводку на одну страницу.</p>
+  <p class="kk" lang="kk">Ректорат тапсырмаларын бақылау</p>
+  <p class="small">Инициативный проект, не официальная страница университета. Данные вымышлены.</p>
+ </div>
+ <figure class="jan">
+  <ol aria-label="Январь 2027 года: дни со сроками поручений"><li class="">1</li><li class="">2</li><li class="">3</li><li class="">4</li><li class="">5</li><li class="">6</li><li class="">7</li><li class="">8</li><li class="">9</li><li class="">10</li><li class="">11</li><li class="">12</li><li class="">13</li><li class="">14</li><li class="late">15</li><li class="">16</li><li class="late">17</li><li class="due now">18</li><li class="">19</li><li class="due">20</li><li class="due">21</li><li class="due">22</li><li class="">23</li><li class="">24</li><li class="due">25</li><li class="">26</li><li class="">27</li><li class="">28</li><li class="due">29</li><li class="">30</li><li class="due">31</li></ol>
+  <figcaption class="small">Январь 2027 года. Жирным набраны дни, на которые назначены сроки, красным те, где срок прошёл. Черта стоит на дне показа, 18 января.</figcaption>
+ </figure>
+ <p class="folio">1 / 10</p>
+</section>
+
+<section class="slide words" id="sroki">
+ <h2>Сроки в протоколе записаны <span class="nw">по-разному</span>, а следить нужно за датами</h2>
+ <p class="side">Если вести контроль вручную, поручения переносят в реестр, считают даты и собирают сводку. Вот сроки двенадцати пунктов протокола из показа.</p>
+ <ol class="phrases"><li><b>1</b><span>до 15 января 2027 г.</span></li><li><b>2</b><span>в течение 5 рабочих дней</span></li><li><b>3</b><span>Срок: 21.01.2027</span></li><li><b>4</b><span>не позднее 22 января 2027 года</span></li><li><b>5</b><span>Срок: 29.01.2027</span></li><li><b>6</b><span lang="kk">2027 жылғы 25 қаңтарға дейін</span></li><li class="blank"><b>7</b><span>срок не указан</span></li><li><b>8</b><span>в двухнедельный срок</span></li><li><b>9</b><span>до 1 марта 2027 г.</span></li><li><b>10</b><span>в месячный срок</span></li><li><b>11</b><span lang="kk">10 жұмыс күні ішінде</span></li><li><b>12</b><span>до конца января</span></li></ol>
+ <p class="folio">2 / 10</p>
+</section>
+
+<section class="slide how" id="kak">
+ <h2>Протокол становится таблицей, и сразу видно, что нужно уточнить</h2>
+ <figure class="map">
+  <span class="cap"><i style="--x:0%">Протокол</i><i style="--x:43%">Кому</i><i style="--x:66.5%">Что</i><i style="--x:90%">Срок</i></span>
+  <svg viewBox="0 0 1000 178" preserveAspectRatio="none" role="img" aria-label="Двенадцать строк текста слева превращаются в двенадцать строк таблицы справа. В трёх строках одна ячейка обведена пунктиром: её нужно уточнить."><rect x="0" y="2" width="273" height="8"/><path class="hair" d="M279 6H424"/><rect class="" x="430" y="2" width="92" height="8"/><rect class="" x="665" y="2" width="150" height="8"/><rect class="late" x="900" y="2" width="99" height="8"/><rect x="0" y="17" width="278" height="8"/><path class="hair" d="M284 21H424"/><rect class="" x="430" y="17" width="116" height="8"/><rect class="" x="665" y="17" width="173" height="8"/><rect class="" x="900" y="17" width="99" height="8"/><rect x="0" y="32" width="236" height="8"/><path class="hair" d="M242 36H424"/><rect class="" x="430" y="32" width="78" height="8"/><rect class="" x="665" y="32" width="180" height="8"/><rect class="" x="900" y="32" width="99" height="8"/><rect x="0" y="47" width="236" height="8"/><path class="hair" d="M242 51H424"/><rect class="" x="430" y="47" width="58" height="8"/><rect class="" x="665" y="47" width="150" height="8"/><rect class="" x="900" y="47" width="99" height="8"/><rect x="0" y="62" width="210" height="8"/><path class="hair" d="M216 66H424"/><rect class="" x="430" y="62" width="75" height="8"/><rect class="gap" x="665" y="62" width="88" height="8"/><rect class="" x="900" y="62" width="99" height="8"/><rect x="0" y="77" width="294" height="8"/><path class="hair" d="M300 81H424"/><rect class="" x="430" y="77" width="92" height="8"/><rect class="" x="665" y="77" width="203" height="8"/><rect class="" x="900" y="77" width="99" height="8"/><rect x="0" y="92" width="187" height="8"/><path class="hair" d="M193 96H424"/><rect class="" x="430" y="92" width="92" height="8"/><rect class="" x="665" y="92" width="161" height="8"/><rect class="gap" x="900" y="92" width="99" height="8"/><rect x="0" y="107" width="203" height="8"/><path class="hair" d="M209 111H424"/><rect class="" x="430" y="107" width="61" height="8"/><rect class="" x="665" y="107" width="138" height="8"/><rect class="" x="900" y="107" width="99" height="8"/><rect x="0" y="122" width="330" height="8"/><path class="hair" d="M336 126H424"/><rect class="gap" x="430" y="122" width="215" height="8"/><rect class="" x="665" y="122" width="157" height="8"/><rect class="" x="900" y="122" width="99" height="8"/><rect x="0" y="137" width="317" height="8"/><path class="hair" d="M323 141H424"/><rect class="" x="430" y="137" width="160" height="8"/><rect class="" x="665" y="137" width="215" height="8"/><rect class="" x="900" y="137" width="99" height="8"/><rect x="0" y="152" width="257" height="8"/><path class="hair" d="M263 156H424"/><rect class="" x="430" y="152" width="72" height="8"/><rect class="" x="665" y="152" width="203" height="8"/><rect class="" x="900" y="152" width="99" height="8"/><rect x="0" y="167" width="174" height="8"/><path class="hair" d="M180 171H424"/><rect class="" x="430" y="167" width="65" height="8"/><rect class="" x="665" y="167" width="115" height="8"/><rect class="" x="900" y="167" width="99" height="8"/></svg>
+  <figcaption>Протокол № 3 из показа: 12 пунктов, 9 полных. В трёх нужно уточнение, это место обведено пунктиром. Красным отмечен прошедший срок.</figcaption>
+ </figure>
+ <div class="c1"><h3>Вы кладёте</h3><ul><li>Протокол или лист решений: Word или PDF с текстом</li><li>Прошлый реестр, если он есть</li></ul></div>
+ <div class="c2"><h3>Агент проверяет</h3><ul><li>Кому, что и к какому сроку поручено</li><li>Нет ли повторов с реестром</li><li>Где срок прошёл или близко</li></ul></div>
+ <div class="c3"><h3>Вы получаете</h3><ul><li>Реестр поручений, Excel</li><li>Сводку для ректора, Word</li><li>Вопросы и черновики напоминаний</li></ul></div>
+ <p class="folio">3 / 10</p>
+</section>
+
+<section class="slide parse" id="razbor">
+ <h2>Агент разбирает фразу на три ответа: кому, что и к какому сроку</h2>
+ <p class="hint small">Нажмите номер пункта протокола № 3. Знак «?» стоит там, где агент просит уточнить.</p>
+ <div class="pick" role="group" aria-label="Выберите пункт протокола № 3"></div>
+ <p class="phrase" id="phrase" aria-live="polite"><mark class="who" style="--i:0">Директору департамента цифровизации</mark> <mark class="what" style="--i:1">восстановить работу личного кабинета студента</mark> <mark class="when" style="--i:2">в течение 5 рабочих дней</mark>.</p>
+ <dl class="row">
+  <div style="--i:0"><dt><span class="key who">Кому</span></dt><dd id="r-who">Директор департамента цифровизации</dd></div>
+  <div style="--i:1"><dt><span class="key what">Что</span></dt><dd id="r-what">Восстановить работу личного кабинета студента</dd></div>
+  <div style="--i:2"><dt><span class="key when">К какому сроку</span></dt><dd class="date" id="r-date">18.01</dd></div>
+  <div style="--i:2"><dt>Как получен срок</dt><dd class="how" id="r-how">11.01.2027 + 5 рабочих дней = 18.01.2027, счёт с 12.01.2027 без выходных и праздников.</dd></div>
+ </dl>
+ <p class="ask" id="r-ask">Строка реестра готова и ждёт подтверждения секретаря.</p>
+ <p class="folio">4 / 10</p>
+</section>
+
+<section class="slide calc" id="raschet">
+ <h2>Пять рабочих дней от 11 января истекают 18 января</h2>
+ <ol class="week">
+  <li><span>пн</span><b>11</b><span>протокол</span></li>
+  <li><span>вт</span><b>12</b><span>1-й день</span></li>
+  <li><span>ср</span><b>13</b><span>2-й</span></li>
+  <li><span>чт</span><b>14</b><span>3-й</span></li>
+  <li><span>пт</span><b>15</b><span>4-й</span></li>
+  <li class="off"><span>сб</span><b>16</b><span>выходной</span></li>
+  <li class="off"><span>вс</span><b>17</b><span>выходной</span></li>
+  <li class="due"><span>пн</span><b>18</b><span>5-й, срок</span></li>
+ </ol>
+ <div class="field c1"><h3>Строка в файле</h3><p>«…восстановить работу личного кабинета студента в течение 5 рабочих дней».</p><p>Протокол ректората № 3.docx, абзац 11</p></div>
+ <div class="field c2"><h3>Основание</h3><p>Счёт со следующего дня: ст. 173 Гражданского кодекса РК, по аналогии.</p><p>Выходные: ст. 71 и 84 Трудового кодекса РК.</p></div>
+ <div class="field c3"><h3>Готовый черновик директору департамента цифровизации</h3><p>«Срок близко: Восстановить работу личного кабинета студента (протокол № 3 от 11.01.2027, п. 2, срок 18.01.2027). &lt;…&gt; Сообщите, пожалуйста, в канцелярию, что сделано, и пришлите подтверждающий документ».</p></div>
+ <p class="folio">5 / 10</p>
+</section>
+
+<section class="slide time" id="lenta">
+ <h2>На 18 января прошли два срока из пятнадцати</h2>
+ <div class="tape">
+  <ol aria-label="Поручения на контроле по датам"><li class="late" style="--x:19.13%;--top:18"><b>15</b><span>Утвердить график пересдач зимней сессии</span></li><li class="late" style="--x:22.61%;--top:0"><b>17</b><span>Обновить раздел «Абитуриенту» на сайте</span></li><li class="now" style="--x:24.35%"><b>День показа, 18.01.2027</b></li><li class="soon" data-left="0" style="--x:24.35%;--r:0"><b>18.01</b> <span>Восстановить работу личного кабинета студента</span></li><li class="soon" data-left="2" style="--x:27.83%;--r:1"><b>20.01</b> <span>Обновить списки доступа в компьютерные классы</span></li><li class="soon" data-left="3" style="--x:29.57%;--r:2"><b>21.01</b> <span>Представить список вакансий на весенний семестр</span></li><li class="" data-left="4" style="--x:31.30%;--r:3"><b>22.01</b> <span>Подготовить сведения об оплате обучения</span></li><li class="" data-left="7" style="--x:36.52%;--r:4"><b>25.01</b> <span>Представить планы кураторской работы</span></li><li class="" data-left="7" style="--x:36.52%;--r:5"><b>25.01</b> <span lang="kk">Көктемгі семестрдің сабақ кестесін бекіту тапсырылсын</span></li><li class="" data-left="7" style="--x:36.52%;--r:6"><b>25.01</b> <span lang="kk">Бөлмелердегі жылу туралы анықтаманы ұсыну тапсырылсын</span></li><li class="" data-left="11" style="--x:43.48%;--r:7"><b>29.01</b> <span>Усилить работу с сайтом</span></li><li class="" data-left="11" style="--x:43.48%;--r:8"><b>29.01</b> <span>Проверить договоры на практику</span></li><li class="" data-left="13" style="--x:46.96%;--r:9"><b>31.01</b> <span>Разослать выписки из протокола</span></li><li class="" data-left="14" style="--x:48.70%;--r:10"><b>01.02</b> <span>Подготовить смету приёмной кампании</span></li><li class="" data-left="24" style="--x:66.09%;--r:11"><b>11.02</b> <span>Проверить пожарные выходы</span></li><li class="end" data-left="42" style="--x:97.39%;--r:12"><b>01.03</b> <span>Открыть электронный архив</span></li></ol>
+  <div class="axis" aria-hidden="true"><i style="--x:0.00%">4 января</i><i style="--x:12.17%">11</i><i style="--x:24.35%">18</i><i style="--x:36.52%">25</i><i style="--x:48.70%">1 февраля</i><i style="--x:60.87%">8</i><i style="--x:73.04%">15</i><i style="--x:85.22%">22</i><i style="--x:97.39%">1 марта</i></div>
+  <div class="dial"><strong id="near">3</strong><p id="near-word">поручения близко к сроку</p>
+   <label for="soon"><span id="soon-text">Порог: 3 дня и меньше</span><input type="range" id="soon" min="0" max="14" step="1" value="3"></label></div>
+ </div>
+ <p class="foot small">На контроле 16 поручений: 15 стоят на ленте, у одного срока нет, и по нему готов вопрос секретарю.</p>
+ <p class="folio">6 / 10</p>
+</section>
+
+<section class="slide past" id="proshlo">
+ <h2>В показе у двух поручений срок прошёл, черновики писем готовы</h2>
+ <article><span class="num">15</span><h3>Утвердить график пересдач зимней сессии</h3><p>Срок был 15 января. Отвечает проректор по учебной работе, протокол № 3, пункт 1.</p></article>
+ <article><span class="num">17</span><h3>Обновить раздел «Абитуриенту» на сайте</h3><p>Срок был 17 января, в воскресенье. Отвечает начальник пресс-службы. Срок агент сам не переносит.</p></article>
+ <p class="letter">Из черновика: «Сообщите, пожалуйста, в канцелярию, что сделано, и пришлите подтверждающий документ. Если нужен другой срок, его согласует руководитель, который дал поручение».</p>
+ <p class="folio">7 / 10</p>
+</section>
+
+<section class="slide who2" id="reshaet">
+ <h2>Агент готовит черновик, решение остаётся за человеком</h2>
+ <div class="split">
+  <h3>Агент</h3><h3>Человек</h3>
+  <p>готовит запись в реестр</p><p>секретарь подтверждает</p>
+  <p>пишет напоминание, но не отправляет</p><p>секретарь отправляет сам</p>
+  <p>показывает «исполнено» без документа</p><p>секретарь отмечает исполнение</p>
+  <p>замечает новый срок без основания</p><p>руководитель переносит срок</p>
+  <p>не закрывает поручения</p><p>с контроля снимает руководитель или канцелярия по его поручению</p>
+ </div>
+ <p class="c1">Агент не угадывает срок и не составляет показателей по отдельным исполнителям.</p>
+ <p class="c2">Языковая модель по умолчанию выключена: даты считают правила. С разрешения вуза она предложит более ясную формулировку пункта.</p>
+ <p class="folio">8 / 10</p>
+</section>
+
+<section class="slide like" id="primer">
+ <h2>В&nbsp;<span class="nw">Сан-Диего</span> похожий помощник собирает из встречи таблицу поручений</h2>
+ <ol class="cols"><li>Задача</li><li>Ответственный</li><li>Срок</li><li>Статус</li></ol>
+ <div class="side">
+  <p>Калифорнийский университет в&nbsp;<span class="nw">Сан-Диего</span>, помощник Expert Notetaker в системе TritonGPT. Из расшифровки или заметок встречи он составляет перечень решений и таблицу поручений.</p>
+  <p class="big">Измеренный эффект не опубликован.</p>
+  <p>Наш агент ещё и ведёт сроки между совещаниями. Открытого вузовского примера с этим мы не нашли.</p>
+  <p><a href="https://tritonai.ucsd.edu/training-resources/tritongpt/assistants.html" target="_blank" rel="noopener">Страница помощника на сайте университета</a></p>
+ </div>
+ <p class="folio">9 / 10</p>
+</section>
+
+<section class="slide begin" id="nachat">
+ <h2>Начните с одного протокола и действующего реестра</h2>
+ <p class="span46"><b>4–6</b><span>недель пилота</span></p>
+ <dl class="plan">
+  <div><dt>Файл</dt><dd>Подписанный протокол в Word. Реестр в Excel, если он уже есть.</dd></div>
+  <div><dt>Кто ведёт</dt><dd>Канцелярия.</dd></div>
+  <div><dt>До начала</dt><dd>Дополнить справочник должностей. Утвердить список слов вроде «усилить», после которых нужен документ или показатель.</dd></div>
+  <div><dt>Как проверить</dt><dd>Сверить 3–5 своих протоколов с реестром, который получился.</dd></div>
+  <div><dt>Полезно, если</dt><dd>все пункты попали в реестр, даты совпали с ручным расчётом, а вопросы секретарю были по делу.</dd></div>
+ </dl>
+ <nav class="links" aria-label="Ссылки">
+  <a href="../../demo/assignment_control.html">Живой показ<span>на вымышленных данных</span></a>
+  <a href="https://github.com/gennadiy0041/kuam-agents/tree/main/agents/assignment_control">Код агента<span>на GitHub</span></a>
+  <a href="../../index.html">Все агенты<span>общая страница</span></a>
+  <a href="https://github.com/gennadiy0041/kuam-agents/issues">Задать вопрос<span>раздел вопросов на GitHub</span></a>
+ </nav>
+ <p class="folio">10 / 10</p>
+</section>
+</main>
+
+<nav class="bar" aria-label="Листание слайдов">
+ <span>Контроль поручений ректората</span>
+ <output id="num">1 / 10</output>
+ <button type="button" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H3M11 4l-8 8 8 8"/></svg></button>
+ <button type="button" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19M13 4l8 8-8 8"/></svg></button>
+</nav>
+
+<script type="application/json" id="data">[{"n": 1, "p": "<mark class=\"who\" style=\"--i:0\">Проректору по учебной работе</mark> <span class=\"cut\">[фамилия]</span> <mark class=\"what\" style=\"--i:1\">утвердить график пересдач зимней сессии</mark> <mark class=\"when\" style=\"--i:2\">до 15 января 2027 г.</mark>", "kk": false, "who": "Проректор по учебной работе", "what": "Утвердить график пересдач зимней сессии", "date": "15.01", "how": "дата указана в тексте", "late": true, "gap": "", "ask": ""}, {"n": 2, "p": "<mark class=\"who\" style=\"--i:0\">Директору департамента цифровизации</mark> <mark class=\"what\" style=\"--i:1\">восстановить работу личного кабинета студента</mark> <mark class=\"when\" style=\"--i:2\">в течение 5 рабочих дней</mark>.", "kk": false, "who": "Директор департамента цифровизации", "what": "Восстановить работу личного кабинета студента", "date": "18.01", "how": "11.01.2027 + 5 рабочих дней = 18.01.2027, счёт с 12.01.2027 без выходных и праздников", "late": false, "gap": "", "ask": ""}, {"n": 3, "p": "<mark class=\"who\" style=\"--i:0\">Начальнику отдела кадров</mark> <mark class=\"what\" style=\"--i:1\">представить список вакансий на весенний семестр</mark>. <mark class=\"when\" style=\"--i:2\">Срок: 21.01.2027</mark>.", "kk": false, "who": "Начальник отдела кадров", "what": "Представить список вакансий на весенний семестр", "date": "21.01", "how": "дата указана в тексте", "late": false, "gap": "", "ask": ""}, {"n": 4, "p": "<mark class=\"who\" style=\"--i:0\">Главному бухгалтеру</mark> <mark class=\"what\" style=\"--i:1\">подготовить сведения об оплате обучения</mark> <mark class=\"when\" style=\"--i:2\">не позднее 22 января 2027 года</mark>.", "kk": false, "who": "Главный бухгалтер", "what": "Подготовить сведения об оплате обучения", "date": "22.01", "how": "дата указана в тексте", "late": false, "gap": "", "ask": ""}, {"n": 5, "p": "<mark class=\"what\" style=\"--i:1\">Усилить работу с сайтом</mark>. Ответственный: <mark class=\"who\" style=\"--i:0\">начальник пресс-службы</mark>. <mark class=\"when\" style=\"--i:2\">Срок: 29.01.2027</mark>.", "kk": false, "who": "Начальник пресс-службы", "what": "Усилить работу с сайтом", "date": "29.01", "how": "дата указана в тексте", "late": false, "gap": "what", "ask": "Что подтвердит исполнение: документ, список или показатель?"}, {"n": 6, "p": "<mark class=\"who\" style=\"--i:0\">Оқу ісі жөніндегі проректорға</mark> <mark class=\"what\" style=\"--i:1\">көктемгі семестрдің сабақ кестесін</mark> <mark class=\"when\" style=\"--i:2\">2027 жылғы 25 қаңтарға дейін</mark> <mark class=\"what\" style=\"--i:1\">бекіту тапсырылсын</mark>.", "kk": true, "who": "Проректор по учебной работе", "what": "Көктемгі семестрдің сабақ кестесін бекіту тапсырылсын", "date": "25.01", "how": "дата указана в тексте", "late": false, "gap": "", "ask": ""}, {"n": 7, "p": "<mark class=\"who\" style=\"--i:0\">Директору научной библиотеки</mark> <mark class=\"what\" style=\"--i:1\">подготовить перечень учебников для закупки</mark>.", "kk": false, "who": "Директор научной библиотеки", "what": "Подготовить перечень учебников для закупки", "date": "", "how": "в тексте срока нет, агент его не угадывает", "late": false, "gap": "when", "ask": "До какой даты нужно исполнить поручение?"}, {"n": 8, "p": "<mark class=\"who\" style=\"--i:0\">Деканам факультетов</mark> <mark class=\"what\" style=\"--i:1\">представить планы кураторской работы</mark> <mark class=\"when\" style=\"--i:2\">в двухнедельный срок</mark>.", "kk": false, "who": "Деканы факультетов", "what": "Представить планы кураторской работы", "date": "25.01", "how": "11.01.2027 + 2 недели = 25.01.2027", "late": false, "gap": "", "ask": ""}, {"n": 9, "p": "<mark class=\"who\" style=\"--i:0\">Проректору по научной работе и директору департамента цифровизации</mark> <mark class=\"what\" style=\"--i:1\">открыть электронный архив дипломных работ</mark> <mark class=\"when\" style=\"--i:2\">до 1 марта 2027 г.</mark>", "kk": false, "who": "Проректор по научной работе; Директор департамента цифровизации", "what": "Открыть электронный архив дипломных работ", "date": "01.03", "how": "дата указана в тексте", "late": false, "gap": "who", "ask": "Кто из них главный ответственный: Проректор по научной работе или Директор департамента цифровизации?"}, {"n": 10, "p": "<mark class=\"who\" style=\"--i:0\">Начальнику административно-хозяйственного отдела</mark> <mark class=\"what\" style=\"--i:1\">проверить пожарные выходы в общежитиях и представить акт</mark> <mark class=\"when\" style=\"--i:2\">в месячный срок</mark>.", "kk": false, "who": "Начальник административно-хозяйственного отдела", "what": "Проверить пожарные выходы в общежитиях и представить акт", "date": "11.02", "how": "11.01.2027 + 1 месяц = 11.02.2027", "late": false, "gap": "", "ask": ""}, {"n": 11, "p": "<mark class=\"who\" style=\"--i:0\">Жатақхана меңгерушісіне</mark> <mark class=\"what\" style=\"--i:1\">бөлмелердегі жылу туралы анықтаманы</mark> <mark class=\"when\" style=\"--i:2\">10 жұмыс күні ішінде</mark> <mark class=\"what\" style=\"--i:1\">ұсыну тапсырылсын</mark>.", "kk": true, "who": "Заведующий общежитием", "what": "Бөлмелердегі жылу туралы анықтаманы ұсыну тапсырылсын", "date": "25.01", "how": "11.01.2027 + 10 рабочих дней = 25.01.2027, счёт с 12.01.2027 без выходных и праздников", "late": false, "gap": "", "ask": ""}, {"n": 12, "p": "<mark class=\"who\" style=\"--i:0\">Секретарю ректората</mark> <mark class=\"what\" style=\"--i:1\">разослать выписки из протокола</mark> <mark class=\"when\" style=\"--i:2\">до конца января</mark>.", "kk": false, "who": "Секретарь ректората", "what": "Разослать выписки из протокола", "date": "31.01", "how": "«до конца января» — последний день периода, 31.01.2027; воскресенье, нерабочий день, следующий рабочий — 01.02.2027", "late": false, "gap": "", "ask": ""}]</script>
+<script>
+(() => {
+ const $ = id => document.getElementById(id), slides = [...document.querySelectorAll('.slide')], calm = matchMedia('(prefers-reduced-motion:reduce)');
+ let cur = 0;
+ const mark = i => {
+  if (i === cur && slides[i].classList.contains('on')) return;
+  cur = i; slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  document.body.classList.toggle('on-red', slides[i].classList.contains('past'));
+  $('num').textContent = `${i + 1} / ${slides.length}`; $('prev').disabled = !i; $('next').disabled = i === slides.length - 1;
+  if (innerWidth > 700) history.replaceState(null, '', '#' + slides[i].id);
+ };
+ const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); scrollTo({top: slides[i].offsetTop, behavior: 'instant'}); mark(i); };
+ window.deck = {count: slides.length, go};
+ const here = () => { const y = scrollY + innerHeight / 2; let i = 0; slides.forEach((s, k) => { if (s.offsetTop <= y) i = k; }); mark(i); };
+ const byHash = () => { const i = slides.findIndex(s => '#' + s.id === location.hash); if (i >= 0) go(i); };
+ const start = location.hash; mark(0); if (start) { history.replaceState(null, '', start); byHash(); }
+ addEventListener('scroll', here, {passive: true});
+ addEventListener('resize', () => innerWidth > 700 && go(cur));
+ addEventListener('hashchange', byHash);
+ $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+ addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.target.matches('input')) return;
+  const to = {ArrowRight: cur + 1, ArrowDown: cur + 1, PageDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, PageUp: cur - 1, Home: 0, End: slides.length - 1}[e.key];
+  if (to !== undefined) { e.preventDefault(); go(to); }
+ });
+
+ /* Разбор фразы */
+ const items = JSON.parse($('data').textContent), pick = document.querySelector('.pick'), box = $('razbor');
+ const show = (it, run) => {
+  const p = $('phrase'); p.innerHTML = it.p; p.lang = $('r-what').lang = it.kk ? 'kk' : 'ru';
+  p.classList.toggle('late', it.late);
+  $('r-who').textContent = it.who;
+  $('r-what').textContent = it.what;
+  $('r-date').textContent = it.date || '?'; $('r-date').classList.toggle('late', it.late);
+  ['who', 'what', 'when'].forEach((k, i) => $(['r-who', 'r-what', 'r-date'][i]).classList.toggle('gap', it.gap === k));
+  $('r-how').textContent = it.how[0].toUpperCase() + it.how.slice(1) + '.';
+  $('r-ask').textContent = it.ask ? 'Вопрос секретарю: ' + it.ask : 'Строка реестра готова и ждёт подтверждения секретаря.' + (it.late ? ' Срок уже прошёл.' : '');
+  [...pick.children].forEach((b, k) => b.setAttribute('aria-pressed', k === it.n - 1));
+  box.classList.remove('go'); if (run && !calm.matches) { void box.offsetWidth; box.classList.add('go'); }
+ };
+ items.forEach(it => {
+  const b = document.createElement('button'); b.type = 'button'; b.innerHTML = it.n + (it.gap ? '<sup>?</sup>' : '');
+  b.setAttribute('aria-label', `Пункт ${it.n}` + (it.gap ? ', нужно уточнить' : it.late ? ', срок прошёл' : '')); if (it.late) b.className = 'late';
+  b.onclick = () => show(it, true); pick.append(b);
+ });
+ show(items[1]);
+
+ /* Порог «срок близко» */
+ const rows = [...document.querySelectorAll('.tape [data-left]')];
+ const word = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c;
+ $('soon').oninput = e => {
+  const n = +e.target.value; let k = 0;
+  rows.forEach(r => { const s = +r.dataset.left <= n; r.classList.toggle('soon', s); k += s; });
+  $('near').textContent = k; $('near-word').textContent = word(k, 'поручение', 'поручения', 'поручений') + ' близко к\u00a0сроку';
+  $('soon-text').textContent = n ? `Порог: ${n} ${word(n, 'день', 'дня', 'дней')} и меньше` : 'Порог: срок сегодня';
+ };
+})();
+</script>
+</body>
+</html>
