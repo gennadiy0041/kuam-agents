@@ -14,6 +14,7 @@ import shutil
 import tempfile
 import threading
 import time
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from pathlib import Path
@@ -23,7 +24,7 @@ from .contract import DATA_CLASSES, Agent, Context, InputError, Param, Result
 from .norms import Norms
 from .privacy import hide
 from .store import Store, now
-from .tables import other_sheets, to_decimal, to_text
+from .tables import other_sheets, plural, to_decimal, to_text
 
 ROOT = Path(__file__).resolve().parent.parent
 SETTLE_SECONDS = 5            # файл в папке должен перестать меняться: его могут ещё копировать
@@ -60,10 +61,13 @@ def safe_name(name: str) -> str:
 
 
 def upload_name(name: str) -> str:
-    """Имя файла видят все, кто открывает запуск: «Отчисление Серикбаева.docx» сохраняем как «Отчисление [ФИО].docx»."""
-    path = Path(safe_name(name))
+    """Имя файла видят все, кто открывает запуск: «Отчисление Образцова.docx» сохраняем как «Отчисление [ФИО].docx».
+
+    Только для файлов о людях: в досье документ ищут по имени файла, менять его нельзя.
+    """
+    path = Path(safe_name(unicodedata.normalize("NFC", str(name))))          # macOS хранит «й» двумя знаками
     plain = path.stem.replace("_", " ")
-    hidden = hide(plain, lone=True)
+    hidden = hide(plain, lone=True, pairs=True)
     return path.name if hidden == plain else safe_name(hidden + path.suffix)
 
 
@@ -170,10 +174,14 @@ class Runner:
                 result = agent.run(files, params, ctx)
             if table := ctx.norms.table():
                 result.tables.append(table)
-            for path in (p for paths in files.values() for p in paths):
-                if sheets := other_sheets(path):
-                    result.notes.append(f"В файле «{path.name}» прочитан только первый лист. Данные есть ещё на листах: "
-                                        f"{', '.join(sheets)}. Если они нужны, перенесите их на первый.")
+            for spec in agent.manifest.inputs:              # без имён файлов и листов: в них бывают ФИО студентов
+                group = files.get(spec.key) or []
+                for n, path in enumerate(group, start=1):
+                    if sheets := other_sheets(path):
+                        which = f"«{spec.title}»" + (f", файл {n} из {len(group)}" if len(group) > 1 else "")
+                        result.notes.append(f"{which}: прочитан только первый лист. Данные есть ещё на "
+                                            f"{plural(len(sheets), 'листе', 'листах', 'листах')}. "
+                                            "Если они нужны, перенесите их на первый.")
             result.notes += [*ctx.norms.notes(), ctx.ai.status()]
             result.check()
             self._save(run_id, key, result)
@@ -194,12 +202,12 @@ class Runner:
         data, path = result.to_dict(), self.run_dir(run_id) / "result.json"
         temp = path.with_suffix(".tmp")            # страница запуска может читать файл в эту же секунду
         temp.write_text(json.dumps(data, ensure_ascii=False, indent=1, default=_plain), encoding="utf-8")
-        os.replace(temp, path)
+        _retry(lambda: os.replace(temp, path))
         self.store.add_drafts(run_id, key, data["drafts"])
 
     def result(self, run_id: str) -> dict | None:
         path = self.run_dir(run_id) / "result.json"
-        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        return json.loads(_retry(lambda: path.read_text(encoding="utf-8"))) if path.exists() else None
 
     def delete(self, run_id: str, user: str) -> None:
         run = self.store.run(run_id)
@@ -278,7 +286,7 @@ class Runner:
                 continue
             run_id, folder = self.prepare()
             try:
-                copies = {k: [Path(shutil.copy2(p, _unique(folder / "in", k, p.name))) for p in group]
+                copies = {k: [Path(shutil.copy2(p, _unique(folder / "in", agent, k, p.name))) for p in group]
                           for k, group in files.items()}
             except OSError:                        # файл открыт в другой программе: попробуем в следующий раз
                 log.warning("агент %s: файл в папке занят", key)
@@ -318,10 +326,20 @@ def _arrived(path: Path) -> float:
     return max(stat.st_mtime, stat.st_ctime)
 
 
-def _unique(folder: Path, key: str, name: str) -> Path:
+def _retry(action):
+    """Windows не даёт открыть файл ровно в тот миг, когда его заменяют: подождать и повторить."""
+    for _ in range(20):
+        try:
+            return action()
+        except PermissionError:
+            time.sleep(0.05)
+    return action()
+
+
+def _unique(folder: Path, agent: Agent, key: str, name: str) -> Path:
     target = folder / key
     target.mkdir(exist_ok=True)
-    path, n = target / upload_name(name), 2
+    path, n = target / (upload_name if agent.manifest.data == "personal" else safe_name)(name), 2
     first = path
     while path.exists():
         path, n = target / f"{first.stem} ({n}){first.suffix}", n + 1

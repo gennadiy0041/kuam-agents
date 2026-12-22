@@ -186,7 +186,11 @@ def outside(package) -> dict[str, str]:
             root = parse_xml(part.blob)
             found += [PICTURE for e in root.iter("{urn:schemas-microsoft-com:vml}*")
                       if any(ADDRESS.match(e.get(name, "")) for name in ("src", "{urn:schemas-microsoft-com:office:office}href"))]
-            names = [name[1].upper() for code in _codes(root) if (name := re.match(r"\W*(\w+)", code))]
+            found += [PICTURE for e in root.iter() if e.get(qn("r:link"))]
+            codes = _codes(root)
+            names = [name[1].upper() for code in codes if (name := re.match(r"\W*(\w+)", code))]
+            if any(name == "QUOTE" for name in names):           # имя поля можно собрать из текста внутри другого поля
+                names += re.findall(r"[A-Z]+", " ".join(codes).upper())
             found += [(f"поле {name}", "нажмите Alt+F9, найдите его в тексте или колонтитуле, выделите и нажмите Ctrl+Shift+F9: "
                        "останется обычный текст или картинка") for name in names if name in FETCH]
     return dict(found)

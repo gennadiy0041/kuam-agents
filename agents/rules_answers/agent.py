@@ -146,7 +146,7 @@ def _clean(text: str, book: Dictionary) -> str:
     """
     text = _GREETING.sub("", " ".join(text.split()))            # «Здравствуйте! Kim Olga, …»: имя ищем в начале строки
     text = _CAPITAL.sub(lambda m: _KEPT + m[0] if book.knows(m[0]) else m[0], text)
-    text = _GREETING.sub("", hide(text, lone=True).replace(_KEPT, ""))                        # «Меня зовут [ФИО]. …»
+    text = _GREETING.sub("", hide(text, lone=True, pairs=not text.isupper()).replace(_KEPT, ""))                        # «Меня зовут [ФИО]. …»
     return text[:1].upper() + text[1:]
 
 

@@ -29,6 +29,10 @@ def read_blocks(path: Path) -> list[Block]:
         raise InputError(f"Файл «{path.name}»: нужен формат DOCX, PDF или TXT. Старый DOC сохраните в Word как DOCX.")
     if not blocks:
         raise InputError(f"В файле «{path.name}» нет текста.")
+    if len(blocks) > MAX_BLOCKS:
+        raise InputError(f"В файле «{path.name}» больше {MAX_BLOCKS} абзацев. Разделите документ на части.")
+    if long := next((b for b in blocks if len(b.text) > MAX_LINE), None):
+        raise InputError(f"В файле «{path.name}» весь текст записан одним абзацем ({long.place}). Разбейте его на абзацы.")
     return blocks
 
 
@@ -60,6 +64,7 @@ def _docx(path: Path) -> list[Block]:
 
 
 # Обёртки, внутри которых лежит обычный текст: поля для заполнения, вставки с исправлениями, ссылки.
+MAX_BLOCKS, MAX_LINE = 50_000, 100_000      # в приказе или положении на 500 страниц абзацев в несколько раз меньше
 MAX_SPAN = 63      # столько столбцов бывает в таблице Word: в испорченном файле записаны миллионы
 _WRAPPERS = {"sdt", "sdtContent", "customXml", "smartTag", "ins", "moveTo", "hyperlink", "fldSimple", "dir", "bdo"}
 

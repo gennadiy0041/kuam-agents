@@ -123,7 +123,7 @@ def _run(args) -> int:
     run_id, folder = runner.prepare()
     files: dict[str, list[Path]] = {}
     for key, _, path in pairs:
-        files.setdefault(key, []).append(Path(shutil.copy2(path, _unique(folder / "in", key, path))))
+        files.setdefault(key, []).append(Path(shutil.copy2(path, _unique(folder / "in", runner.agents[args.agent], key, path))))
     runner.start(run_id, args.agent, files, params, "командная строка", wait=True)
     return _report(runner, run_id)
 

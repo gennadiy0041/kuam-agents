@@ -16,12 +16,14 @@ from itertools import dropwhile, islice
 from pathlib import Path
 
 from .contract import Column, InputError
+from .privacy import hide
 
 MAX_ROWS = 200_000
 MAX_CELL = 1_000_000                 # в выгрузках статей список авторов бывает длиннее обычного предела CSV
 MAX_UNPACKED = 300 * 1024 * 1024
 LAST_ROW = 1_048_576                 # больше строк в листе Excel не бывает: такой номер пишут только в испорченном файле
 MAX_CELLS = 10_000_000               # вместе с пустыми: закрашенные до конца листа строки читаются долго
+MAX_COLUMNS = 2_000                  # значение правее — случайная запись в последнем столбце листа
 CYRILLIC = "kz1048"                  # cp1251 с казахскими буквами; русский текст в них одинаков
 ROW = "_row"      # номер строки в исходном файле: нужен для ссылки на источник
 
@@ -70,7 +72,8 @@ def _find_header(raw, columns, path: Path) -> tuple[int, dict[str, int]]:
             best_index, best_map = index, mapping
     missing = [c.title for c in columns if c.required and c.key not in best_map]
     if missing:
-        found = ", ".join(str(c) for c in raw[best_index][1] if c not in (None, ""))[:300] or "не распознаны"
+        # чужие ячейки не показываем: в файле без шапки первая строка — это уже ФИО и ИИН
+        found = ", ".join(c.title for c in columns if c.key in best_map) or "нужных нет"
         raise InputError(f"В файле «{path.name}» не найдены колонки: {', '.join(missing)}. "
                          f"Найденные заголовки: {found}. Переименуйте колонки или возьмите образец из демонстрации.")
     return best_index, best_map
@@ -117,12 +120,17 @@ def _read_xlsx(path: Path, merged_numbers: bool, fill_header: bool) -> list[tupl
     try:
         sheet, *others = _sheets(book, path)
         sheet.reset_dimensions()                 # размер листа, записанный другой программой, бывает неверным
-        for number, cells in _walk(sheet, path):
+        seen = [0]
+        for number, cells in _walk(sheet, path, seen):
             if cells := _clean(cells):
+                if len(cells) > MAX_COLUMNS:
+                    raise InputError(f"В файле «{path.name}» в строке {number} есть значение в столбце № {len(cells)}. "
+                                     "Похоже, это случайная запись: удалите её и загрузите файл ещё раз.")
                 rows.append((number, cells))
                 _check_size(rows, path)
-        if not rows and (filled := _filled(others, path)):
-            raise InputError(f"В файле «{path.name}» первый лист пустой. Данные есть на листах: {', '.join(filled)}. "
+        if not rows and (filled := _filled(others, path, seen)):
+            places = ", ".join(str(book.worksheets.index(s) + 1) for s in filled)               # название листа бывает ФИО
+            raise InputError(f"В файле «{path.name}» первый лист пустой. Данные есть на листах № {places}. "
                              "Перенесите нужную таблицу на первый лист.")
         areas = _merged(path, sheet)
         if sum(min(bottom - top, len(rows)) for _, top, _, bottom in areas) > MAX_CELLS:
@@ -157,19 +165,21 @@ def _sheets(book, path: Path) -> list:
     return sorted(book.worksheets, key=lambda sheet: sheet.sheet_state != "visible")
 
 
-def _walk(sheet, path: Path):
-    """Строки листа с номерами. Маленький испорченный файл может заявить миллиарды пустых ячеек: такой не читаем."""
-    seen = 0
+def _walk(sheet, path: Path, seen: list[int]):
+    """Строки листа с номерами. Маленький испорченный файл может заявить миллиарды пустых ячеек: такой не читаем.
+
+    seen — сколько ячеек уже прочитано во всей книге: предел общий, а не для каждого листа.
+    """
     for number, cells in enumerate(sheet.iter_rows(values_only=True), start=1):
-        seen += len(cells)
-        if number > LAST_ROW or seen > MAX_CELLS:
-            raise InputError(f"В файле «{path.name}» слишком большой лист «{sheet.title}», почти весь пустой. "
+        seen[0] += len(cells) + 1
+        if number > LAST_ROW or seen[0] > MAX_CELLS:
+            raise InputError(f"В файле «{path.name}» слишком большой лист, почти весь пустой. "
                              "Скопируйте строки с данными в новую книгу и загрузите её.")
         yield number, cells
 
 
-def _filled(sheets: list, path: Path) -> list[str]:
-    return [s.title for s in sheets if any(cell is not None for _, row in _walk(s, path) for cell in row)]
+def _filled(sheets: list, path: Path, seen: list[int]) -> list:
+    return [s for s in sheets if any(cell is not None for _, row in _walk(s, path, seen) for cell in row)]
 
 
 def _clean(cells) -> list:
@@ -203,7 +213,7 @@ def _fill_merged(rows: list[tuple[int, list]], areas: list[tuple[int, int, int, 
     for left, top, _, bottom in areas:
         first = by_number.get(top, [])
         value = first[left - 1] if left <= len(first) else None
-        if bottom == top or top == header or value is None or (not numbers and to_decimal(value) is not None):
+        if left > MAX_COLUMNS or bottom == top or top == header or value is None or (not numbers and to_decimal(value) is not None):
             continue
         for number in order[bisect_right(order, top):bisect_right(order, bottom)]:
             cells = by_number[number]
@@ -225,12 +235,15 @@ def _two_storey_header(rows: list[tuple[int, list]], areas: list[tuple[int, int,
 
 
 def other_sheets(path: Path) -> list[str]:
-    """Непустые листы, кроме прочитанного: агенты читают только первый, об остальных нужно сказать."""
+    """Непустые листы, кроме прочитанного: агенты читают только первый, об остальных нужно сказать.
+
+    В книге «лист на студента» название листа — это ФИО, поэтому похожее на имя закрыто.
+    """
     if path.suffix.lower() != ".xlsx":
         return []
     book = _open_book(path)
     try:
-        return _filled(_sheets(book, path)[1:], path)
+        return [hide(s.title, lone=True, pairs=True) for s in _filled(_sheets(book, path)[1:], path, [0])]
     finally:
         book.close()
 

@@ -14,6 +14,7 @@ _WORD = re.compile(r"[^\W_]+")
 _VERB = re.compile(r"(?:ть|ться|тся|чь|[уюя]т|[еи]шь|[иая]ла?|[иая]ли|[аяу]ет|[джсчшвл]ит)$")
 _VERB_KK = re.compile(r"(?:с[ае]м?|[ае]д[ыи]|йд[ыи]|[ыи]л[ае]|[гк][ае]н|[ыи]п|[ае]м[ыи]н)$")
 IGNORE = "не учитывать"
+LONGEST = 60                                     # длиннее слов не бывает: это мусор, а окончания снимаются по одному
 _LIKE_NAMES = set("каков какова готов готова здоров здорова снова целевой годовой итоговой типовой столовой".split())   # но не имена
 _MAYBE_NAMES = re.compile(r"рахмет|долгов|көктем|меня|менің|студент\w*")   # бывают именами, или с них начинают: «студент Нурлан»
 
@@ -37,7 +38,7 @@ def is_kazakh(text: str) -> bool:
 def stem(word: str, kazakh: bool) -> str:
     """Основа слова. Окончания снимаем по одному, начиная с самого длинного."""
     kazakh = kazakh or bool(set(word) & KAZAKH)
-    word = fold(word)
+    word = fold(word[:LONGEST])
     if re.search("[a-z]", word) and re.search("[а-я]", word):
         word = word.translate(_LATIN)
     if len(word) < 4 or not re.fullmatch("[а-я]+", word):

@@ -17,6 +17,7 @@ from .parse import (NOTE_COLUMN, OTHER, PAPER_COLUMN, REFERENCE, WORD, Order, Pe
                     plain, same, stated_counts, stem)
 
 # вид замечания → заголовок, слово из правила «что останавливает выписку»
+MAX_UNREAD = 100                                         # дальше это уже не приказ, а другой документ
 KINDS = {
     "number": ("Не найден номер приказа", "номер"),
     "double": ("Два разных приказа с одним номером и датой", "номер"),
@@ -151,8 +152,11 @@ def check_order(order: Order, today: dt.date, required: str) -> list[Issue]:
         add("basis", "Нет строки «Основание» и нет ссылки на документ во вводной части. Выписки готовятся без основания",
             "слова «основание», «на основании», «в соответствии» не найдены", "весь приказ",
             "Проверить, издан ли приказ по заявлению, протоколу или другому документу", [])
-    for place, reason in order.unread:
+    for place, reason in order.unread[:MAX_UNREAD]:
         add("unread", "Эта часть приказа не вошла ни в одну выписку", reason, place, "Прочитать это место и дополнить приказ", [])
+    if (more := len(order.unread) - MAX_UNREAD) > 0:
+        add("unread", "Таких мест в приказе больше", f"ещё мест: {more}", f"после: {order.unread[MAX_UNREAD - 1][0]}",
+            "Проверить, приказ ли это, и загрузить файл заново", [])
     late = [d for d in basis_dates(order.basis or order.preamble) if order.date and d > order.date]
     if late:
         add("late", "Документ-основание составлен позже, чем подписан приказ",

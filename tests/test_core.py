@@ -188,7 +188,7 @@ class TablesTest(unittest.TestCase):
         first.delete_rows(1, 2)
         first.sheet_state = "visible"
         book.save(path)
-        with self.assertRaisesRegex(InputError, "первый лист пустой. Данные есть на листах: Sheet"):
+        with self.assertRaisesRegex(InputError, "первый лист пустой. Данные есть на листах № 2"):
             read_table(path, COLUMNS)
         for sheet in book.worksheets:
             book.remove(sheet)
@@ -222,7 +222,7 @@ class TablesTest(unittest.TestCase):
             try:
                 self.assertEqual(read_table(path, columns)[0]["name"], "Стол")
             except InputError as exc:
-                self.assertIn("слишком", str(exc))
+                self.assertRegex(str(exc), "слишком|случайная запись")
             self.assertLess(time.monotonic() - started, 20)
 
     def test_row_merged_both_ways_keeps_its_text(self):

@@ -158,7 +158,7 @@ def create_app(runner: Runner, watch_seconds: int = 0, keep_days: int = 0) -> Fa
         for spec in agent.manifest.inputs:
             for upload in form.getlist(f"file_{spec.key}"):
                 if getattr(upload, "filename", ""):
-                    path = _unique(folder / "in", spec.key, upload.filename)
+                    path = _unique(folder / "in", agent, spec.key, upload.filename)
                     path.write_bytes(await upload.read())
                     files.setdefault(spec.key, []).append(path)
         params = {p.key: str(form.get(f"param_{p.key}", "")) for p in agent.manifest.params}

@@ -29,6 +29,12 @@ WORDS = re.compile(r"\[[А-ЯЁ]+\]|[^\W\d_]+(?:-[^\W\d_]+)*")
 GROUP_TAIL = re.compile(r"[\s-]?\d{2}-\d{1,2}(?![\d-])")                                 # «КИМ-24-1» — группа, а не Ким
 ORG = re.compile(r"(?:(?:деканат|кафедр|центр|офис|департамент|управлени|служб|библиотек|высш|школ|колледж|бөлім|жоғары)"
                  r"\w*\s+)+", re.I)
+# «О ДВИЖЕНИИ КОНТИНГЕНТА»: в строке прописными имя от обычных слов отличает только словарь
+CAPS = re.compile(r"\b(?:движени|контингент|отчисл|зачисл|перев|восстановл|предоставл|академ|отпуск|назнач|стипенд|допу[сщ]|итогов"
+                  r"|аттестац|студент|магистр|доктор|обуча|курс|групп|факультет|институт|кафедр|образоват|программ|выпуск|присвоен"
+                  r"|присужд|квалиф|степен|бакалавр|практик|направл|команд|состав|грант|вакантн|мест|выход|измен|фамили|внесен"
+                  r"|приказ|семестр|учебн|год|основ|платн|бюджет|форм|заявлен|туралы|оқу|шығар|қабылда|ауыстыр|демалыс|шәкіртақы"
+                  r"|тағайында|беру|көшір|жібер|қорытынды|білім|мамандық|топ)\w*", re.I)
 Hide = Callable[[str], str]
 
 
@@ -49,9 +55,12 @@ def hider(orders: list[Order]) -> Hide:
     def named(word: str, surname: bool) -> bool:
         return any(alike(part, k) for part in word.split("-") if len(part) > 1 for k in known.get((plain(part)[0], surname), ()))
 
+    @cache
     def hide(text: str) -> str:
         source = unicodedata.normalize("NFC", text).replace("_", " ")                       # имена файлов из macOS
-        closed = privacy.hide(source, lone=True)
+        if source.isupper():
+            source = CAPS.sub(lambda m: m[0].lower(), source)
+        closed = privacy.hide(source, lone=True, pairs=True)
         words = [m for m in WORDS.finditer(closed)
                  if m[0][0] != "[" and not (m[0].isupper() and GROUP_TAIL.match(closed, m.end()))]
         beside = [bool(i) and closed[words[i - 1].end():m.start()].isspace() for i, m in enumerate(words)]
@@ -127,7 +136,8 @@ def build(orders: list[Order], issues: list[Issue], extracts: list[Extract], hel
     result.files.append(save_docx(out / "Сводка по приказам.docx", "СВОДКА ПО ПРИКАЗАМ И ВЫПИСКАМ", [
         ("", [summary]), ("Приказы", [overview]), *([("Что уточнить до выдачи выписок", [check])] if issues else []),
         *([("Кому направить готовые выписки", [routes])] if sends else [])],
-        "В сводке нет ФИО. Готовые выписки и реестр с ФИО хранятся в отдельных закрытых файлах."))
+        "ФИО в сводке закрыты автоматически: просмотрите её перед отправкой. Готовые выписки и реестр с ФИО лежат в "
+        "отдельных закрытых файлах."))
     for key in ("requisites", "date_words", "one_language", "certify", "certify.ru"):
         norms.get(key)
     result.notes = ["Выписка становится документом после сверки с подлинником, подписи и печати. Агент видит файл приказа, "
