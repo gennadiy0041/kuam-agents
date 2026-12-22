@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }} — агенты КУАМ{% endblock %}
+{% block main %}
+<section class="intro"><h1>Не получилось</h1><p>{{ text }}</p><p><a href="{{ u('home') }}">Вернуться к агентам</a></p></section>
+{% endblock %}

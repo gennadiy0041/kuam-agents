@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ plural(agents | length, 'ИИ-агент', 'ИИ-агента', 'ИИ-агентов') }} для КУАМ — презентация</title>
+<meta name="description" content="Агенты проверяют документы, сроки и данные университета и готовят черновики. Решает сотрудник.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B6E82'/%3E%3Cpath d='M5 23 12 10l5 8 3-4 7 9z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ demo }}/static/deck.css">
+</head>
+<body>
+{% macro source(url, text) %}<a href="{{ url }}" rel="noopener noreferrer">{{ text }}</a>{% endmacro %}
+<main id="deck">
+
+<section class="slide cover" id="s1">
+  <div>
+    <p class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 8l7 11 4-5 7 12z"/></svg>
+      Для Кокшетауского университета имени Абая Мырзахметова</p>
+    <h1>{{ plural(agents | length, 'ИИ-агент', 'ИИ-агента', 'ИИ-агентов') }} для&nbsp;КУАМ</h1>
+    <p class="big">Проверяют документы, сроки и данные до того, как это сделает комиссия. Готовят черновик, а решает сотрудник.</p>
+    <p class="note">Инициативный проект. Это не официальная страница университета, все данные в показе вымышлены.</p>
+    <p class="go"><a class="button" href="{{ demo }}/index.html">Открыть демонстрацию</a> <a href="{{ repo }}">Код на GitHub</a></p>
+  </div>
+  <ol class="register">
+    {% for a in agents %}
+    <li><a href="#{{ a.manifest.key }}"><b>{{ a.manifest.order }}</b><span>{{ a.manifest.name_ru }}</span><i>{{ a.manifest.tagline }}</i></a></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="slide" id="why">
+  <h2>Почему сейчас</h2>
+  <div class="reasons">
+    <article>
+      <h3>Проверяющие переходят на ИИ</h3>
+      <p>Комитет по обеспечению качества планирует сверять программы, учебные планы и сведения о преподавателях в ЕПВО с помощью ИИ. Те же расхождения можно увидеть у себя раньше.</p>
+      <p class="src">{{ source('https://www.gov.kz/uploads/2026/1/19/a343265e31324ca08e1e109179e42805_original.532057.pdf', 'Презентация Комитета, 16.01.2026') }}. Это план, дата запуска не названа.</p>
+    </article>
+    <article>
+      <h3>Казахстанские вузы уже начали</h3>
+      <p>Костанайский региональный университет использует агентов в офисе регистратора, отделах планирования учебного процесса и мониторинга качества. Карагандинский индустриальный университет открыл платформу с 12 агентами.</p>
+      <p class="src">{{ source('https://ksu.edu.kz/ru/ai-sana/', 'Сайт КРУ') }}, {{ source('https://tttu.edu.kz/page/ii-agenty?lang=en', 'сайт KarIU') }}</p>
+    </article>
+    <article>
+      <h3>Есть измеренные примеры</h3>
+      <p>В Калифорнийском университете в Сан-Диего проверка договора занимает 11 минут вместо 120. В Университете штата Джорджия с помощником приёма учёбу начали на 3,3 процентного пункта больше поступивших.</p>
+      <p class="src">{{ source('https://tritonai.ucsd.edu/use-cases/contract-review.html', 'UC San Diego') }}, данные вуза; {{ source('https://www.brookings.edu/articles/freezing-summer-melt-in-its-tracks-increasing-college-enrollment-with-ai/', 'Brookings') }}, эксперимент</p>
+    </article>
+  </div>
+</section>
+
+<section class="slide" id="how">
+  <h2>Каждый агент работает по одной схеме</h2>
+  <ol class="flow">
+    <li><b>Подразделение кладёт файл</b><span>Обычная выгрузка Excel, Word или PDF. Доступ к Univer, Platonus и другим системам не нужен.</span></li>
+    <li><b>Агент проверяет</b><span>Считает, сверяет, ищет сроки и пробелы. Правила и нормы лежат в таблице, её правит сотрудник.</span></li>
+    <li><b>Показывает основание</b><span>У каждого вывода есть файл, строка и расчёт. Неверное замечание можно отметить одной кнопкой.</span></li>
+    <li class="human"><b>Решает человек</b><span>Агент готовит письмо, поручение или отчёт. Сотрудник правит, утверждает или отклоняет, решение остаётся в журнале.</span></li>
+  </ol>
+  <p class="aside">Агент замечает новый файл сам и работает без нажатия кнопок. Расчёты выполняются правилами и не зависят от языковой модели, поэтому результат одинаков при каждом запуске.</p>
+</section>
+
+{% for a in agents %}
+{% set m = a.manifest %}{% set r = results[m.key] %}
+<section class="slide agent" id="{{ m.key }}">
+  <div class="text">
+    <h2><span>{{ m.order }}</span> {{ m.name_ru }}</h2>
+    <p class="kk" lang="kk">{{ m.name_kk }}</p>
+    <p class="lead">{{ m.tagline }}.</p>
+    <p class="problem">{{ m.problem }}</p>
+    <dl>
+      <dt>Ведёт</dt><dd>{{ m.owner }}</dd>
+      <dt>Нужно дать</dt><dd>{{ m.inputs | needed }}</dd>
+      <dt class="gold">Решает человек</dt><dd>{{ m.human_decision }}</dd>
+      <dt>Похожее решение</dt><dd>{{ source(m.analog_url, m.analog) }}</dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">{{ r.summary }}</p>
+    <ul class="metrics">{% for x in r.metrics[:4] %}<li class="{{ x.tone }}"><b{% if x.value | length > 9 %} class="long"{% endif %}>{{ x.value }}</b><span>{{ x.label }}</span></li>{% endfor %}</ul>
+    {% if r.charts %}
+    {% set c = r.charts[0] %}
+    <div class="chart"><h3>{{ c.title }}</h3><ul>
+      {% for b in c.bars | notable(6) %}<li class="{{ b.tone }}"><span>{{ b.label }}</span><i><u style="width:{{ '%.1f' % ([0, [100, 100 * b.value / (c.maximum or 1)] | min] | max) }}%"></u></i><b>{{ b.text or (b.value | cell) }}</b></li>{% endfor %}
+    </ul></div>
+    {% endif %}
+    {% if r.findings %}
+    <ul class="found">{% for f in r.findings[:(1 if r.charts else 3)] %}<li class="{{ f.severity }}"><b>{{ f.title }}</b><span>{{ f.evidence | truncate(150, False, '…') }}</span></li>{% endfor %}</ul>
+    {% endif %}
+    {% if r.drafts %}<p class="decision"><span>Ждёт решения</span> {{ r.drafts[0].title }}</p>{% endif %}
+    <p class="open"><a href="{{ demo }}/{{ m.key }}.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+{% endfor %}
+
+<section class="slide" id="analogs">
+  <h2>У кого похожие решения уже работают</h2>
+  <div class="wide"><table>
+    <thead><tr><th scope="col">Наш агент</th><th scope="col">Университет</th><th scope="col">Что опубликовано о результате</th></tr></thead>
+    <tbody>
+    {% for a in agents %}
+    <tr><td>{{ a.manifest.name_ru }}</td><td>{{ source(a.manifest.analog_url, a.manifest.analog) }}</td><td>{{ a.manifest.analog_result or "Не опубликован" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="aside">Цифры сообщают сами университеты. Наши агенты написаны заново под форматы и правила казахстанского вуза, чужой код не использован.</p>
+</section>
+
+<section class="slide" id="safe">
+  <h2>Данные остаются в университете</h2>
+  <div class="pairs">
+    <div><h3>Файлы не уходят наружу</h3><p>Программа ставится на компьютер или сервер вуза. Загруженные файлы удаляются через 90 дней.</p></div>
+    <div><h3>Внешний ИИ выключен</h3><p>Для внутренних и персональных данных он запрещён в коде. Можно подключить модель на сервере вуза.</p></div>
+    <div><h3>Людей не оценивают</h3><p>Нет баллов, рейтингов и прогнозов по студентам и преподавателям. Закон об ИИ запрещает классифицировать людей по поведению и личным качествам.</p></div>
+    <div><h3>Всё записано</h3><p>Кто запустил, что решил и что скачал. Правку журнала задним числом видно при проверке.</p></div>
+    <div><h3>Нормы можно проверить</h3><p>У каждой нормы указаны документ, редакция и отметка, сверена ли она с официальным текстом.</p></div>
+    <div><h3>Документы готовы</h3><p>Для каждого агента программа собирает проект паспорта ИИ-системы, который юрист проверит и утвердит.</p></div>
+  </div>
+  <p class="aside">Закон РК «Об искусственном интеллекте» от 17.11.2025 № 230-VIII в редакции от 24.06.2026, статьи 15, 17, 18 ({{ source('https://adilet.zan.kz/rus/docs/Z2500000230', 'adilet.zan.kz') }}).</p>
+</section>
+
+<section class="slide" id="pilot">
+  <h2>Начать с двух агентов на 4–6 недель</h2>
+  <ol class="flow plan">
+    <li><b>Выбрать двух агентов</b><span>И назначить каждому хозяина в подразделении.</span></li>
+    <li><b>Дать выгрузки</b><span>По одной настоящей выгрузке на агента. Образцы колонок есть на его странице.</span></li>
+    <li><b>Сверить нормы</b><span>Юрист и методист проверяют таблицу норм и паспорт системы.</span></li>
+    <li class="human"><b>Решить по замеру</b><span>Сравнить время до и после, долю верных замечаний и принять решение по остальным.</span></li>
+  </ol>
+  <p class="aside">Нужен один компьютер с Python 3.10 или новее. Платных подписок нет. До пилота стоит спросить, не делает ли часть этой работы уже купленная система: Univer, Platonus или КАБИС.</p>
+</section>
+
+<section class="slide last" id="links">
+  <h2>Посмотреть и проверить самим</h2>
+  <ul class="links">
+    <li><a href="{{ demo }}/index.html"><b>Демонстрация</b><span>Результаты всех агентов, файлы Excel и Word</span></a></li>
+    <li><a href="{{ repo }}"><b>Код</b><span>Открытый репозиторий на GitHub с тестами</span></a></li>
+    <li><a href="{{ repo }}/blob/main/docs/ВНЕДРЕНИЕ.md"><b>Внедрение</b><span>Установка, доступ, хранение данных</span></a></li>
+  </ul>
+  <p class="aside">Агент готовит. Решает сотрудник университета.</p>
+</section>
+
+</main>
+<nav class="pager" aria-label="Слайды"><button type="button" data-step="-1" aria-label="Предыдущий слайд">←</button><span id="pos" aria-live="polite"></span><button type="button" data-step="1" aria-label="Следующий слайд">→</button></nav>
+<script src="{{ demo }}/static/deck.js"></script>
+</body>
+</html>

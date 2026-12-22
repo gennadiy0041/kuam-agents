@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Вход — агенты КУАМ{% endblock %}
+{% block main %}
+<form method="post" action="/login" class="panel login">
+  <h1>Вход</h1>
+  {% if failed %}<p class="alert" role="alert">Логин или пароль не подошёл. После пяти ошибок вход закрывается на пять минут.</p>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <label for="login">Логин</label><input id="login" name="login" autocomplete="username" required autofocus>
+  <label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button>Войти</button>
+</form>
+{% endblock %}

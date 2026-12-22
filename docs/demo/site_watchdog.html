@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сторож сайтов: результат — агенты КУАМ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B6E82'/%3E%3Cpath d='M5 23 12 10l5 8 3-4 7 9z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 8l7 11 4-5 7 12z"/></svg>
+    <span>Агенты <b>КУАМ</b></span>
+  </a>
+  <nav aria-label="Разделы"><a href="../index.html">Презентация</a><a href="index.html">Демонстрация</a></nav>
+  <p class="who">Показ на вымышленных данных</p>
+</header>
+<main id="main">
+<header class="title">
+  <p class="crumb"><a href="index.html">Агенты</a></p>
+  <h1><span class="num">08</span> Сторож сайтов</h1>
+  <p class="kk" lang="kk">Сайт күзетшісі</p>
+  <p class="lead">Следит, чтобы сайты и сервисы вуза открывались, и предупреждает до истечения сертификата</p>
+</header>
+
+<p class="summary">Проверено 8 адресов: работает без замечаний 3, не работает 2, требует внимания 3.</p>
+<dl class="metrics">
+<div class="neutral"><dt>Работает</dt><dd>3</dd><p>из 8</p></div><div class="bad"><dt>Не работает</dt><dd>2</dd><p>критичных</p></div><div class="warn"><dt>Требует внимания</dt><dd>3</dd></div><div class="good"><dt>Восстановлено</dt><dd>1</dd><p>с прошлой проверки</p></div></dl>
+
+<section class="chart">
+  <h2>Сколько дней осталось сертификатам</h2>
+  <ul>
+    <li class="bad"><span class="label">Приёмная комиссия</span>
+      <span class="track"><span style="width:0.0%"></span></span>
+      <span class="val">истёк</span></li>
+    <li class="warn"><span class="label">Библиотека</span>
+      <span class="track"><span style="width:5.6%"></span></span>
+      <span class="val">5 дн.</span></li>
+    <li class="good"><span class="label">Почта сотрудников</span>
+      <span class="track"><span style="width:41.1%"></span></span>
+      <span class="val">37 дн.</span></li>
+    <li class="good"><span class="label">Электронный журнал</span>
+      <span class="track"><span style="width:44.4%"></span></span>
+      <span class="val">40 дн.</span></li>
+    <li class="good"><span class="label">Онлайн-курсы</span>
+      <span class="track"><span style="width:62.2%"></span></span>
+      <span class="val">56 дн.</span></li>
+    <li class="good"><span class="label">Основной сайт</span>
+      <span class="track"><span style="width:70.0%"></span></span>
+      <span class="val">63 дн.</span></li>
+    <li class="good"><span class="label">Научный журнал</span>
+      <span class="track"><span style="width:78.9%"></span></span>
+      <span class="val">71 дн.</span></li>
+  </ul>
+<p class="hint">Предупреждение — за 14 дней</p></section>
+
+
+<section>
+  <h2>Что найдено</h2>
+  <ul class="findings">
+    <li id="finding-0" class="high">
+      <h3><em class="pill sev">Срочно</em> apply.university.example: сертификат истёк — сайт закрыт для посетителей</h3>
+      <p>Сертификат истёк 16.11.2026 00:00 (9 ч назад). Браузеры показывают ошибку безопасности и не открывают сайт.</p>
+      <dl>
+        <dt>Основание</dt><dd>издатель: Let&#39;s Encrypt (R11); владелец: apply.university.example; имена: apply.university.example; действует с: 18.08.2026 00:00; действует до: 16.11.2026 00:00</dd>
+        <dt>Источник</dt><dd>https://apply.university.example/, проверка 16.11.2026 09:00 (Адреса для проверки.csv, строка 3)</dd>
+        <dt>Предложение</dt><dd>Let&#39;s Encrypt выдаёт сертификат на 90 дней, продление должно идти автоматически примерно за 30 дней до конца. Раз сертификат истёк, автопродление не сработало. Проверьте: запущен ли таймер или cron продления (`certbot renew --dry-run`), открыт ли порт 80 для проверки HTTP-01, не менялись ли DNS-записи, что в журнале /var/log/letsencrypt/. После продления перезапустите веб-сервер.</dd>
+<dt>Кому</dt><dd>IT-отдел</dd>      </dl>
+    </li>
+    <li id="finding-1" class="high">
+      <h3><em class="pill sev">Срочно</em> journal.university.example: сервер отвечает ошибкой 502</h3>
+      <p>Итоговая страница https://journal.university.example/ вернула 502.</p>
+      <dl>
+        <dt>Основание</dt><dd>ответ сервера: 502, 310 мс</dd>
+        <dt>Источник</dt><dd>https://journal.university.example/, проверка 16.11.2026 09:00 (Адреса для проверки.csv, строка 4)</dd>
+        <dt>Предложение</dt><dd>Сбой приложения или базы данных. Смотрите журналы веб-сервера и приложения.</dd>
+<dt>Кому</dt><dd>Поддержка АИС</dd>      </dl>
+    </li>
+    <li id="finding-2" class="high">
+      <h3><em class="pill sev">Срочно</em> library.university.example: сертификат истекает через 5 дн.</h3>
+      <p>Сертификат действует до 22.11.2026 00:00. После этого сайт перестанет открываться.</p>
+      <dl>
+        <dt>Основание</dt><dd>издатель: Let&#39;s Encrypt (R11); владелец: library.university.example; имена: library.university.example; действует с: 24.08.2026 00:00; действует до: 22.11.2026 00:00</dd>
+        <dt>Источник</dt><dd>https://library.university.example/, проверка 16.11.2026 09:00 (Адреса для проверки.csv, строка 5)</dd>
+        <dt>Предложение</dt><dd>Let&#39;s Encrypt обычно продлевает сертификат за 30 дней до конца. Если осталось меньше двух недель, а он не обновился, автопродление, скорее всего, сломано: проверьте `certbot renew --dry-run` сейчас, пока сайт работает.</dd>
+<dt>Кому</dt><dd>Библиотека</dd>      </dl>
+    </li>
+    <li id="finding-3" class="medium">
+      <h3><em class="pill sev">Важно</em> courses.university.example: отвечает медленно</h3>
+      <p>Ответ занял 9.4 с (порог 6 с).</p>
+      <dl>
+        <dt>Основание</dt><dd>ответ сервера: 200, 9400 мс</dd>
+        <dt>Источник</dt><dd>https://courses.university.example/, проверка 16.11.2026 09:00 (Адреса для проверки.csv, строка 6)</dd>
+        <dt>Предложение</dt><dd>Проверьте нагрузку на сервер и скорость приложения.</dd>
+<dt>Кому</dt><dd>Центр онлайн-обучения</dd>      </dl>
+    </li>
+    <li id="finding-4" class="medium">
+      <h3><em class="pill sev">Важно</em> survey.university.example: сервис работает без шифрования (HTTP)</h3>
+      <p>http://survey.university.example/ открывается только по HTTP. Данные, включая логины и пароли, передаются открытым текстом, браузер помечает страницу как «Не защищено».</p>
+      <dl>
+        <dt>Основание</dt><dd>ответ сервера: 200, 450 мс</dd>
+        <dt>Источник</dt><dd>http://survey.university.example/, проверка 16.11.2026 09:00 (Адреса для проверки.csv, строка 9)</dd>
+        <dt>Предложение</dt><dd>Опубликуйте сервис на домене вуза (например, library.&lt;домен вуза&gt;) с сертификатом и перенаправлением с HTTP на HTTPS.</dd>
+<dt>Кому</dt><dd>Отдел качества</dd>      </dl>
+    </li>
+  </ul>
+</section>
+
+<section id="drafts">
+  <h2>Ждёт решения сотрудника</h2>
+  <p class="hint">Агент сам ничего не отправляет. Поправьте текст, утвердите или отклоните: решение сохранится в журнале.</p>
+  <ul class="drafts">
+    <li id="draft-33" class="pending">
+      <h3>apply.university.example: сертификат истёк — сайт закрыт для посетителей</h3>
+      <p class="meta">Поручение · Кому: IT-отдел · <em class="pill pending">Ждёт решения</em></p>
+      <p class="hint">Основание: Автоматическая проверка 16.11.2026 09:00: https://apply.university.example/</p>
+      <form method="post" action="#" data-demo>
+        <label class="sr" for="body-33">Текст черновика</label>
+        <textarea id="body-33" name="body" rows="9">1. Новая проблема: apply.university.example: сертификат истёк — сайт закрыт для посетителей
+Сертификат истёк 16.11.2026 00:00 (9 ч назад). Браузеры показывают ошибку безопасности и не открывают сайт.
+Что сделать: Let&#39;s Encrypt выдаёт сертификат на 90 дней, продление должно идти автоматически примерно за 30 дней до конца. Раз сертификат истёк, автопродление не сработало. Проверьте: запущен ли таймер или cron продления (`certbot renew --dry-run`), открыт ли порт 80 для проверки HTTP-01, не менялись ли DNS-записи, что в журнале /var/log/letsencrypt/. После продления перезапустите веб-сервер.</textarea>
+        <label for="comment-33">Комментарий к решению <small>необязательно</small></label>
+        <input id="comment-33" name="comment" maxlength="1000">
+        <div class="row"><button class="gold" name="action" value="approve">Утвердить</button>
+          <button class="ghost" name="action" value="reject">Отклонить</button></div>
+      </form>
+    </li>
+    <li id="draft-34" class="pending">
+      <h3>journal.university.example: сервер отвечает ошибкой 502</h3>
+      <p class="meta">Поручение · Кому: Поддержка АИС · <em class="pill pending">Ждёт решения</em></p>
+      <p class="hint">Основание: Автоматическая проверка 16.11.2026 09:00: https://journal.university.example/</p>
+      <form method="post" action="#" data-demo>
+        <label class="sr" for="body-34">Текст черновика</label>
+        <textarea id="body-34" name="body" rows="5">1. Новая проблема: journal.university.example: сервер отвечает ошибкой 502
+Итоговая страница https://journal.university.example/ вернула 502.
+Что сделать: Сбой приложения или базы данных. Смотрите журналы веб-сервера и приложения.</textarea>
+        <label for="comment-34">Комментарий к решению <small>необязательно</small></label>
+        <input id="comment-34" name="comment" maxlength="1000">
+        <div class="row"><button class="gold" name="action" value="approve">Утвердить</button>
+          <button class="ghost" name="action" value="reject">Отклонить</button></div>
+      </form>
+    </li>
+    <li id="draft-35" class="pending">
+      <h3>library.university.example: сертификат истекает через 5 дн.</h3>
+      <p class="meta">Поручение · Кому: Библиотека · <em class="pill pending">Ждёт решения</em></p>
+      <p class="hint">Основание: Автоматическая проверка 16.11.2026 09:00: https://library.university.example/</p>
+      <form method="post" action="#" data-demo>
+        <label class="sr" for="body-35">Текст черновика</label>
+        <textarea id="body-35" name="body" rows="7">1. Новая проблема: library.university.example: сертификат истекает через 5 дн.
+Сертификат действует до 22.11.2026 00:00. После этого сайт перестанет открываться.
+Что сделать: Let&#39;s Encrypt обычно продлевает сертификат за 30 дней до конца. Если осталось меньше двух недель, а он не обновился, автопродление, скорее всего, сломано: проверьте `certbot renew --dry-run` сейчас, пока сайт работает.</textarea>
+        <label for="comment-35">Комментарий к решению <small>необязательно</small></label>
+        <input id="comment-35" name="comment" maxlength="1000">
+        <div class="row"><button class="gold" name="action" value="approve">Утвердить</button>
+          <button class="ghost" name="action" value="reject">Отклонить</button></div>
+      </form>
+    </li>
+    <li id="draft-36" class="pending">
+      <h3>courses.university.example: отвечает медленно</h3>
+      <p class="meta">Поручение · Кому: Центр онлайн-обучения · <em class="pill pending">Ждёт решения</em></p>
+      <p class="hint">Основание: Автоматическая проверка 16.11.2026 09:00: https://courses.university.example/</p>
+      <form method="post" action="#" data-demo>
+        <label class="sr" for="body-36">Текст черновика</label>
+        <textarea id="body-36" name="body" rows="4">1. Новая проблема: courses.university.example: отвечает медленно
+Ответ занял 9.4 с (порог 6 с).
+Что сделать: Проверьте нагрузку на сервер и скорость приложения.</textarea>
+        <label for="comment-36">Комментарий к решению <small>необязательно</small></label>
+        <input id="comment-36" name="comment" maxlength="1000">
+        <div class="row"><button class="gold" name="action" value="approve">Утвердить</button>
+          <button class="ghost" name="action" value="reject">Отклонить</button></div>
+      </form>
+    </li>
+    <li id="draft-37" class="pending">
+      <h3>survey.university.example: сервис работает без шифрования (HTTP)</h3>
+      <p class="meta">Поручение · Кому: Отдел качества · <em class="pill pending">Ждёт решения</em></p>
+      <p class="hint">Основание: Автоматическая проверка 16.11.2026 09:00: http://survey.university.example/</p>
+      <form method="post" action="#" data-demo>
+        <label class="sr" for="body-37">Текст черновика</label>
+        <textarea id="body-37" name="body" rows="7">1. Новая проблема: survey.university.example: сервис работает без шифрования (HTTP)
+http://survey.university.example/ открывается только по HTTP. Данные, включая логины и пароли, передаются открытым текстом, браузер помечает страницу как «Не защищено».
+Что сделать: Опубликуйте сервис на домене вуза (например, library.&lt;домен вуза&gt;) с сертификатом и перенаправлением с HTTP на HTTPS.</textarea>
+        <label for="comment-37">Комментарий к решению <small>необязательно</small></label>
+        <input id="comment-37" name="comment" maxlength="1000">
+        <div class="row"><button class="gold" name="action" value="approve">Утвердить</button>
+          <button class="ghost" name="action" value="reject">Отклонить</button></div>
+      </form>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>Все адреса</h2>
+<p class="hint">Проверка 16.11.2026 09:00</p>  <div class="scroll" tabindex="0" role="region" aria-label="Все адреса">
+    <table>
+      <thead><tr><th scope="col">Сервис</th><th scope="col">Адрес</th><th scope="col">Состояние</th><th scope="col">Сертификат до</th><th scope="col">Ответ, с</th><th scope="col">Ответственный</th></tr></thead>
+      <tbody><tr><td>Основной сайт</td><td>https://university.example/</td><td>в порядке</td><td>19.01.2027</td><td class="n">0,8</td><td>IT-отдел</td></tr><tr><td>Приёмная комиссия</td><td>https://apply.university.example/</td><td>не работает</td><td>16.11.2026</td><td>—</td><td>IT-отдел</td></tr><tr><td>Электронный журнал</td><td>https://journal.university.example/</td><td>не работает</td><td>27.12.2026</td><td class="n">0,3</td><td>Поддержка АИС</td></tr><tr><td>Библиотека</td><td>https://library.university.example/</td><td>серьёзная проблема</td><td>22.11.2026</td><td class="n">1,2</td><td>Библиотека</td></tr><tr><td>Онлайн-курсы</td><td>https://courses.university.example/</td><td>требует внимания</td><td>12.01.2027</td><td class="n">9,4</td><td>Центр онлайн-обучения</td></tr><tr><td>Почта сотрудников</td><td>https://mail.university.example/</td><td>в порядке</td><td>24.12.2026</td><td class="n">0,6</td><td>IT-отдел</td></tr><tr><td>Научный журнал</td><td>https://vestnik.university.example/</td><td>в порядке</td><td>27.01.2027</td><td class="n">1</td><td>Отдел науки</td></tr><tr><td>Анкеты студентов</td><td>http://survey.university.example/</td><td>требует внимания</td><td>нет</td><td class="n">0,5</td><td>Отдел качества</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Файлы</h2>
+  <ul class="downloads"><li>
+<a href="files/site_watchdog/%D0%A1%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D0%B5%20%D1%81%D0%B0%D0%B9%D1%82%D0%BE%D0%B2.xlsx" download>Состояние сайтов.xlsx</a></li></ul>
+</section>
+<section class="notes">
+  <h2>О чём помнить</h2>
+  <ul><li>Восстановлено с прошлой проверки: mail.university.example: сервер не отвечает.</li><li>Агент только читает: на сайтах и серверах он ничего не меняет.</li><li>Если сертификат не прошёл проверку, страницы этого адреса не запрашиваются.</li><li>ИИ выключен: расчёты и сверки выполнены правилами, без языковой модели.</li></ul>
+</section>
+<details class="more"><summary>Как устроен этот агент</summary><section class="about">
+  <h2>Зачем</h2>
+  <p>О сбое сайта или истёкшем сертификате вузы часто узнают от посетителей, а не от своих систем.</p>
+  <h2>Как работает</h2>
+  <ol class="steps">
+    <li><b>Когда:</b> Сам, каждый час по списку адресов</li>
+<li>Проверяет DNS, соединение, сертификат, ответ сервера и скорость</li><li>Определяет причину и пишет, что именно сделать</li><li>Сравнивает с прошлой проверкой: новое, не исправленное, восстановленное</li><li>Готовит поручение ответственному, не повторяя его каждый час</li>  </ol>
+  <h2>Что на выходе</h2>
+  <ul><li>Состояние всех адресов</li><li>Сроки сертификатов</li><li>Поручения ответственным</li><li>Отчёт XLSX</li></ul>
+  <dl class="facts">
+    <dt>Кто ведёт</dt><dd>IT-отдел</dd>
+    <dt>Что решает человек</dt><dd class="human">IT-отдел решает, что и когда чинить. Агент ничего не меняет на серверах.</dd>
+    <dt>Где помогает ИИ</dt><dd>Проверкам не нужен. В недельном обходе страниц ИИ ищет устаревшие и противоречивые тексты.</dd>
+    <dt>Какие данные</dt><dd>Внутренние: служебные документы вуза без общего доступа. Внешняя модель запрещена в коде, разрешена только локальная</dd>
+    <dt>Для юриста</dt><dd><a href="files/site_watchdog/passport.docx" download>Паспорт ИИ-системы, проект (DOCX)</a></dd>
+    <dt>Похожее решение</dt><dd><a href="https://status.huit.harvard.edu/" rel="noopener noreferrer">Гарвардский университет (США): страница состояния систем</a>. Открытая страница: какие системы работают, где сбой и какие работы запланированы. Измеренный эффект не опубликован.</dd>
+  </dl>
+</section>
+</details></main>
+<footer class="foot">Агент готовит. Решает сотрудник университета. Это инициативный проект, а не официальная страница вуза.</footer>
+<script src="static/demo.js"></script></body>
+</html>

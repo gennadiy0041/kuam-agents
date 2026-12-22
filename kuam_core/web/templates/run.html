@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts with context %}
+{% block title %}{{ m.name_ru }}: результат — агенты КУАМ{% endblock %}
+{% block head %}{% if run.status == 'running' %}<meta http-equiv="refresh" content="2">{% endif %}{% endblock %}
+{% block main %}
+{{ parts.heading(m) }}
+{% if not static %}
+<p class="runline">Запуск {{ run.started | when }} · {{ run.user }} · <em class="pill {{ run.status }}">{{ STATUS[run.status] }}</em>{% if run.demo %} · вымышленные данные{% endif %}
+  · <a href="{{ u('agent', m.key) }}">запустить ещё раз</a></p>
+{% endif %}
+{% if run.status == 'running' %}
+<p class="working" role="status">Агент работает. Страница обновится сама.</p>
+{% elif run.status == 'failed' %}
+<p class="alert" role="alert">{{ run.error }}</p>
+{% elif r %}
+<p class="summary">{{ r.summary }}</p>
+{{ parts.metrics(r.metrics) }}
+{{ parts.charts(r.charts) }}
+{{ parts.dialogs(r.dialogs) }}
+{{ parts.findings(r.findings) }}
+{{ parts.drafts(drafts) }}
+{{ parts.tables(r.tables) }}
+{% if r.files %}
+<section>
+  <h2>Файлы</h2>
+  <ul class="downloads">{% for f in r.files %}<li>
+    {% set closed = f in (r.restricted or []) %}
+    {% if closed and not static and not user.confidential %}{{ f }}{% else %}<a href="{{ u('file', m.key if static else run.id, f) }}" download>{{ f }}</a>{% endif %}
+    {% if closed %} <small>закрытый: только для уполномоченного сотрудника</small>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if r.notes %}
+<section class="notes">
+  <h2>О чём помнить</h2>
+  <ul>{% for n in r.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
+{% if static %}<details class="more"><summary>Как устроен этот агент</summary>{{ parts.about(m) }}</details>{% endif %}
+{% if not static and run.status != 'running' %}
+<form method="post" action="/runs/{{ run.id }}/delete" class="danger">
+  <button class="ghost">Удалить запуск и загруженные файлы</button>
+</form>
+{% endif %}
+{% endblock %}
+{% block script %}{% if static %}<script src="{{ u('static', 'demo.js') }}"></script>{% endif %}{% endblock %}

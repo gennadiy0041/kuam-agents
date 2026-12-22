@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Журнал — агенты КУАМ{% endblock %}
+{% block main %}
+<section class="intro">
+  <h1>Журнал действий</h1>
+  {% if broken %}<p class="alert" role="alert">Запись № {{ broken }} изменена или удалена вручную. Сверьте журнал с резервной копией.</p>
+  {% else %}<p>Записи связаны между собой контрольными суммами. Проверка пройдена: ни одна запись не изменена.</p>{% endif %}
+</section>
+<div class="scroll" tabindex="0" role="region" aria-label="Журнал">
+<table>
+  <thead><tr><th scope="col">№</th><th scope="col">Когда</th><th scope="col">Кто</th><th scope="col">Что</th><th scope="col">Агент</th><th scope="col">Подробности</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td class="n">{{ r.id }}</td><td>{{ r.at | when }}</td><td>{{ r.user }}</td><td>{{ events.get(r.event, r.event) }}</td><td>{{ r.agent }}</td><td>{{ r.data | details }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

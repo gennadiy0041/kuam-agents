@@ -1,0 +1,146 @@
+{% macro heading(m) %}
+<header class="title">
+  <p class="crumb"><a href="{{ u('home') }}">Агенты</a></p>
+  <h1><span class="num">{{ '%02d' % m.order }}</span> {{ m.name_ru }}</h1>
+  <p class="kk" lang="kk">{{ m.name_kk }}</p>
+  <p class="lead">{{ m.tagline }}</p>
+</header>
+{% endmacro %}
+
+{% macro about(m) %}
+<section class="about">
+  <h2>Зачем</h2>
+  <p>{{ m.problem }}</p>
+  <h2>Как работает</h2>
+  <ol class="steps">
+    <li><b>Когда:</b> {{ m.trigger }}</li>
+    {% for s in m.steps %}<li>{{ s }}</li>{% endfor %}
+  </ol>
+  <h2>Что на выходе</h2>
+  <ul>{% for o in m.outputs %}<li>{{ o }}</li>{% endfor %}</ul>
+  <dl class="facts">
+    <dt>Кто ведёт</dt><dd>{{ m.owner }}</dd>
+    <dt>Что решает человек</dt><dd class="human">{{ m.human_decision }}</dd>
+    <dt>Где помогает ИИ</dt><dd>{{ m.ai_role }}</dd>
+    <dt>Какие данные</dt><dd>{{ DATA[m.data] | capitalize }}{% if m.data != 'open' %}. Внешняя модель запрещена в коде, разрешена только локальная{% endif %}</dd>
+    <dt>Для юриста</dt><dd><a href="{{ u('passport', m.key) }}" download>Паспорт ИИ-системы, проект (DOCX)</a></dd>
+    <dt>Похожее решение</dt><dd>{% if m.analog_url %}<a href="{{ m.analog_url }}" rel="noopener noreferrer">{{ m.analog }}</a>{% else %}{{ m.analog }}{% endif %}{% if m.analog_result %}. {{ m.analog_result }}{% endif %}</dd>
+  </dl>
+</section>
+{% endmacro %}
+
+{% macro metrics(items) %}
+{% if items %}
+<dl class="metrics">
+  {% for x in items %}<div class="{{ x.tone }}"><dt>{{ x.label }}</dt><dd>{{ x.value }}</dd>{% if x.note %}<p>{{ x.note }}</p>{% endif %}</div>{% endfor %}
+</dl>
+{% endif %}
+{% endmacro %}
+
+{% macro findings(items) %}
+{% if items %}
+<section>
+  <h2>Что найдено</h2>
+  <ul class="findings">
+    {% for f in items %}
+    {% set is_wrong = wrong and loop.index0 in wrong %}
+    <li id="finding-{{ loop.index0 }}" class="{{ 'wrong' if is_wrong else f.severity }}">
+      <h3><em class="pill sev">{{ SEVERITY[f.severity] }}</em> {{ f.title }}</h3>
+      <p>{{ f.detail }}</p>
+      <dl>
+        <dt>Основание</dt><dd>{{ f.evidence }}</dd>
+        <dt>Источник</dt><dd>{{ f.source }}</dd>
+        <dt>Предложение</dt><dd>{{ f.action }}</dd>
+        {% if f.owner %}<dt>Кому</dt><dd>{{ f.owner }}</dd>{% endif %}
+      </dl>
+      {% if not static %}
+      <form method="post" action="/runs/{{ run.id }}/findings/{{ loop.index0 }}">
+        <input type="hidden" name="wrong" value="{{ 0 if is_wrong else 1 }}">
+        <button class="link">{{ 'Вернуть замечание' if is_wrong else 'Замечание неверно' }}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro charts(items) %}
+{% for c in items %}
+<section class="chart">
+  <h2>{{ c.title }}</h2>
+  <ul>
+    {% for b in c.bars %}
+    {% set width = (100 * b.value / c.maximum) if c.maximum else 0 %}
+    <li class="{{ b.tone }}"><span class="label">{{ b.label }}</span>
+      <span class="track"><span style="width:{{ '%.1f' % ([0, [100, width] | min] | max) }}%"></span></span>
+      <span class="val">{{ b.text or (b.value | cell) }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if c.note %}<p class="hint">{{ c.note }}</p>{% endif %}
+</section>
+{% endfor %}
+{% endmacro %}
+
+{% macro tables(items) %}
+{% for t in items %}
+<section>
+  <h2>{{ t.title }}</h2>
+  {% if t.note %}<p class="hint">{{ t.note }}</p>{% endif %}
+  {% if t.rows %}
+  <div class="scroll" tabindex="0" role="region" aria-label="{{ t.title }}">
+    <table>
+      <thead><tr>{% for c in t.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in t.rows[:ROWS] %}<tr>{% for v in row %}<td{% if v is number %} class="n"{% endif %}>{{ v | cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% if t.rows | length > ROWS %}<p class="hint">Показаны первые {{ ROWS }} из {{ t.rows | length }} строк. Полный список в файле.</p>{% endif %}
+  {% else %}<p>Строк нет.</p>{% endif %}
+</section>
+{% endfor %}
+{% endmacro %}
+
+{% macro dialogs(items) %}
+{% for d in items %}
+<section>
+  <h2>{{ d.title }}</h2>
+  <ol class="chat">
+    {% for t in d.turns %}
+    <li class="{{ t.who }}"><p>{{ t.text }}</p>{% if t.source %}<small>{{ t.source }}</small>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% endmacro %}
+
+{% macro drafts(items) %}
+{% if items %}
+<section id="drafts">
+  <h2>Ждёт решения сотрудника</h2>
+  <p class="hint">Агент сам ничего не отправляет. Поправьте текст, утвердите или отклоните: решение сохранится в журнале.</p>
+  <ul class="drafts">
+    {% for d in items %}
+    <li id="draft-{{ d.id }}" class="{{ d.status }}">
+      <h3>{{ d.title }}</h3>
+      <p class="meta">{{ KINDS[d.kind] }} · Кому: {{ d.addressee }} · <em class="pill {{ d.status }}">{{ DRAFT_STATUS[d.status] }}</em></p>
+      <p class="hint">Основание: {{ d.basis }}</p>
+      {% if d.status == 'pending' %}
+      <form method="post" action="{{ '#' if static else '/drafts/%d' % d.id }}" {% if static %}data-demo{% endif %}>
+        <label class="sr" for="body-{{ d.id }}">Текст черновика</label>
+        <textarea id="body-{{ d.id }}" name="body" rows="{{ [3, [12, (d.body | length // 90) + d.body.count('\n') + 1] | min] | max }}">{{ d.body }}</textarea>
+        <label for="comment-{{ d.id }}">Комментарий к решению <small>необязательно</small></label>
+        <input id="comment-{{ d.id }}" name="comment" maxlength="1000">
+        <div class="row"><button class="gold" name="action" value="approve">Утвердить</button>
+          <button class="ghost" name="action" value="reject">Отклонить</button></div>
+      </form>
+      {% else %}
+      <pre>{{ d.final_body or d.body }}</pre>
+      <p class="hint">{{ d.user }}, {{ d.decided | when }}{% if d.comment %}. Комментарий: {{ d.comment }}{% endif %}{% if d.status == 'approved' %} · <a href="{{ u('draft', d.id) }}" download>скачать текст в DOCX</a>{% endif %}</p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}

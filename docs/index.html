@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8 ИИ-агентов для КУАМ — презентация</title>
+<meta name="description" content="Агенты проверяют документы, сроки и данные университета и готовят черновики. Решает сотрудник.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B6E82'/%3E%3Cpath d='M5 23 12 10l5 8 3-4 7 9z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="demo/static/deck.css">
+</head>
+<body>
+<main id="deck">
+
+<section class="slide cover" id="s1">
+  <div>
+    <p class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 12 8l7 11 4-5 7 12z"/></svg>
+      Для Кокшетауского университета имени Абая Мырзахметова</p>
+    <h1>8 ИИ-агентов для&nbsp;КУАМ</h1>
+    <p class="big">Проверяют документы, сроки и данные до того, как это сделает комиссия. Готовят черновик, а решает сотрудник.</p>
+    <p class="note">Инициативный проект. Это не официальная страница университета, все данные в показе вымышлены.</p>
+    <p class="go"><a class="button" href="demo/index.html">Открыть демонстрацию</a> <a href="https://github.com/gennadiy0041/kuam-agents">Код на GitHub</a></p>
+  </div>
+  <ol class="register">
+    <li><a href="#program_precheck"><b>1</b><span>Предпроверка образовательных программ</span><i>Находит расхождения в программе, учебном плане и силлабусах до подачи в Реестр</i></a></li>
+    <li><a href="#license_margin"><b>2</b><span>Запас по лицензионным требованиям</span><i>Показывает по каждому направлению, сколько специалистов нужно и к какой дате</i></a></li>
+    <li><a href="#book_coverage"><b>3</b><span>Карта книгообеспеченности</span><i>Сверяет литературу силлабусов с фондом и готовит лист закупки</i></a></li>
+    <li><a href="#assignment_control"><b>4</b><span>Контроль поручений ректората</span><i>Превращает протокол в реестр поручений со сроками и готовит сводку на одну страницу</i></a></li>
+    <li><a href="#student_voice"><b>5</b><span>Голос студента</span><i>Собирает темы из анкет на двух языках и показывает, по каким из них ещё нет решения</i></a></li>
+    <li><a href="#enrollment_navigator"><b>6</b><span>Навигатор зачисления</span><i>Показывает, какой шаг не закрыт у заявки, и готовит сообщение на двух языках</i></a></li>
+    <li><a href="#science_profile"><b>7</b><span>Научный профиль университета</span><i>Собирает публикации из открытых баз и готовит заявки на исправление аффилиации</i></a></li>
+    <li><a href="#site_watchdog"><b>8</b><span>Сторож сайтов</span><i>Следит, чтобы сайты и сервисы вуза открывались, и предупреждает до истечения сертификата</i></a></li>
+  </ol>
+</section>
+
+<section class="slide" id="why">
+  <h2>Почему сейчас</h2>
+  <div class="reasons">
+    <article>
+      <h3>Проверяющие переходят на ИИ</h3>
+      <p>Комитет по обеспечению качества планирует сверять программы, учебные планы и сведения о преподавателях в ЕПВО с помощью ИИ. Те же расхождения можно увидеть у себя раньше.</p>
+      <p class="src"><a href="https://www.gov.kz/uploads/2026/1/19/a343265e31324ca08e1e109179e42805_original.532057.pdf" rel="noopener noreferrer">Презентация Комитета, 16.01.2026</a>. Это план, дата запуска не названа.</p>
+    </article>
+    <article>
+      <h3>Казахстанские вузы уже начали</h3>
+      <p>Костанайский региональный университет использует агентов в офисе регистратора, отделах планирования учебного процесса и мониторинга качества. Карагандинский индустриальный университет открыл платформу с 12 агентами.</p>
+      <p class="src"><a href="https://ksu.edu.kz/ru/ai-sana/" rel="noopener noreferrer">Сайт КРУ</a>, <a href="https://tttu.edu.kz/page/ii-agenty?lang=en" rel="noopener noreferrer">сайт KarIU</a></p>
+    </article>
+    <article>
+      <h3>Есть измеренные примеры</h3>
+      <p>В Калифорнийском университете в Сан-Диего проверка договора занимает 11 минут вместо 120. В Университете штата Джорджия с помощником приёма учёбу начали на 3,3 процентного пункта больше поступивших.</p>
+      <p class="src"><a href="https://tritonai.ucsd.edu/use-cases/contract-review.html" rel="noopener noreferrer">UC San Diego</a>, данные вуза; <a href="https://www.brookings.edu/articles/freezing-summer-melt-in-its-tracks-increasing-college-enrollment-with-ai/" rel="noopener noreferrer">Brookings</a>, эксперимент</p>
+    </article>
+  </div>
+</section>
+
+<section class="slide" id="how">
+  <h2>Каждый агент работает по одной схеме</h2>
+  <ol class="flow">
+    <li><b>Подразделение кладёт файл</b><span>Обычная выгрузка Excel, Word или PDF. Доступ к Univer, Platonus и другим системам не нужен.</span></li>
+    <li><b>Агент проверяет</b><span>Считает, сверяет, ищет сроки и пробелы. Правила и нормы лежат в таблице, её правит сотрудник.</span></li>
+    <li><b>Показывает основание</b><span>У каждого вывода есть файл, строка и расчёт. Неверное замечание можно отметить одной кнопкой.</span></li>
+    <li class="human"><b>Решает человек</b><span>Агент готовит письмо, поручение или отчёт. Сотрудник правит, утверждает или отклоняет, решение остаётся в журнале.</span></li>
+  </ol>
+  <p class="aside">Агент замечает новый файл сам и работает без нажатия кнопок. Расчёты выполняются правилами и не зависят от языковой модели, поэтому результат одинаков при каждом запуске.</p>
+</section>
+
+<section class="slide agent" id="program_precheck">
+  <div class="text">
+    <h2><span>1</span> Предпроверка образовательных программ</h2>
+    <p class="kk" lang="kk">Білім беру бағдарламаларын алдын ала тексеру</p>
+    <p class="lead">Находит расхождения в программе, учебном плане и силлабусах до подачи в Реестр.</p>
+    <p class="problem">Стандарты высшего образования меняются, и программы, планы и силлабусы приводят к новой редакции. Паспорт, план и силлабусы готовят разные люди, и числа в них расходятся. Удобнее увидеть это заранее и спокойно исправить.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Методический отдел и Академический комитет</dd>
+      <dt>Нужно дать</dt><dd>Паспорт программы; Рабочий учебный план</dd>
+      <dt class="gold">Решает человек</dt><dd>Методист отмечает каждое замечание: верно, неверно или не относится. Документы исправляет автор, программу утверждает Академический комитет.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://www.uni-kassel.de/uni/en/aktuelles-aus-der-universitaet/sitemap-detail-news/2026/11/12/universitaet-kassel-stellt-erste-open-source-ki-tools-fuer-hochschulverwaltungen-zur-verfuegung-exportkontrolle-und-studiengangsentwicklung.html" rel="noopener noreferrer">Кассельский университет (Германия): открытый ИИ-помощник для разработки образовательных программ</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Проверены паспорт, план и 6 силлабусов. Расхождений по правилу — 7, проверить человеку — 3. Кредитов в плане: 238 из 240.</p>
+    <ul class="metrics"><li class="warn"><b>238</b><span>Кредиты в плане</span></li><li class="warn"><b>7</b><span>Расхождения по правилу</span></li><li class="neutral"><b>3</b><span>Проверить человеку</span></li><li class="neutral"><b>6</b><span>Силлабусы</span></li></ul>
+    <div class="chart"><h3>Сколько дисциплин формируют каждый результат обучения</h3><ul>
+<li class="neutral"><span>РО1</span><i><u style="width:33.3%"></u></i><b>5</b></li><li class="neutral"><span>РО2</span><i><u style="width:53.3%"></u></i><b>8</b></li><li class="neutral"><span>РО3</span><i><u style="width:33.3%"></u></i><b>5</b></li><li class="neutral"><span>РО4</span><i><u style="width:100.0%"></u></i><b>15</b></li><li class="neutral"><span>РО5</span><i><u style="width:40.0%"></u></i><b>6</b></li><li class="bad"><span>РО7</span><i><u style="width:0.0%"></u></i><b>0</b></li>    </ul></div>
+    <ul class="found"><li class="high"><b>Кредитов меньше, чем требует норма</b><span>238 из 240, не хватает 2; в паспорте указано 240</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> Проверить и исправить до подачи: учебный план</p>    <p class="open"><a href="demo/program_precheck.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="license_margin">
+  <div class="text">
+    <h2><span>2</span> Запас по лицензионным требованиям</h2>
+    <p class="kk" lang="kk">Лицензиялық талаптар бойынша қор</p>
+    <p class="lead">Показывает по каждому направлению, сколько специалистов нужно и к какой дате.</p>
+    <p class="problem">Доля штатных преподавателей со степенью — лицензионное требование для каждого направления. С 16 февраля 2027 года порог для педагогических направлений бакалавриата растёт с 50 до 60 %, вузам с действующей лицензией даётся 12 месяцев. Посчитанный заранее запас помогает спокойно спланировать приём, обучение и докторантуру.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Департамент по академическим вопросам</dd>
+      <dt>Нужно дать</dt><dd>Преподаватели по направлениям</dd>
+      <dt class="gold">Решает человек</dt><dd>Пороги и порядок подсчёта подтверждает юрист. О приёме, обучении и других кадровых шагах решает руководство.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://ksu.edu.kz/ru/ai-sana/" rel="noopener noreferrer">Костанайский региональный университет им. Ахмет Байтұрсынұлы: Academic Workload AI</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">К порогам, действующим с 16.02.2027, не хватает 3 штатных преподавателей со степенью в 1 из 4 направлений: Педагогика и психология, бакалавриат — 55 % при пороге 60 %. Срок для вуза с действующей лицензией — до 16.02.2028. Не учтено: 2 спорные строки.</p>
+    <ul class="metrics"><li class="good"><b>0</b><span>Ниже порога сейчас</span></li><li class="warn"><b>1</b><span>Ниже порога с 16.02.2027</span></li><li class="warn"><b>3</b><span>Не хватает специалистов</span></li><li class="warn"><b>2</b><span>Без запаса</span></li></ul>
+    <div class="chart"><h3>Доля штатных со степенью и порог</h3><ul>
+<li class="warn"><span>Педагогика и психология, бакалавриат</span><i><u style="width:55.0%"></u></i><b>55 %, порог 50 % → 60 %</b></li><li class="warn"><span>6B061 Информационно-коммуникационные…</span><i><u style="width:33.3%"></u></i><b>33,33 %, порог 30 %</b></li><li class="warn"><span>Право, бакалавриат</span><i><u style="width:50.0%"></u></i><b>50 %, порог 50 %</b></li><li class="good"><span>Бизнес и управление, магистратура</span><i><u style="width:81.8%"></u></i><b>81,82 %, порог 70 %</b></li>    </ul></div>
+    <ul class="found"><li class="medium"><b>Педагогика и психология, бакалавриат: не хватает штатных со степенью — 3</b><span>доля 11 / 20 = 55 %; порог 60 %; если добавить 3: (11 + 3) / (20 + 3) = 60,87 %; если 2: (11 + 2) / (20 + 2) = 59,09 %, мало</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> План мер по направлениям</p>    <p class="open"><a href="demo/license_margin.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="book_coverage">
+  <div class="text">
+    <h2><span>3</span> Карта книгообеспеченности</h2>
+    <p class="kk" lang="kk">Кітаппен қамтамасыз ету картасы</p>
+    <p class="lead">Сверяет литературу силлабусов с фондом и готовит лист закупки.</p>
+    <p class="problem">Карту обеспеченности дисциплин литературой составляют вручную: сотни записей из силлабусов ищут в каталоге по одной. Агент готовит черновик карты и лист закупки по языкам обучения.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Библиотека и методический отдел</dd>
+      <dt>Нужно дать</dt><dd>Силлабусы; Готовый список литературы; Выгрузка фонда</dd>
+      <dt class="gold">Решает человек</dt><dd>Библиотекарь подтверждает сомнительные пары, методический отдел утверждает карту. О закупке и бюджете решает вуз.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://tttu.edu.kz/page/ii-agenty?lang=en" rel="noopener noreferrer">Карагандинский индустриальный университет: библиотечный ИИ-помощник</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Литературой на языке обучения обеспечено 9 из 10 дисциплин (90 %), по приказу нужно 100 %. К закупке: 346 экземпляров, из них 126 — аналоги на языке обучения. На проверке у библиотекаря: 15 пар книг.</p>
+    <ul class="metrics"><li class="bad"><b>9 из 10</b><span>Дисциплин обеспечено</span></li><li class="neutral"><b>31 из 58</b><span>Записей с доступной книгой</span></li><li class="warn"><b>15</b><span>Пар на проверку</span></li><li class="neutral"><b>346</b><span>Купить экземпляров</span></li></ul>
+    <div class="chart"><h3>Сколько книг из силлабуса доступно на языке обучения</h3><ul>
+<li class="bad"><span>Микроэкономика, казахский</span><i><u style="width:0.0%"></u></i><b>0 из 6</b></li><li class="neutral"><span>Деректер базасы, казахский</span><i><u style="width:33.0%"></u></i><b>2 из 6</b></li><li class="neutral"><span>Программирование, русский</span><i><u style="width:50.0%"></u></i><b>3 из 6</b></li><li class="neutral"><span>Микроэкономика, русский</span><i><u style="width:50.0%"></u></i><b>3 из 6</b></li><li class="neutral"><span>Бухгалтерлік есеп, казахский</span><i><u style="width:50.0%"></u></i><b>3 из 6</b></li><li class="neutral"><span>Бағдарламалау, казахский</span><i><u style="width:60.0%"></u></i><b>3 из 5</b></li>    </ul></div>
+    <ul class="found"><li class="high"><b>«Микроэкономика», казахский: не хватает основной литературы</b><span>«Эскизов Л.М. Микроэкономика: учебник для вузов. – Алматы: Эконом, 2020. – 410 с.» — нет на языке обучения; «Testman A. Microeconomics: Theory and…</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> Заявка на закупку литературы</p>    <p class="open"><a href="demo/book_coverage.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="assignment_control">
+  <div class="text">
+    <h2><span>4</span> Контроль поручений ректората</h2>
+    <p class="kk" lang="kk">Ректорат тапсырмаларын бақылау</p>
+    <p class="lead">Превращает протокол в реестр поручений со сроками и готовит сводку на одну страницу.</p>
+    <p class="problem">Поручения совещаний записаны в протоколах. Чтобы следить за сроками, их вручную переносят в реестр, считают даты и собирают сводку. Единый реестр избавляет от повторного ввода.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Канцелярия</dd>
+      <dt>Нужно дать</dt><dd>Протокол или лист решений; либо Действующий реестр</dd>
+      <dt class="gold">Решает человек</dt><dd>Секретарь подтверждает записи, сам отправляет напоминания и отмечает исполнение. Срок переносит руководитель.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://tritonai.ucsd.edu/training-resources/tritongpt/assistants.html" rel="noopener noreferrer">Калифорнийский университет в Сан-Диего: TritonGPT, помощник Expert Notetaker</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Из протокола № 3 извлечено 12 поручений: полных 9, нужно уточнить 3. На контроле 16 поручений: срок прошёл у 2, срок близко у 3.</p>
+    <ul class="metrics"><li class="neutral"><b>16</b><span>На контроле</span></li><li class="bad"><b>2</b><span>Срок прошёл</span></li><li class="warn"><b>3</b><span>Срок близко</span></li><li class="warn"><b>3</b><span>Нужно уточнить</span></li></ul>
+    <div class="chart"><h3>Состояние поручений</h3><ul>
+<li class="bad"><span>Срок прошёл</span><i><u style="width:20.0%"></u></i><b>2</b></li><li class="warn"><span>Срок близко</span><i><u style="width:30.0%"></u></i><b>3</b></li><li class="warn"><span>Без срока</span><i><u style="width:10.0%"></u></i><b>1</b></li><li class="neutral"><span>В работе</span><i><u style="width:100.0%"></u></i><b>10</b></li><li class="warn"><span>Исполнено, нет подтверждения</span><i><u style="width:10.0%"></u></i><b>1</b></li><li class="good"><span>Исполнено, подтверждено</span><i><u style="width:40.0%"></u></i><b>4</b></li>    </ul></div>
+    <ul class="found"><li class="high"><b>Срок прошёл: Утвердить график пересдач зимней сессии</b><span>Срок 15.01.2027, сегодня 18.01.2027, статус «в работе»</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> Внести в реестр 9 поручений</p>    <p class="open"><a href="demo/assignment_control.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="student_voice">
+  <div class="text">
+    <h2><span>5</span> Голос студента</h2>
+    <p class="kk" lang="kk">Студент үні</p>
+    <p class="lead">Собирает темы из анкет на двух языках и показывает, по каким из них ещё нет решения.</p>
+    <p class="problem">Открытые ответы в опросах студентов обычно читают вручную. Общие темы видны поздно, а студенты не узнают, что изменилось благодаря их ответам.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Отдел качества и комиссии факультетов</dd>
+      <dt>Нужно дать</dt><dd>Анкеты студентов</dd>
+      <dt class="gold">Решает человек</dt><dd>Комиссия проверяет темы и цитаты. Руководство решает, что сделать. Страницу публикует ответственный сотрудник.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://itinnovation.bham.ac.uk/using-ai-to-improve-the-reporting-of-national-student-survey-nss-responses/" rel="noopener noreferrer">Бирмингемский университет (Великобритания): разбор комментариев национального опроса студентов</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Анкет: 400. Найдено тем: 7, чаще всего пишут о теме «Расписание» (65 студентов). Решения пока нет по темам: «Общежитие», «Обратная связь по заданиям», «Спортзал».</p>
+    <ul class="metrics"><li class="neutral"><b>400</b><span>Анкет</span></li><li class="warn"><b>3</b><span>Тем без решения</span></li><li class="neutral"><b>9 %</b><span>Ответов не распознано</span></li><li class="bad"><b>2</b><span>В закрытом списке</span></li></ul>
+    <div class="chart"><h3>О чём пишут студенты</h3><ul>
+<li class="neutral"><span>Расписание</span><i><u style="width:100.0%"></u></i><b>65 · 17 %</b></li><li class="warn"><span>Общежитие</span><i><u style="width:90.8%"></u></i><b>59 · 15 %</b></li><li class="neutral"><span>Интернет и Wi-Fi</span><i><u style="width:89.2%"></u></i><b>58 · 15 %</b></li><li class="neutral"><span>Столовая</span><i><u style="width:83.1%"></u></i><b>54 · 14 %</b></li><li class="warn"><span>Обратная связь по заданиям</span><i><u style="width:64.6%"></u></i><b>42 · 11 %</b></li><li class="warn"><span>Спортзал</span><i><u style="width:35.4%"></u></i><b>23 · 6 %</b></li>    </ul></div>
+    <ul class="found"><li class="high"><b>Передать уполномоченному сотруднику: 2 ответа</b><span>Сработали признаки. Угроза безопасности: 1; жалоба на сотрудника: 1</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> Прочитать ответы из закрытого списка</p>    <p class="open"><a href="demo/student_voice.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="enrollment_navigator">
+  <div class="text">
+    <h2><span>6</span> Навигатор зачисления</h2>
+    <p class="kk" lang="kk">Оқуға қабылдау навигаторы</p>
+    <p class="lead">Показывает, какой шаг не закрыт у заявки, и готовит сообщение на двух языках.</p>
+    <p class="problem">Между заявкой и зачислением несколько шагов: документы, договор, оплата. Сведения о них лежат в разных выгрузках, и оператору трудно увидеть, кому помочь сегодня, пока срок не прошёл.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Call-центр и приёмная комиссия</dd>
+      <dt>Нужно дать</dt><dd>Заявки; Выполненные шаги</dd>
+      <dt class="gold">Решает человек</dt><dd>Оператор проверяет и отправляет сообщение сам, решает, звонить или нет. Решение о приёме принимает вуз по своим правилам.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://www.brookings.edu/articles/freezing-summer-melt-in-its-tracks-increasing-college-enrollment-with-ai/" rel="noopener noreferrer">Университет штата Джорджия (США): помощник поступающих Pounce</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Незавершённых заявок: 209 из 300. Сегодня стоит помочь по 100 заявкам. Чаще всего не закрыт шаг «Договор»: 43 из 209.</p>
+    <ul class="metrics"><li class="neutral"><b>209</b><span>Не завершены</span></li><li class="warn"><b>30</b><span>В списке на сегодня</span></li><li class="bad"><b>61</b><span>Срок близко или прошёл</span></li><li class="neutral"><b class="long">125 400 000 ₸</b><span>Справочная сумма</span></li></ul>
+    <div class="chart"><h3>Где сейчас заявки</h3><ul>
+<li class="neutral"><span>Новая заявка</span><i><u style="width:1.7%"></u></i><b>2</b></li><li class="neutral"><span>Документы</span><i><u style="width:100.0%"></u></i><b>120</b></li><li class="neutral"><span>Договор</span><i><u style="width:35.0%"></u></i><b>42</b></li><li class="neutral"><span>Оплата</span><i><u style="width:36.7%"></u></i><b>44</b></li><li class="neutral"><span>Перезвонить позже</span><i><u style="width:0.8%"></u></i><b>1</b></li><li class="good"><span>Зачислены</span><i><u style="width:60.8%"></u></i><b>73</b></li>    </ul></div>
+    <ul class="found"><li class="high"><b>Срок шага прошёл: 1 заявка</b><span>A-1002: «Заявление», 07.08.2027: срок прошёл 3 дня назад, ждёт 5 дней</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> Сертификат ЕНТ, казахский: 7 заявок</p>    <p class="open"><a href="demo/enrollment_navigator.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="science_profile">
+  <div class="text">
+    <h2><span>7</span> Научный профиль университета</h2>
+    <p class="kk" lang="kk">Университеттің ғылыми профилі</p>
+    <p class="lead">Собирает публикации из открытых баз и готовит заявки на исправление аффилиации.</p>
+    <p class="problem">Научные базы привязывают статьи к организациям автоматически и иногда ошибаются: в статье вуз указан, а в базе работа числится за другой организацией. Такие работы не видны в профиле вуза.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>Департамент науки</dd>
+      <dt>Нужно дать</dt><dd>Выгрузки из научных баз; Написания названия вуза</dd>
+      <dt class="gold">Решает человек</dt><dd>Автор подтверждает, что работа его. Заявки проверяет и отправляет Департамент науки. Официальное написание названия утверждает вуз.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://vivo.brown.edu/publications" rel="noopener noreferrer">Брауновский университет (США): Researchers@Brown, автор подтверждает публикации из баз</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Работ без повторов — 68. В 15 из них вуз указан в статье, но в базе стоит другая организация или пусто. Чтобы это исправить, хватит 6 обращений.</p>
+    <ul class="metrics"><li class="neutral"><b>68</b><span>Работ без повторов</span></li><li class="bad"><b>15</b><span>Исправить в базе</span></li><li class="good"><b>35</b><span>Привязаны верно</span></li><li class="warn"><b>3</b><span>Вопросов авторам</span></li></ul>
+    <div class="chart"><h3>Работы по состоянию привязки</h3><ul>
+<li class="good"><span>привязана верно</span><i><u style="width:100.0%"></u></i><b>35</b></li><li class="bad"><span>исправить в базе</span><i><u style="width:42.9%"></u></i><b>15</b></li><li class="warn"><span>вуза нет в статье</span><i><u style="width:14.3%"></u></i><b>5</b></li><li class="warn"><span>проверить вручную</span><i><u style="width:2.9%"></u></i><b>1</b></li><li class="neutral"><span>не проверено</span><i><u style="width:22.9%"></u></i><b>8</b></li><li class="warn"><span>ждёт ответа автора</span><i><u style="width:8.6%"></u></i><b>3</b></li>    </ul></div>
+    <ul class="found"><li class="medium"><b>OpenAlex: 4 работы у организации «Primer Institute of Technology»</b><span>строка из статьи: «Primer University, Model City, Kazakhstan»; в базе: «Primer Institute of Technology»; пример: https://openalex.org/W0000000003</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> Исправление привязки в базе OpenAlex: 15 работ</p>    <p class="open"><a href="demo/science_profile.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+<section class="slide agent" id="site_watchdog">
+  <div class="text">
+    <h2><span>8</span> Сторож сайтов</h2>
+    <p class="kk" lang="kk">Сайт күзетшісі</p>
+    <p class="lead">Следит, чтобы сайты и сервисы вуза открывались, и предупреждает до истечения сертификата.</p>
+    <p class="problem">О сбое сайта или истёкшем сертификате вузы часто узнают от посетителей, а не от своих систем.</p>
+    <dl>
+      <dt>Ведёт</dt><dd>IT-отдел</dd>
+      <dt>Нужно дать</dt><dd>Список адресов</dd>
+      <dt class="gold">Решает человек</dt><dd>IT-отдел решает, что и когда чинить. Агент ничего не меняет на серверах.</dd>
+      <dt>Похожее решение</dt><dd><a href="https://status.huit.harvard.edu/" rel="noopener noreferrer">Гарвардский университет (США): страница состояния систем</a></dd>
+    </dl>
+  </div>
+  <div class="screen">
+    <p class="bar">Результат показа на вымышленных данных</p>
+    <p class="sum">Проверено 8 адресов: работает без замечаний 3, не работает 2, требует внимания 3.</p>
+    <ul class="metrics"><li class="neutral"><b>3</b><span>Работает</span></li><li class="bad"><b>2</b><span>Не работает</span></li><li class="warn"><b>3</b><span>Требует внимания</span></li><li class="good"><b>1</b><span>Восстановлено</span></li></ul>
+    <div class="chart"><h3>Сколько дней осталось сертификатам</h3><ul>
+<li class="bad"><span>Приёмная комиссия</span><i><u style="width:0.0%"></u></i><b>истёк</b></li><li class="warn"><span>Библиотека</span><i><u style="width:5.6%"></u></i><b>5 дн.</b></li><li class="good"><span>Почта сотрудников</span><i><u style="width:41.1%"></u></i><b>37 дн.</b></li><li class="good"><span>Электронный журнал</span><i><u style="width:44.4%"></u></i><b>40 дн.</b></li><li class="good"><span>Онлайн-курсы</span><i><u style="width:62.2%"></u></i><b>56 дн.</b></li><li class="good"><span>Основной сайт</span><i><u style="width:70.0%"></u></i><b>63 дн.</b></li>    </ul></div>
+    <ul class="found"><li class="high"><b>apply.university.example: сертификат истёк — сайт закрыт для посетителей</b><span>издатель: Let&#39;s Encrypt (R11); владелец: apply.university.example; имена: apply.university.example; действует с: 18.08.2026 00:00; действует до:…</span></li></ul>
+<p class="decision"><span>Ждёт решения</span> apply.university.example: сертификат истёк — сайт закрыт для посетителей</p>    <p class="open"><a href="demo/site_watchdog.html">Открыть результат целиком</a></p>
+  </div>
+</section>
+
+<section class="slide" id="analogs">
+  <h2>У кого похожие решения уже работают</h2>
+  <div class="wide"><table>
+    <thead><tr><th scope="col">Наш агент</th><th scope="col">Университет</th><th scope="col">Что опубликовано о результате</th></tr></thead>
+    <tbody>
+    <tr><td>Предпроверка образовательных программ</td><td><a href="https://www.uni-kassel.de/uni/en/aktuelles-aus-der-universitaet/sitemap-detail-news/2026/11/12/universitaet-kassel-stellt-erste-open-source-ki-tools-fuer-hochschulverwaltungen-zur-verfuegung-exportkontrolle-und-studiengangsentwicklung.html" rel="noopener noreferrer">Кассельский университет (Германия): открытый ИИ-помощник для разработки образовательных программ</a></td><td>По данным вуза, отчёт с предложениями и матрица целей обучения готовы за 90 секунд, раньше на документ уходило несколько часов. Независимая оценка эффекта не опубликована.</td></tr>
+    <tr><td>Запас по лицензионным требованиям</td><td><a href="https://ksu.edu.kz/ru/ai-sana/" rel="noopener noreferrer">Костанайский региональный университет им. Ахмет Байтұрсынұлы: Academic Workload AI</a></td><td>Используется: готовит документы по нагрузке кафедр, отчёты по программам и остепенённости. Эффект в цифрах не опубликован</td></tr>
+    <tr><td>Карта книгообеспеченности</td><td><a href="https://tttu.edu.kz/page/ii-agenty?lang=en" rel="noopener noreferrer">Карагандинский индустриальный университет: библиотечный ИИ-помощник</a></td><td>Помощник считает обеспеченность литературой, отмечает нехватку и готовит заявку на закупку. Измеренный эффект не опубликован.</td></tr>
+    <tr><td>Контроль поручений ректората</td><td><a href="https://tritonai.ucsd.edu/training-resources/tritongpt/assistants.html" rel="noopener noreferrer">Калифорнийский университет в Сан-Диего: TritonGPT, помощник Expert Notetaker</a></td><td>Из расшифровки или заметок встречи помощник составляет перечень решений и таблицу поручений: задача, ответственный, срок, статус. Измеренный эффект не опубликован.</td></tr>
+    <tr><td>Голос студента</td><td><a href="https://itinnovation.bham.ac.uk/using-ai-to-improve-the-reporting-of-national-student-survey-nss-responses/" rel="noopener noreferrer">Бирмингемский университет (Великобритания): разбор комментариев национального опроса студентов</a></td><td>250 комментариев — менее чем за 2 минуты, сводка по всему опросу — менее чем за 2 дня. Это оценка самого вуза, 2024 год. Независимый замер не опубликован.</td></tr>
+    <tr><td>Навигатор зачисления</td><td><a href="https://www.brookings.edu/articles/freezing-summer-melt-in-its-tracks-increasing-college-enrollment-with-ai/" rel="noopener noreferrer">Университет штата Джорджия (США): помощник поступающих Pounce</a></td><td>Эксперимент со случайным отбором: среди тех, кто выбрал этот вуз, доля начавших учёбу выше на 3,3 процентного пункта.</td></tr>
+    <tr><td>Научный профиль университета</td><td><a href="https://vivo.brown.edu/publications" rel="noopener noreferrer">Брауновский университет (США): Researchers@Brown, автор подтверждает публикации из баз</a></td><td>Публикации раз в неделю собираются из PubMed и Web of Science, автор принимает запись или отмечает «это не моя публикация». Измеренный эффект не опубликован.</td></tr>
+    <tr><td>Сторож сайтов</td><td><a href="https://status.huit.harvard.edu/" rel="noopener noreferrer">Гарвардский университет (США): страница состояния систем</a></td><td>Открытая страница: какие системы работают, где сбой и какие работы запланированы. Измеренный эффект не опубликован.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="aside">Цифры сообщают сами университеты. Наши агенты написаны заново под форматы и правила казахстанского вуза, чужой код не использован.</p>
+</section>
+
+<section class="slide" id="safe">
+  <h2>Данные остаются в университете</h2>
+  <div class="pairs">
+    <div><h3>Файлы не уходят наружу</h3><p>Программа ставится на компьютер или сервер вуза. Загруженные файлы удаляются через 90 дней.</p></div>
+    <div><h3>Внешний ИИ выключен</h3><p>Для внутренних и персональных данных он запрещён в коде. Можно подключить модель на сервере вуза.</p></div>
+    <div><h3>Людей не оценивают</h3><p>Нет баллов, рейтингов и прогнозов по студентам и преподавателям. Закон об ИИ запрещает классифицировать людей по поведению и личным качествам.</p></div>
+    <div><h3>Всё записано</h3><p>Кто запустил, что решил и что скачал. Правку журнала задним числом видно при проверке.</p></div>
+    <div><h3>Нормы можно проверить</h3><p>У каждой нормы указаны документ, редакция и отметка, сверена ли она с официальным текстом.</p></div>
+    <div><h3>Документы готовы</h3><p>Для каждого агента программа собирает проект паспорта ИИ-системы, который юрист проверит и утвердит.</p></div>
+  </div>
+  <p class="aside">Закон РК «Об искусственном интеллекте» от 17.11.2025 № 230-VIII в редакции от 24.06.2026, статьи 15, 17, 18 (<a href="https://adilet.zan.kz/rus/docs/Z2500000230" rel="noopener noreferrer">adilet.zan.kz</a>).</p>
+</section>
+
+<section class="slide" id="pilot">
+  <h2>Начать с двух агентов на 4–6 недель</h2>
+  <ol class="flow plan">
+    <li><b>Выбрать двух агентов</b><span>И назначить каждому хозяина в подразделении.</span></li>
+    <li><b>Дать выгрузки</b><span>По одной настоящей выгрузке на агента. Образцы колонок есть на его странице.</span></li>
+    <li><b>Сверить нормы</b><span>Юрист и методист проверяют таблицу норм и паспорт системы.</span></li>
+    <li class="human"><b>Решить по замеру</b><span>Сравнить время до и после, долю верных замечаний и принять решение по остальным.</span></li>
+  </ol>
+  <p class="aside">Нужен один компьютер с Python 3.10 или новее. Платных подписок нет. До пилота стоит спросить, не делает ли часть этой работы уже купленная система: Univer, Platonus или КАБИС.</p>
+</section>
+
+<section class="slide last" id="links">
+  <h2>Посмотреть и проверить самим</h2>
+  <ul class="links">
+    <li><a href="demo/index.html"><b>Демонстрация</b><span>Результаты всех агентов, файлы Excel и Word</span></a></li>
+    <li><a href="https://github.com/gennadiy0041/kuam-agents"><b>Код</b><span>Открытый репозиторий на GitHub с тестами</span></a></li>
+    <li><a href="https://github.com/gennadiy0041/kuam-agents/blob/main/docs/ВНЕДРЕНИЕ.md"><b>Внедрение</b><span>Установка, доступ, хранение данных</span></a></li>
+  </ul>
+  <p class="aside">Агент готовит. Решает сотрудник университета.</p>
+</section>
+
+</main>
+<nav class="pager" aria-label="Слайды"><button type="button" data-step="-1" aria-label="Предыдущий слайд">←</button><span id="pos" aria-live="polite"></span><button type="button" data-step="1" aria-label="Следующий слайд">→</button></nav>
+<script src="demo/static/deck.js"></script>
+</body>
+</html>

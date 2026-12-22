@@ -1,0 +1,104 @@
+{
+  "organization": "КУАМ",
+  "utc_offset_hours": 5,
+  "slow_threshold_sec": 6,
+  "renotify_hours": {
+    "critical": 24,
+    "high": 24,
+    "warning": 168
+  },
+  "expiry_buckets_days": [
+    1,
+    3,
+    7,
+    14,
+    30
+  ],
+  "targets": [
+    {
+      "name": "Основной сайт",
+      "url": "https://kuam.edu.kz/",
+      "importance": "high",
+      "owner": "IT-отдел",
+      "crawl": true
+    },
+    {
+      "name": "Пример сервиса",
+      "url": "https://service.university.example/",
+      "importance": "normal",
+      "owner": "IT-отдел"
+    }
+  ],
+  "notify": {
+    "telegram": {
+      "enabled": false,
+      "bot_token_env": "KUAM_WATCHDOG_TG_TOKEN",
+      "chat_id_env": "KUAM_WATCHDOG_TG_CHAT"
+    },
+    "email": {
+      "enabled": false,
+      "smtp_host": "",
+      "smtp_port": 587,
+      "starttls": true,
+      "from": "",
+      "to": [],
+      "user_env": "KUAM_WATCHDOG_SMTP_USER",
+      "password_env": "KUAM_WATCHDOG_SMTP_PASSWORD"
+    }
+  },
+  "crawl": {
+    "max_pages": 120,
+    "delay_sec": 1.0
+  },
+  "audit": {
+    "model": "claude-opus-5-5",
+    "effort": "medium",
+    "max_tokens": 16000
+  },
+  "checklist": [
+    {
+      "id": "dorm_vacancies",
+      "item": "Свободные места в общежитии публикуются каждый месяц",
+      "source": "Правила госуслуги «Предоставление общежития», приказ МНВО РК № 219 от 30.12.2022",
+      "keywords_all": [
+        "общежит"
+      ],
+      "keywords_any": [
+        "свободн",
+        "мест"
+      ]
+    },
+    {
+      "id": "staff_profiles",
+      "item": "Есть сведения о преподавателях",
+      "source": "Практика аккредитации: открытость сведений о кадрах",
+      "keywords_any": [
+        "преподавател",
+        "ППС",
+        "профессорско"
+      ]
+    },
+    {
+      "id": "vacancies",
+      "item": "Есть вакансии для студентов и выпускников",
+      "source": "Практика аккредитации: поддержка трудоустройства",
+      "keywords_any": [
+        "ваканси"
+      ]
+    },
+    {
+      "id": "news_fresh",
+      "item": "Последняя новость не старше 30 дней",
+      "source": "Внутреннее правило, срок меняется в этом файле",
+      "keywords_any": [
+        "новост"
+      ]
+    }
+  ],
+  "addressees": {
+    "сервер, сертификаты, доступность": "IT-отдел",
+    "новости, тексты, цифры": "Пресс-центр",
+    "общежитие": "Служба по делам общежития",
+    "вакансии и трудоустройство": "Отдел практики и трудоустройства"
+  }
+}

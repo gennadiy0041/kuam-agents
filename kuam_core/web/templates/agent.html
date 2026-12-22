@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts with context %}
+{% block title %}{{ m.name_ru }} — агенты КУАМ{% endblock %}
+{% block main %}
+{{ parts.heading(m) }}
+{% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+<div class="split">
+  <div>
+    {{ parts.about(m) }}
+  </div>
+  <aside class="panel">
+    <h2>Запустить</h2>
+    {% if has_app %}<p><a class="button" href="/agents/{{ m.key }}/app/">Открыть рабочую страницу</a></p>{% endif %}
+    <form method="post" action="/agents/{{ m.key }}/demo">
+      <button class="{{ 'ghost' if has_app else '' }}">Показать на вымышленных данных</button>
+    </form>
+    {% if m.inputs or m.params %}
+    <form method="post" action="/agents/{{ m.key }}/run" enctype="multipart/form-data" class="files">
+      <h3>На своих файлах</h3>
+      {% for s in m.inputs %}
+      <label for="file_{{ s.key }}">{{ s.title }}{% if not s.required %} <small>необязательно</small>{% endif %}</label>
+      <input type="file" id="file_{{ s.key }}" name="file_{{ s.key }}" accept="{{ s.formats | join(',') }}"
+        {% if s.multiple %}multiple{% endif %} {% if s.required %}required{% endif %} aria-describedby="hint_{{ s.key }}">
+      <p class="hint" id="hint_{{ s.key }}">{{ s.hint }}
+        {% if s.columns %}<br>Колонки: {% for c in s.columns %}{{ c.title }}{% if not c.required %} (если есть){% endif %}{{ ', ' if not loop.last }}{% endfor %}.{% endif %}</p>
+      {% endfor %}
+      {% for p in m.params %}
+      <label for="param_{{ p.key }}">{{ p.title }}</label>
+      <input id="param_{{ p.key }}" name="param_{{ p.key }}" value="{{ p.default }}"
+        type="{{ 'number' if p.kind == 'number' else 'date' if p.kind == 'date' else 'text' }}"
+        {% if p.kind == 'number' %}step="any" {% if p.minimum is not none %}min="{{ p.minimum }}"{% endif %} {% if p.maximum is not none %}max="{{ p.maximum }}"{% endif %}{% endif %}>
+      {% if p.hint %}<p class="hint">{{ p.hint }}</p>{% endif %}
+      {% endfor %}
+      <button>Запустить на файлах</button>
+      {% if m.data == 'personal' %}<p class="hint">Файлы содержат персональные данные. Они остаются на этом сервере, удалить их можно на странице запуска.</p>{% endif %}
+    </form>
+    {% endif %}
+    {% if runs %}
+    <h3>Последние запуски</h3>
+    <ul class="runs">
+      {% for r in runs[:8] %}
+      <li><a href="{{ u('run', r.id) }}">{{ r.started | when }}</a> <em class="pill {{ r.status }}">{{ STATUS[r.status] }}</em>{% if r.demo %} <small>показ</small>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% if wrong %}<p class="hint">Сотрудники отметили неверными: {{ plural(wrong, 'замечание', 'замечания', 'замечаний') }}.</p>{% endif %}
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

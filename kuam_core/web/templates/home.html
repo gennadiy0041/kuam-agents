@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block main %}
+{% set waiting = pending.values() | sum %}
+<section class="intro">
+  <h1>{{ plural(agents | length, 'агент', 'агента', 'агентов') }} для университета</h1>
+  <p>{% if static %}Откройте любого агента: увидите, что он нашёл на вымышленных данных и какие решения оставил сотруднику.
+  {% elif waiting %}{{ plural(waiting, 'черновик ждёт', 'черновика ждут', 'черновиков ждут') }} решения сотрудника.
+  {% else %}Черновиков на утверждение сейчас нет.{% endif %}</p>
+</section>
+{% if broken %}<p class="alert" role="alert">Не загружены из-за ошибки в коде: {{ broken | join(', ') }}. Подробности в журнале сервера.</p>{% endif %}
+<ol class="register">
+{% for a in agents %}
+  {% set m = a.manifest %}{% set run = last.get(m.key) %}
+  <li>
+    <a href="{{ u('agent', m.key) }}">
+      <span class="num">{{ '%02d' % m.order }}</span>
+      <span class="name"><b>{{ m.name_ru }}</b><i lang="kk">{{ m.name_kk }}</i></span>
+      <span class="what">{{ m.tagline }}</span>
+      <span class="owner">{{ m.owner }}</span>
+      <span class="state">
+        {% if pending.get(m.key) %}<em class="pill gold">{{ plural(pending[m.key], 'решение', 'решения', 'решений') }}</em>
+        {% elif run %}<em class="pill {{ run.status }}">{{ STATUS[run.status] }}</em>
+        {% else %}<em class="pill">Не запускался</em>{% endif %}
+        {% if run and not static %}<small>{{ run.started | when }}</small>{% endif %}
+      </span>
+    </a>
+  </li>
+{% endfor %}
+</ol>
+{% endblock %}

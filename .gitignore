@@ -1,0 +1,17 @@
+# Данные университета и служебные файлы в репозиторий не попадают
+data/
+.claude/
+.env
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+~$*
+
+# Сторож сайтов: рабочий список адресов, отчёты и состояние
+agents/site_watchdog/config.json
+agents/site_watchdog/reports/
+agents/site_watchdog/state/
+agents/site_watchdog/alerts/
+agents/site_watchdog/logs/
