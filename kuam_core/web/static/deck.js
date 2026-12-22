@@ -38,3 +38,7 @@ document.addEventListener('scroll', () => {
 document.addEventListener('scrollend', () => { goal = null; });
 window.addEventListener('wheel', () => { goal = null; }, { passive: true });
 show(nearest());
+// Ссылка на слайд открывает его сразу: плавная прокрутка в фоновой вкладке может не начаться.
+window.addEventListener('load', () => {
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+});
