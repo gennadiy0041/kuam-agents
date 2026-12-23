@@ -5,7 +5,7 @@
 
 **[Все презентации](https://gennadiy0041.github.io/kuam-agents/)** ·
 **[Живой показ](https://gennadiy0041.github.io/kuam-agents/demo/)** ·
-[Внедрение](docs/ВНЕДРЕНИЕ.md)
+[Внедрение](docs/ВНЕДРЕНИЕ.md) · [English](README.en.md)
 
 Это инициативный проект, а не официальный ресурс университета. Все данные в показе вымышлены.
 
